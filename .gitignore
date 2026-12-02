@@ -1,0 +1,12 @@
+# OS & Editor
+.DS_Store
+*.log
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies & Build outputs
+node_modules/
+.next/
