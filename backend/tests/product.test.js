@@ -1,0 +1,277 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import http from "node:http";
+import { createApp } from "../src/app.js";
+import { prisma } from "../src/config/database.js";
+import { safeRemoveLocalUpload } from "../src/services/upload.service.js";
+
+let server;
+let baseUrl;
+let cookiePair;
+let csrfToken;
+const createdProductIds = [];
+const uploadedUrls = [];
+
+test.before(async () => {
+  await prisma.$connect();
+  const app = createApp();
+  server = http.createServer(app);
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  baseUrl = `http://127.0.0.1:${server.address().port}`;
+
+  const loginRes = await fetch(`${baseUrl}/api/admin/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      email: process.env.ADMIN_SEED_EMAIL,
+      password: process.env.ADMIN_SEED_PASSWORD,
+    }),
+  });
+  cookiePair = loginRes.headers.get("set-cookie").split(";")[0];
+  const body = await loginRes.json();
+  csrfToken = body.data.csrfToken;
+});
+
+test.after(async () => {
+  if (cookiePair && csrfToken) {
+    await fetch(`${baseUrl}/api/admin/auth/logout`, {
+      method: "POST",
+      headers: { Cookie: cookiePair, "X-CSRF-Token": csrfToken },
+    }).catch(() => {});
+  }
+
+  for (const id of createdProductIds) {
+    await prisma.product.deleteMany({ where: { id } }).catch(() => {});
+  }
+  for (const url of uploadedUrls) {
+    await safeRemoveLocalUpload(url);
+  }
+
+  if (server) {
+    await new Promise((resolve) => server.close(resolve));
+  }
+  await prisma.$disconnect();
+});
+
+test("GET /api/admin/products rejects unauthenticated requests", async () => {
+  const res = await fetch(`${baseUrl}/api/admin/products`);
+  assert.equal(res.status, 401);
+});
+
+test("POST /api/admin/upload rejects spoofed non-image files and accepts valid JPEG", async () => {
+  // 1. Spoofed text file with .jpg extension
+  const fakeForm = new FormData();
+  fakeForm.append(
+    "images",
+    new Blob(["not-a-real-jpeg"], { type: "image/jpeg" }),
+    "spoofed.jpg"
+  );
+  const badRes = await fetch(`${baseUrl}/api/admin/upload`, {
+    method: "POST",
+    headers: { Cookie: cookiePair, "X-CSRF-Token": csrfToken },
+    body: fakeForm,
+  });
+  assert.equal(badRes.status, 400);
+
+  // 2. Valid minimal JPEG magic bytes header
+  const validJpegBytes = new Uint8Array([
+    0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01,
+    0x01, 0x00, 0x00, 0x01, 0xff, 0xd9,
+  ]);
+  const validForm = new FormData();
+  validForm.append(
+    "images",
+    new Blob([validJpegBytes], { type: "image/jpeg" }),
+    "ring-sample.jpg"
+  );
+  const okRes = await fetch(`${baseUrl}/api/admin/upload`, {
+    method: "POST",
+    headers: { Cookie: cookiePair, "X-CSRF-Token": csrfToken },
+    body: validForm,
+  });
+  assert.equal(okRes.status, 201);
+  const okBody = await okRes.json();
+  assert.equal(okBody.data.images.length, 1);
+  assert.match(okBody.data.images[0].imageUrl, /^\/uploads\/.+\.jpg$/);
+  uploadedUrls.push(okBody.data.images[0].imageUrl);
+});
+
+test("Product CRUD lifecycle, relationship checks, duplicate guards, and soft delete", async () => {
+  const categories = await prisma.category.findMany({
+    include: { subcategories: true },
+    orderBy: { id: "asc" },
+  });
+  assert.ok(categories.length >= 2, "Need at least 2 seeded categories");
+  const cat1 = categories[0];
+  const cat2 = categories[1];
+  const sub1 = cat1.subcategories[0];
+  const sub2 = cat2.subcategories[0];
+
+  const uniqueSuffix = Date.now();
+
+  // 1. Mismatched subcategory rejected
+  const mismatchRes = await fetch(`${baseUrl}/api/admin/products`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: cookiePair,
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify({
+      name: "Test Mismatch Ring",
+      sku: `TST-MISMATCH-${uniqueSuffix}`,
+      categoryId: cat1.id,
+      subcategoryId: sub2.id,
+      price: 15000,
+      description: "Testing invalid subcategory relation.",
+    }),
+  });
+  assert.equal(mismatchRes.status, 400);
+
+  // 2. Invalid originalPrice < price rejected
+  const badPriceRes = await fetch(`${baseUrl}/api/admin/products`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: cookiePair,
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify({
+      name: "Test Bad Price Ring",
+      sku: `TST-PRICE-${uniqueSuffix}`,
+      categoryId: cat1.id,
+      subcategoryId: sub1.id,
+      price: 20000,
+      originalPrice: 15000,
+      description: "Testing invalid original price.",
+    }),
+  });
+  assert.equal(badPriceRes.status, 400);
+
+  // 3. Create valid product with uploaded image
+  const createRes = await fetch(`${baseUrl}/api/admin/products`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: cookiePair,
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify({
+      name: `Test Solitaire Piece ${uniqueSuffix}`,
+      sku: `TST-SOL-${uniqueSuffix}`,
+      categoryId: cat1.id,
+      subcategoryId: sub1.id,
+      price: 45500,
+      originalPrice: 49900,
+      shortDescription: "Handcrafted test solitaire ring.",
+      description: "Detailed test product description in 18K gold.",
+      metalType: "18K Yellow Gold",
+      purity: "18K (750)",
+      weight: 3.5,
+      weightUnit: "g",
+      availability: "IN_STOCK",
+      isActive: true,
+      isFeatured: true,
+      images: [
+        {
+          imageUrl: uploadedUrls[0],
+          altText: "Primary ring photo",
+          displayOrder: 0,
+          isPrimary: true,
+        },
+      ],
+    }),
+  });
+  assert.equal(createRes.status, 201);
+  const createdBody = await createRes.json();
+  const product = createdBody.data;
+  createdProductIds.push(product.id);
+  assert.equal(product.price, 45500);
+  assert.equal(product.images.length, 1);
+  assert.ok(product.seoTitle.includes("Iraaitaa"));
+
+  // 4. Duplicate SKU rejected with 409
+  const dupSkuRes = await fetch(`${baseUrl}/api/admin/products`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: cookiePair,
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify({
+      name: `Another Product ${uniqueSuffix}`,
+      sku: product.sku,
+      categoryId: cat1.id,
+      subcategoryId: sub1.id,
+      price: 12000,
+      description: "Duplicate SKU test.",
+    }),
+  });
+  assert.equal(dupSkuRes.status, 409);
+
+  // 5. Update price & description
+  const updateRes = await fetch(`${baseUrl}/api/admin/products/${product.id}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: cookiePair,
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify({
+      name: product.name,
+      slug: product.slug,
+      sku: product.sku,
+      categoryId: cat1.id,
+      subcategoryId: sub1.id,
+      price: 47000,
+      originalPrice: 52000,
+      shortDescription: "Updated short summary.",
+      description: "Updated full product description.",
+      availability: "MADE_TO_ORDER",
+      isActive: true,
+      images: product.images.map((img) => ({
+        imageUrl: img.imageUrl,
+        altText: img.altText,
+        displayOrder: img.displayOrder,
+        isPrimary: img.isPrimary,
+      })),
+    }),
+  });
+  assert.equal(updateRes.status, 200);
+  const updatedBody = await updateRes.json();
+  assert.equal(updatedBody.data.price, 47000);
+  assert.equal(updatedBody.data.availability, "MADE_TO_ORDER");
+
+  // 6. Toggle status to inactive
+  const statusRes = await fetch(
+    `${baseUrl}/api/admin/products/${product.id}/status`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: cookiePair,
+        "X-CSRF-Token": csrfToken,
+      },
+      body: JSON.stringify({ isActive: false }),
+    }
+  );
+  assert.equal(statusRes.status, 200);
+  const statusBody = await statusRes.json();
+  assert.equal(statusBody.data.isActive, false);
+
+  // 7. Soft delete product
+  const deleteRes = await fetch(`${baseUrl}/api/admin/products/${product.id}`, {
+    method: "DELETE",
+    headers: { Cookie: cookiePair, "X-CSRF-Token": csrfToken },
+  });
+  assert.equal(deleteRes.status, 200);
+
+  // 8. Soft deleted product returns 404 on admin GET
+  const afterDeleteRes = await fetch(
+    `${baseUrl}/api/admin/products/${product.id}`,
+    {
+      headers: { Cookie: cookiePair },
+    }
+  );
+  assert.equal(afterDeleteRes.status, 404);
+});
