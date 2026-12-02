@@ -1,0 +1,45 @@
+import { Gem, MessageCircle, PackageCheck, Scale } from "lucide-react";
+import Container from "@/components/ui/Container";
+
+const ICON_MAP = {
+  Gem,
+  Scale,
+  MessageCircle,
+  PackageCheck,
+};
+
+export default function BrandBenefitsSection({ benefits = [] }) {
+  if (!benefits.length) return null;
+
+  return (
+    <section
+      className="border-b border-border-subtle bg-surface py-12 sm:py-16"
+      aria-label="Brand benefits and services"
+    >
+      <Container>
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {benefits.map((benefit) => {
+            const Icon = ICON_MAP[benefit.icon] || Gem;
+            return (
+              <div
+                key={benefit.id}
+                className="border border-border-subtle bg-bg-primary/60 p-6"
+              >
+                <Icon
+                  className="h-5 w-5 text-gold-text"
+                  aria-hidden="true"
+                />
+                <h3 className="mt-4 font-serif text-lg font-normal text-ink">
+                  {benefit.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  {benefit.description}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </Container>
+    </section>
+  );
+}

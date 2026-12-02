@@ -1,0 +1,128 @@
+import { Suspense } from "react";
+import Container from "@/components/ui/Container";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import ProductCatalogClient from "@/components/products/ProductCatalogClient";
+import Skeleton from "@/components/ui/Skeleton";
+import { getCategories, getSubcategories } from "@/services/categoryService";
+import { getProductsSafe } from "@/services/productService";
+import { siteConfig } from "@/config/site";
+import { ROUTES } from "@/config/routes";
+
+export async function generateMetadata({ searchParams }) {
+  const sp = await searchParams;
+  const page = Number(sp?.page) > 1 ? Number(sp.page) : 1;
+  const hasFilterParams = Boolean(
+    sp?.category ||
+      sp?.subcategory ||
+      sp?.minPrice ||
+      sp?.maxPrice ||
+      sp?.metal ||
+      sp?.purity ||
+      sp?.availability ||
+      sp?.sort
+  );
+
+  const canonicalPath =
+    page > 1 ? `${ROUTES.PRODUCTS}?page=${page}` : ROUTES.PRODUCTS;
+
+  return {
+    title: page > 1 ? `All Jewellery — Page ${page}` : "All Jewellery",
+    description:
+      "Browse our complete fine jewellery catalogue including rings, earrings, necklaces, bracelets, bangles, pendants, and bridal sets.",
+    alternates: {
+      canonical: canonicalPath,
+    },
+    robots: hasFilterParams
+      ? { index: false, follow: true }
+      : siteConfig.seo.allowIndexing
+      ? { index: true, follow: true }
+      : { index: false, follow: false },
+  };
+}
+
+async function ProductsCatalogLoader({ searchParams }) {
+  const sp = await searchParams;
+  const initialFilters = {
+    category: typeof sp?.category === "string" ? sp.category : "",
+    subcategory: typeof sp?.subcategory === "string" ? sp.subcategory : "",
+    minPrice: typeof sp?.minPrice === "string" ? sp.minPrice : "",
+    maxPrice: typeof sp?.maxPrice === "string" ? sp.maxPrice : "",
+    metal: typeof sp?.metal === "string" ? sp.metal : "",
+    purity: typeof sp?.purity === "string" ? sp.purity : "",
+    availability: typeof sp?.availability === "string" ? sp.availability : "",
+    sort: typeof sp?.sort === "string" ? sp.sort : "featured",
+    query: typeof sp?.q === "string" ? sp.q : "",
+  };
+  const page = Math.max(1, Number(sp?.page) || 1);
+
+  const [categories, subcategories, initialData] = await Promise.all([
+    getCategories(),
+    getSubcategories(),
+    getProductsSafe({
+      category: initialFilters.category || undefined,
+      subcategory: initialFilters.subcategory || undefined,
+      minPrice: initialFilters.minPrice
+        ? Number(initialFilters.minPrice)
+        : undefined,
+      maxPrice: initialFilters.maxPrice
+        ? Number(initialFilters.maxPrice)
+        : undefined,
+      metal: initialFilters.metal || undefined,
+      purity: initialFilters.purity || undefined,
+      availability: initialFilters.availability || undefined,
+      query: initialFilters.query || undefined,
+      sort: initialFilters.sort,
+      page,
+      limit: siteConfig.pagination.pageSize,
+    }),
+  ]);
+
+  return (
+    <ProductCatalogClient
+      initialData={initialData}
+      categories={categories}
+      subcategories={subcategories}
+      initialFilters={initialFilters}
+    />
+  );
+}
+
+function CatalogFallback() {
+  return (
+    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+      {Array.from({ length: 8 }).map((_, idx) => (
+        <Skeleton key={idx} className="aspect-[3/4] w-full" />
+      ))}
+    </div>
+  );
+}
+
+export default function ProductsPage({ searchParams }) {
+  return (
+    <main className="flex-1 pb-16">
+      <Container>
+        <Breadcrumbs items={[{ label: "All Jewellery" }]} />
+
+        <header className="border-b border-border-subtle pb-8 pt-2">
+          <p className="text-xs font-medium uppercase tracking-[0.22em] text-gold-text">
+            Complete Catalogue
+          </p>
+          <h1 className="mt-2 font-serif text-3xl font-normal text-ink sm:text-4xl">
+            All Fine Jewellery
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
+            Explore handcrafted 18K and 22K gold pieces alongside luminous 925
+            sterling silver silhouettes. Filter by metal, purity, price, or
+            category.
+          </p>
+        </header>
+
+        <div className="mt-8">
+          <Suspense fallback={<CatalogFallback />}>
+            <ProductsCatalogLoader searchParams={searchParams} />
+          </Suspense>
+        </div>
+      </Container>
+    </main>
+  );
+}

@@ -1,0 +1,16 @@
+:root {
+  --bg-primary: #faf9f6;
+  --bg-secondary: #f0ebe3;
+  --accent-gold: #b89556;
+  --accent-gold-text: #84652c;
+  --text-primary: #1c1c1c;
+  --text-secondary: #666666;
+  --surface-white: #ffffff;
+  --border-subtle: #e5dfd5;
+  --border-strong: #d2c8b8;
+  --status-error: #9b2c2c;
+  --status-success: #2f6b48;
+  --focus-ring: #84652c;
+  --header-height: 4.5rem;
+  --announcement-height: 2.25rem;
+}

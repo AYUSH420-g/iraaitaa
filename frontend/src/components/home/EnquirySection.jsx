@@ -1,0 +1,68 @@
+import { Mail, MessageCircle, Phone } from "lucide-react";
+import Container from "@/components/ui/Container";
+import Button from "@/components/ui/Button";
+import { buildWhatsAppEnquiryUrl, siteConfig } from "@/config/site";
+import { ROUTES } from "@/config/routes";
+import { EXTERNAL_LINK_PROPS } from "@/utils/sanitize";
+
+export default function EnquirySection() {
+  return (
+    <section
+      className="bg-bg-secondary/60 py-14 sm:py-16"
+      aria-labelledby="enquiry-section-heading"
+    >
+      <Container>
+        <div className="border border-border-strong bg-surface px-6 py-10 sm:px-12 sm:py-14">
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <p className="text-xs font-medium uppercase tracking-[0.22em] text-gold-text">
+                Personal Concierge
+              </p>
+              <h2
+                id="enquiry-section-heading"
+                className="mt-2 font-serif text-3xl font-normal text-ink sm:text-4xl"
+              >
+                Questions About Sizing, Purity, or Gifting?
+              </h2>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
+                Connect directly with our jewellery specialists for piece
+                availability, ring sizing guidance, or curated gifting
+                recommendations.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-5 text-sm text-muted">
+                <a
+                  href={`tel:${siteConfig.contact.phone.replace(/\s+/g, "")}`}
+                  className="inline-flex items-center gap-2 hover:text-ink"
+                >
+                  <Phone className="h-4 w-4 text-gold-text" aria-hidden="true" />
+                  <span>{siteConfig.contact.phone}</span>
+                </a>
+                <a
+                  href={`mailto:${siteConfig.contact.email}`}
+                  className="inline-flex items-center gap-2 hover:text-ink"
+                >
+                  <Mail className="h-4 w-4 text-gold-text" aria-hidden="true" />
+                  <span>{siteConfig.contact.email}</span>
+                </a>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-3.5 lg:col-span-5 lg:justify-end">
+              <a
+                href={buildWhatsAppEnquiryUrl()}
+                {...EXTERNAL_LINK_PROPS}
+                className="inline-flex min-h-11 items-center justify-center gap-2 border border-ink bg-ink px-6 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-bg-primary transition-colors hover:border-gold hover:bg-gold hover:text-ink"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                Enquire on WhatsApp
+              </a>
+              <Button href={ROUTES.CONTACT} variant="secondary" size="md">
+                Visit Contact Page
+              </Button>
+            </div>
+          </div>
+        </div>
+      </Container>
+    </section>
+  );
+}
