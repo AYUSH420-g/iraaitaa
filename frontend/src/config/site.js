@@ -21,9 +21,9 @@ export const siteConfig = {
   },
   contact: {
     email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "concierge@example.com",
-    phone: process.env.NEXT_PUBLIC_CONTACT_PHONE || "+91 00000 00000",
+    phone: process.env.NEXT_PUBLIC_CONTACT_PHONE || "+91 70486 32024",
     whatsappNumber: (
-      process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "910000000000"
+      process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "917048632024"
     ).replace(/\D/g, ""),
     address:
       process.env.NEXT_PUBLIC_SHOWROOM_ADDRESS ||

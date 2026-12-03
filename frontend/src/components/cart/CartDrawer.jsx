@@ -51,7 +51,7 @@ export default function CartDrawer() {
   const whatsappSummary = items
     .map(
       (item, idx) =>
-        `${idx + 1}. ${item.name} (x${item.quantity}) - ${formatPriceINR(
+        `${idx + 1}. ${item.name} — Qty: ${item.quantity} — ${formatPriceINR(
           item.price * item.quantity
         )}`
     )
