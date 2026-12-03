@@ -1,6 +1,13 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
-import { login, logout, me } from "../controllers/auth.controller.js";
+import {
+  disableTwoFactor,
+  enableTwoFactor,
+  login,
+  logout,
+  me,
+  setupTwoFactor,
+} from "../controllers/auth.controller.js";
 import { requireAdminAuth } from "../middleware/auth.middleware.js";
 import { requireCsrfProtection } from "../middleware/csrf.middleware.js";
 
@@ -23,5 +30,8 @@ const loginRateLimiter = rateLimit({
 router.post("/login", loginRateLimiter, login);
 router.post("/logout", requireAdminAuth, requireCsrfProtection, logout);
 router.get("/me", requireAdminAuth, me);
+router.post("/2fa/setup", requireAdminAuth, requireCsrfProtection, setupTwoFactor);
+router.post("/2fa/enable", requireAdminAuth, requireCsrfProtection, enableTwoFactor);
+router.post("/2fa/disable", requireAdminAuth, requireCsrfProtection, disableTwoFactor);
 
 export default router;

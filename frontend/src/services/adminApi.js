@@ -56,10 +56,14 @@ export async function adminRequest(path, options = {}) {
   return payload;
 }
 
-export async function adminLogin(email, password) {
+export async function adminLogin(email, password, totpCode = "") {
   const payload = await adminRequest("/api/admin/auth/login", {
     method: "POST",
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({
+      email,
+      password,
+      ...(totpCode ? { totpCode } : {}),
+    }),
   });
   setCsrfToken(payload?.data?.csrfToken || "");
   return payload.data;

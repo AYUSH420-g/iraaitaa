@@ -12,7 +12,15 @@ export const metadata = {
 };
 
 export default async function AdminSettingsPage() {
-  const settings = await fetchAdminBackendServer("/api/admin/settings");
+  const [settings, authData] = await Promise.all([
+    fetchAdminBackendServer("/api/admin/settings"),
+    fetchAdminBackendServer("/api/admin/auth/me"),
+  ]);
 
-  return <AdminSettingsClient initialSettings={settings} />;
+  return (
+    <AdminSettingsClient
+      initialSettings={settings}
+      initialTwoFactorEnabled={Boolean(authData?.admin?.twoFactorEnabled)}
+    />
+  );
 }

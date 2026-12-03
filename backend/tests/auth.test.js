@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
+import { generateSync } from "otplib";
 import { createApp } from "../src/app.js";
 import { connectDatabase, disconnectDatabase } from "../src/config/database.js";
 import { env } from "../src/config/env.js";
@@ -123,4 +124,94 @@ test("Full admin auth lifecycle: login -> me -> CSRF guard -> logout -> revoked"
     headers: { Cookie: cookiePair },
   });
   assert.equal(postLogoutMe.status, 401);
+});
+
+test("Google Authenticator (TOTP 2FA) setup, enforcement on login, and disable lifecycle", async () => {
+  const email = process.env.ADMIN_SEED_EMAIL;
+  const password = process.env.ADMIN_SEED_PASSWORD;
+
+  // 1. Initial login before 2FA is enabled
+  const login1 = await fetch(`${baseUrl}/api/admin/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  assert.equal(login1.status, 200);
+  const cookie1 = login1.headers.get("set-cookie").split(";")[0];
+  const csrf1 = (await login1.json()).data.csrfToken;
+
+  // 2. Setup 2FA
+  const setupRes = await fetch(`${baseUrl}/api/admin/auth/2fa/setup`, {
+    method: "POST",
+    headers: { Cookie: cookie1, "X-CSRF-Token": csrf1 },
+  });
+  assert.equal(setupRes.status, 200);
+  const { manualSecret, qrCodeDataUrl } = (await setupRes.json()).data;
+  assert.ok(manualSecret && qrCodeDataUrl.startsWith("data:image/png;base64,"));
+
+  // 3. Wrong code rejected
+  const badEnable = await fetch(`${baseUrl}/api/admin/auth/2fa/enable`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: cookie1,
+      "X-CSRF-Token": csrf1,
+    },
+    body: JSON.stringify({ code: "000000" }),
+  });
+  assert.equal(badEnable.status, 401);
+
+  // 4. Valid code enables 2FA
+  const validCode1 = generateSync({ secret: manualSecret });
+  const okEnable = await fetch(`${baseUrl}/api/admin/auth/2fa/enable`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: cookie1,
+      "X-CSRF-Token": csrf1,
+    },
+    body: JSON.stringify({ code: validCode1 }),
+  });
+  assert.equal(okEnable.status, 200);
+
+  // 5. Login without totpCode is blocked with 403 TOTP_REQUIRED
+  const missingTotp = await fetch(`${baseUrl}/api/admin/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  assert.equal(missingTotp.status, 403);
+  assert.equal((await missingTotp.json()).error.code, "TOTP_REQUIRED");
+
+  // 6. Login with wrong totpCode is rejected with 401
+  const wrongTotp = await fetch(`${baseUrl}/api/admin/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password, totpCode: "000000" }),
+  });
+  assert.equal(wrongTotp.status, 401);
+
+  // 7. Login with valid totpCode succeeds
+  const validCode2 = generateSync({ secret: manualSecret });
+  const okTotpLogin = await fetch(`${baseUrl}/api/admin/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password, totpCode: validCode2 }),
+  });
+  assert.equal(okTotpLogin.status, 200);
+  const cookie2 = okTotpLogin.headers.get("set-cookie").split(";")[0];
+  const csrf2 = (await okTotpLogin.json()).data.csrfToken;
+
+  // 8. Disable 2FA so remaining test suites can log in cleanly
+  const validCode3 = generateSync({ secret: manualSecret });
+  const disableRes = await fetch(`${baseUrl}/api/admin/auth/2fa/disable`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: cookie2,
+      "X-CSRF-Token": csrf2,
+    },
+    body: JSON.stringify({ currentPassword: password, code: validCode3 }),
+  });
+  assert.equal(disableRes.status, 200);
 });
