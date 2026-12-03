@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   MessageCircle,
@@ -15,7 +15,6 @@ import { useCart } from "@/context/CartContext";
 import { ROUTES } from "@/config/routes";
 import { buildWhatsAppEnquiryUrl } from "@/config/site";
 import { formatPriceINR } from "@/utils/formatPrice";
-import { EXTERNAL_LINK_PROPS } from "@/utils/sanitize";
 
 export default function CartDrawer() {
   const {
@@ -28,6 +27,10 @@ export default function CartDrawer() {
     removeItem,
     clearCart,
   } = useCart();
+
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [phoneError, setPhoneError] = useState("");
+  const [isCheckingPhone, setIsCheckingPhone] = useState(false);
 
   useEffect(() => {
     if (!isCartOpen) return undefined;
@@ -60,8 +63,42 @@ export default function CartDrawer() {
   const whatsappOrderUrl = buildWhatsAppEnquiryUrl(
     `Hello Iraaitaa Concierge, I would like to order / enquire about these pieces from my bag:\n\n${whatsappSummary}\n\nTotal: ${formatPriceINR(
       subtotal
-    )}`
+    )}${customerPhone.trim() ? `\nMy Number: ${customerPhone.trim()}` : ""}`
   );
+
+  async function handleWhatsAppEnquiry(event) {
+    event.preventDefault();
+    setPhoneError("");
+
+    const digits = customerPhone.replace(/\D/g, "");
+    if (digits.length < 7 || digits.length > 15) {
+      setPhoneError("Please enter your valid WhatsApp / mobile number.");
+      return;
+    }
+
+    setIsCheckingPhone(true);
+    try {
+      const res = await fetch("/api/check-phone-block", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: customerPhone }),
+      });
+      const payload = await res.json().catch(() => null);
+      if (payload?.data?.blocked) {
+        setPhoneError(
+          payload.data.message ||
+            "This phone number is blocked from sending messages or enquiries."
+        );
+        return;
+      }
+
+      window.open(whatsappOrderUrl, "_blank", "noopener,noreferrer");
+    } catch {
+      setPhoneError("Unable to verify number right now. Please try again.");
+    } finally {
+      setIsCheckingPhone(false);
+    }
+  }
 
   return (
     <div
@@ -195,7 +232,10 @@ export default function CartDrawer() {
 
         {/* Drawer Footer */}
         {items.length > 0 ? (
-          <div className="border-t border-border-subtle bg-bg-primary px-5 py-4">
+          <form
+            onSubmit={handleWhatsAppEnquiry}
+            className="border-t border-border-subtle bg-bg-primary px-5 py-4"
+          >
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted">Estimated Subtotal</span>
               <span className="text-base font-semibold text-ink">
@@ -203,14 +243,46 @@ export default function CartDrawer() {
               </span>
             </div>
 
-            <a
-              href={whatsappOrderUrl}
-              {...EXTERNAL_LINK_PROPS}
-              className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 border border-ink bg-ink px-5 text-xs font-medium uppercase tracking-[0.14em] text-bg-primary transition-colors hover:border-gold hover:bg-gold hover:text-ink"
+            <div className="mt-3">
+              <label
+                htmlFor="cart-customer-phone"
+                className="block text-[11px] font-medium uppercase tracking-[0.1em] text-muted"
+              >
+                Your WhatsApp / Mobile Number
+              </label>
+              <input
+                id="cart-customer-phone"
+                type="tel"
+                required
+                value={customerPhone}
+                onChange={(e) => {
+                  setCustomerPhone(e.target.value);
+                  if (phoneError) setPhoneError("");
+                }}
+                placeholder="e.g. 9876543210"
+                className="mt-1 h-9 w-full border border-border-strong bg-surface px-3 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+              />
+            </div>
+
+            {phoneError ? (
+              <p
+                role="alert"
+                className="mt-2 border border-error/30 bg-error/10 px-2.5 py-1.5 text-xs text-error"
+              >
+                {phoneError}
+              </p>
+            ) : null}
+
+            <button
+              type="submit"
+              disabled={isCheckingPhone}
+              className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 border border-ink bg-ink px-5 text-xs font-medium uppercase tracking-[0.14em] text-bg-primary transition-colors hover:border-gold hover:bg-gold hover:text-ink disabled:opacity-50"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              Order / Enquire on WhatsApp
-            </a>
+              <span>
+                {isCheckingPhone ? "Checking..." : "Order / Enquire on WhatsApp"}
+              </span>
+            </button>
 
             <div className="mt-3 flex items-center justify-between text-xs">
               <button
@@ -228,7 +300,7 @@ export default function CartDrawer() {
                 Clear Bag
               </button>
             </div>
-          </div>
+          </form>
         ) : null}
       </div>
     </div>

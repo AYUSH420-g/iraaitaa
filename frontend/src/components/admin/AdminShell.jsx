@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Ban,
   ExternalLink,
   FolderTree,
   LayoutDashboard,
@@ -23,6 +24,7 @@ const NAV_ITEMS = [
   { label: "Products", href: "/admin/products", icon: Package },
   { label: "Categories", href: "/admin/categories", icon: FolderTree },
   { label: "Subcategories", href: "/admin/subcategories", icon: Layers },
+  { label: "Blocked Numbers", href: "/admin/blocked-numbers", icon: Ban },
   { label: "Website Settings", href: "/admin/settings", icon: Settings },
 ];
 

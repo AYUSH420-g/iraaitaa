@@ -8,6 +8,7 @@ import {
   listPublicSubcategories,
   searchPublic,
 } from "../controllers/public.controller.js";
+import { checkPhoneBlock } from "../controllers/blockedNumber.controller.js";
 
 const router = Router();
 
@@ -24,5 +25,6 @@ router.get(
   listPublicSubcategories
 );
 router.get("/search", checkMaintenanceMode, searchPublic);
+router.post("/check-phone-block", checkMaintenanceMode, checkPhoneBlock);
 
 export default router;
