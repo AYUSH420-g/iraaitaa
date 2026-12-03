@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import Container from "@/components/ui/Container";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -99,20 +98,6 @@ async function CategoryPageContent({ category, sp }) {
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
             {category.description}
           </p>
-
-          {subcategories.length ? (
-            <div className="mt-5 flex flex-wrap gap-2">
-              {subcategories.map((sub) => (
-                <Link
-                  key={sub.id}
-                  href={ROUTES.SUBCATEGORY(category.slug, sub.slug)}
-                  className="border border-border-strong bg-surface px-3.5 py-1.5 text-xs font-medium uppercase tracking-[0.1em] text-ink transition-colors hover:border-ink hover:bg-bg-secondary"
-                >
-                  {sub.name}
-                </Link>
-              ))}
-            </div>
-          ) : null}
         </header>
 
         <div className="mt-8">

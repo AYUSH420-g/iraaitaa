@@ -7,8 +7,6 @@ import { usePathname } from "next/navigation";
 import {
   ChevronDown,
   ChevronRight,
-  Menu,
-  MessageCircle,
   Search,
   ShoppingBag,
   X,
@@ -16,9 +14,8 @@ import {
 import Container from "@/components/ui/Container";
 import HeaderSearch from "@/components/search/HeaderSearch";
 import { useCart } from "@/context/CartContext";
-import { buildWhatsAppEnquiryUrl, siteConfig } from "@/config/site";
+import { siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
-import { EXTERNAL_LINK_PROPS } from "@/utils/sanitize";
 
 export default function HeaderClient({ categories = [] }) {
   const pathname = usePathname();
@@ -29,9 +26,7 @@ export default function HeaderClient({ categories = [] }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [headerSearchOpen, setHeaderSearchOpen] = useState(false);
   const [hasMounted, setHasMounted] = useState(false);
-  const [mobileActiveCatId, setMobileActiveCatId] = useState(
-    categories[0]?.id || null
-  );
+  const [expandedMobileCatId, setExpandedMobileCatId] = useState(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setHasMounted(true), 0);
@@ -71,26 +66,43 @@ export default function HeaderClient({ categories = [] }) {
   }, [mobileMenuOpen]);
 
   const activeCategoryObj = categories.find((c) => c.id === openCategoryId);
-  const mobileSelectedCat =
-    categories.find((c) => c.id === mobileActiveCatId) || categories[0];
 
   return (
+    <>
     <header className="sticky top-0 z-40 border-b border-border-subtle bg-surface/95 backdrop-blur-sm">
       {/* Primary Top Utility Row (GIVA-inspired clean 3-zone header) */}
       <Container>
         <div className="flex h-14 items-center justify-between gap-3 lg:h-[4.25rem] lg:gap-4">
-          {/* Left: Mobile hamburger + Brand Mark */}
+          {/* Left: Animated 3-bar hamburger + Brand Mark */}
           <div className="flex items-center gap-1.5 sm:gap-3">
             <button
               ref={openMenuButtonRef}
               type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open navigation menu"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={
+                mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"
+              }
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-navigation-drawer"
               className="flex h-10 w-10 items-center justify-center text-ink transition-colors hover:bg-bg-secondary lg:hidden"
             >
-              <Menu className="h-5 w-5" aria-hidden="true" />
+              <span className="relative flex h-4 w-5 flex-col items-center justify-between">
+                <span
+                  className={`block h-[1.5px] w-5 origin-center bg-ink transition-all duration-300 ease-in-out ${
+                    mobileMenuOpen ? "translate-y-[7px] rotate-45" : ""
+                  }`}
+                />
+                <span
+                  className={`block h-[1.5px] w-5 bg-ink transition-all duration-200 ease-in-out ${
+                    mobileMenuOpen ? "scale-x-0 opacity-0" : "opacity-100"
+                  }`}
+                />
+                <span
+                  className={`block h-[1.5px] w-5 origin-center bg-ink transition-all duration-300 ease-in-out ${
+                    mobileMenuOpen ? "-translate-y-[7px] -rotate-45" : ""
+                  }`}
+                />
+              </span>
             </button>
 
             <Link
@@ -316,147 +328,197 @@ export default function HeaderClient({ categories = [] }) {
           </div>
         ) : null}
       </nav>
+    </header>
 
-      {/* Mobile Navigation Drawer (GIVA-inspired category rail + visual subcategory cards) */}
-      {mobileMenuOpen ? (
+      {/* Mobile Navigation Drawer (rendered outside <header> so backdrop-blur never traps fixed inset-0) */}
+      <div
+        id="mobile-navigation-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mobile navigation menu"
+        aria-hidden={!mobileMenuOpen}
+        className={`fixed inset-0 z-50 flex lg:hidden ${
+          mobileMenuOpen ? "pointer-events-auto" : "pointer-events-none"
+        }`}
+      >
         <div
-          id="mobile-navigation-drawer"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Mobile navigation menu"
-          className="fixed inset-0 z-50 flex lg:hidden"
+          className={`fixed inset-0 bg-ink/45 backdrop-blur-[1px] transition-opacity duration-300 ease-out ${
+            mobileMenuOpen ? "opacity-100" : "opacity-0"
+          }`}
+          aria-hidden="true"
+          onClick={() => {
+            setMobileMenuOpen(false);
+            openMenuButtonRef.current?.focus();
+          }}
+        />
+
+        <div
+          className={`relative z-10 flex h-full w-[86%] max-w-sm flex-col bg-surface shadow-2xl transition-transform duration-300 ease-out ${
+            mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
         >
-          <div
-            className="fixed inset-0 bg-ink/40"
-            aria-hidden="true"
-            onClick={() => {
-              setMobileMenuOpen(false);
-              openMenuButtonRef.current?.focus();
-            }}
-          />
+          <div className="flex h-14 items-center justify-between border-b border-border-subtle px-4">
+            <span className="font-serif text-lg tracking-[0.14em] text-ink uppercase">
+              {siteConfig.brand.name}
+            </span>
+            <button
+              ref={closeMenuButtonRef}
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                openMenuButtonRef.current?.focus();
+              }}
+              aria-label="Close navigation menu"
+              className="flex h-10 w-10 items-center justify-center text-ink hover:bg-bg-secondary"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
 
-          <div className="relative z-10 flex h-full w-full max-w-sm flex-col bg-surface">
-            <div className="flex h-16 items-center justify-between border-b border-border-subtle px-4">
-              <span className="font-serif text-lg tracking-[0.14em] text-ink uppercase">
-                {siteConfig.brand.name}
-              </span>
-              <button
-                ref={closeMenuButtonRef}
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  openMenuButtonRef.current?.focus();
-                }}
-                aria-label="Close navigation menu"
-                className="flex h-10 w-10 items-center justify-center text-ink hover:bg-bg-secondary"
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="grid flex-1 grid-cols-12 overflow-hidden">
-              {/* Left Category Rail */}
-              <div className="col-span-5 overflow-y-auto border-r border-border-subtle bg-bg-primary">
-                <ul className="divide-y divide-border-subtle">
-                  {categories.map((cat) => {
-                    const selected = mobileSelectedCat?.id === cat.id;
-                    return (
-                      <li key={cat.id}>
-                        <button
-                          type="button"
-                          onClick={() => setMobileActiveCatId(cat.id)}
-                          className={`flex w-full items-center justify-between px-3 py-3.5 text-left text-xs font-medium uppercase tracking-[0.1em] transition-colors ${
-                            selected
-                              ? "border-l-2 border-ink bg-surface text-ink"
-                              : "text-muted hover:text-ink"
-                          }`}
-                        >
-                          <span className="truncate">{cat.name}</span>
-                          <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-
-              {/* Right Visual Category + Subcategory Panel */}
-              <div className="col-span-7 overflow-y-auto p-4">
-                {mobileSelectedCat ? (
-                  <div>
-                    <Link
-                      href={ROUTES.CATEGORY(mobileSelectedCat.slug)}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="block border border-border-subtle bg-bg-primary p-2"
-                    >
-                      <div className="relative aspect-[4/3] w-full overflow-hidden bg-bg-secondary">
-                        <Image
-                          src={mobileSelectedCat.image}
-                          alt={mobileSelectedCat.name}
-                          fill
-                          sizes="180px"
-                          unoptimized={mobileSelectedCat.image?.startsWith("/uploads/")}
-                          className="object-cover"
-                        />
-                      </div>
-                      <p className="mt-2 flex items-center justify-between text-xs font-medium uppercase tracking-[0.12em] text-ink">
-                        <span>All {mobileSelectedCat.name}</span>
-                        <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </p>
-                    </Link>
-
-                    <p className="mt-5 text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
-                      Subcategories
-                    </p>
-                    <ul className="mt-2 space-y-1">
-                      {mobileSelectedCat.subcategories?.map((sub) => (
-                        <li key={sub.id}>
-                          <Link
-                            href={ROUTES.SUBCATEGORY(
-                              mobileSelectedCat.slug,
-                              sub.slug
-                            )}
-                            onClick={() => setMobileMenuOpen(false)}
-                            className="flex items-center justify-between py-2 text-sm text-ink hover:text-gold-text"
-                          >
-                            <span>{sub.name}</span>
-                            <ChevronRight className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
-              </div>
-            </div>
-
-            {/* Bottom Utility Links */}
-            <div className="grid grid-cols-3 border-t border-border-subtle bg-bg-primary text-center text-[11px] font-medium uppercase tracking-[0.12em]">
+          <div className="flex-1 overflow-y-auto">
+            <div className="border-b border-border-subtle bg-bg-primary/60 px-4 py-3">
               <Link
                 href={ROUTES.PRODUCTS}
                 onClick={() => setMobileMenuOpen(false)}
-                className="border-r border-border-subtle py-3.5 text-ink hover:bg-bg-secondary"
+                className="flex items-center justify-between py-1 text-xs font-semibold uppercase tracking-[0.14em] text-ink hover:text-gold-text"
               >
-                All Pieces
-              </Link>
-              <Link
-                href={ROUTES.COLLECTIONS}
-                onClick={() => setMobileMenuOpen(false)}
-                className="border-r border-border-subtle py-3.5 text-ink hover:bg-bg-secondary"
-              >
-                Collections
-              </Link>
-              <Link
-                href={ROUTES.CONTACT}
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-3.5 text-ink hover:bg-bg-secondary"
-              >
-                Contact
+                <span>All Jewellery</span>
+                <ChevronRight className="h-4 w-4 text-muted" aria-hidden="true" />
               </Link>
             </div>
+
+            <ul className="divide-y divide-border-subtle">
+              {categories.map((cat) => {
+                const hasSubs = Boolean(cat.subcategories?.length);
+                const isExpanded = expandedMobileCatId === cat.id;
+
+                return (
+                  <li key={cat.id} className="bg-surface">
+                    {hasSubs ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedMobileCatId(isExpanded ? null : cat.id)
+                          }
+                          aria-expanded={isExpanded}
+                          className="flex w-full items-center justify-between px-4 py-3.5 text-left transition-colors hover:bg-bg-primary/60"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-border-subtle bg-bg-secondary">
+                              <Image
+                                src={cat.image}
+                                alt={cat.name}
+                                fill
+                                sizes="36px"
+                                unoptimized={cat.image?.startsWith("/uploads/")}
+                                className="object-cover"
+                              />
+                            </div>
+                            <span className="text-sm font-medium text-ink">
+                              {cat.name}
+                            </span>
+                          </div>
+                          <ChevronDown
+                            className={`h-4 w-4 shrink-0 text-muted transition-transform duration-300 ${
+                              isExpanded ? "rotate-180 text-ink" : ""
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
+
+                        <div
+                          className={`grid transition-[grid-template-rows] duration-300 ease-out ${
+                            isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                          }`}
+                        >
+                          <div className="overflow-hidden bg-bg-primary/60">
+                            <ul className="space-y-0.5 border-t border-border-subtle/70 py-2 pl-16 pr-4">
+                              <li>
+                                <Link
+                                  href={ROUTES.CATEGORY(cat.slug)}
+                                  onClick={() => setMobileMenuOpen(false)}
+                                  className="flex items-center justify-between py-2 text-xs font-semibold uppercase tracking-[0.1em] text-gold-text hover:text-ink"
+                                >
+                                  <span>All {cat.name}</span>
+                                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                </Link>
+                              </li>
+                              {cat.subcategories.map((sub) => (
+                                <li key={sub.id}>
+                                  <Link
+                                    href={ROUTES.SUBCATEGORY(cat.slug, sub.slug)}
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className="flex items-center justify-between py-2 text-sm text-ink transition-colors hover:text-gold-text"
+                                  >
+                                    <span>{sub.name}</span>
+                                    <ChevronRight
+                                      className="h-3.5 w-3.5 text-muted"
+                                      aria-hidden="true"
+                                    />
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <Link
+                        href={ROUTES.CATEGORY(cat.slug)}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-center justify-between px-4 py-3.5 transition-colors hover:bg-bg-primary/60"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-border-subtle bg-bg-secondary">
+                            <Image
+                              src={cat.image}
+                              alt={cat.name}
+                              fill
+                              sizes="36px"
+                              unoptimized={cat.image?.startsWith("/uploads/")}
+                              className="object-cover"
+                            />
+                          </div>
+                          <span className="text-sm font-medium text-ink">
+                            {cat.name}
+                          </span>
+                        </div>
+                        <ChevronRight className="h-4 w-4 text-muted" aria-hidden="true" />
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          {/* Bottom Utility Links */}
+          <div className="grid grid-cols-3 border-t border-border-subtle bg-bg-primary text-center text-[11px] font-medium uppercase tracking-[0.12em]">
+            <Link
+              href={ROUTES.COLLECTIONS}
+              onClick={() => setMobileMenuOpen(false)}
+              className="border-r border-border-subtle py-3.5 text-ink hover:bg-bg-secondary"
+            >
+              Collections
+            </Link>
+            <Link
+              href={ROUTES.ABOUT}
+              onClick={() => setMobileMenuOpen(false)}
+              className="border-r border-border-subtle py-3.5 text-ink hover:bg-bg-secondary"
+            >
+              Our Story
+            </Link>
+            <Link
+              href={ROUTES.CONTACT}
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-3.5 text-ink hover:bg-bg-secondary"
+            >
+              Contact
+            </Link>
           </div>
         </div>
-      ) : null}
-    </header>
+      </div>
+    </>
   );
 }
