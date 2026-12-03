@@ -71,8 +71,8 @@ export default function CartDrawer() {
     setPhoneError("");
 
     const digits = customerPhone.replace(/\D/g, "");
-    if (digits.length < 7 || digits.length > 15) {
-      setPhoneError("Please enter your valid WhatsApp / mobile number.");
+    if (digits.length !== 10) {
+      setPhoneError("Please enter a valid 10-digit mobile number.");
       return;
     }
 
@@ -248,18 +248,22 @@ export default function CartDrawer() {
                 htmlFor="cart-customer-phone"
                 className="block text-[11px] font-medium uppercase tracking-[0.1em] text-muted"
               >
-                Your WhatsApp / Mobile Number
+                Your 10-Digit WhatsApp Number
               </label>
               <input
                 id="cart-customer-phone"
                 type="tel"
+                inputMode="numeric"
+                pattern="\d{10}"
+                maxLength={10}
                 required
                 value={customerPhone}
                 onChange={(e) => {
-                  setCustomerPhone(e.target.value);
+                  const onlyDigits = e.target.value.replace(/\D/g, "").slice(0, 10);
+                  setCustomerPhone(onlyDigits);
                   if (phoneError) setPhoneError("");
                 }}
-                placeholder="e.g. 9876543210"
+                placeholder="10-digit mobile number (e.g. 9876543210)"
                 className="mt-1 h-9 w-full border border-border-strong bg-surface px-3 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
               />
             </div>

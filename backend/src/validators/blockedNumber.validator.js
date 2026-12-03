@@ -16,5 +16,11 @@ export const createBlockedNumberSchema = z.object({
 });
 
 export const checkBlockedNumberSchema = z.object({
-  phone: phoneField,
+  phone: z
+    .string({ required_error: "Phone number is required" })
+    .trim()
+    .refine(
+      (val) => val.replace(/\D/g, "").length === 10,
+      "Please enter a valid 10-digit phone number"
+    ),
 });
