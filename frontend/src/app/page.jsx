@@ -1,16 +1,33 @@
 import { Suspense } from "react";
+import dynamic from "next/dynamic";
 import HeroSection from "@/components/home/HeroSection";
 import CategoryShowcase from "@/components/home/CategoryShowcase";
-import FeaturedCollections from "@/components/home/FeaturedCollections";
-import ProductShowcaseSection from "@/components/home/ProductShowcaseSection";
-import PromoBanner from "@/components/home/PromoBanner";
-import OccasionSection from "@/components/home/OccasionSection";
-import BrandStorySection from "@/components/home/BrandStorySection";
-import BrandBenefitsSection from "@/components/home/BrandBenefitsSection";
-import EnquirySection from "@/components/home/EnquirySection";
-import GallerySection from "@/components/home/GallerySection";
+import LazySection from "@/components/ui/LazySection";
 import Container from "@/components/ui/Container";
 import Skeleton from "@/components/ui/Skeleton";
+
+const FeaturedCollections = dynamic(() =>
+  import("@/components/home/FeaturedCollections")
+);
+const ProductShowcaseSection = dynamic(() =>
+  import("@/components/home/ProductShowcaseSection")
+);
+const PromoBanner = dynamic(() => import("@/components/home/PromoBanner"));
+const OccasionSection = dynamic(() =>
+  import("@/components/home/OccasionSection")
+);
+const BrandStorySection = dynamic(() =>
+  import("@/components/home/BrandStorySection")
+);
+const BrandBenefitsSection = dynamic(() =>
+  import("@/components/home/BrandBenefitsSection")
+);
+const EnquirySection = dynamic(() =>
+  import("@/components/home/EnquirySection")
+);
+const GallerySection = dynamic(() =>
+  import("@/components/home/GallerySection")
+);
 import { getCategories } from "@/services/categoryService";
 import { getProductsSafe } from "@/services/productService";
 import {
@@ -96,22 +113,34 @@ export default function HomePage() {
       </Suspense>
 
       {/* 8. Premium promotional banner */}
-      <PromoBanner />
+      <LazySection minHeightClass="h-44 sm:h-60">
+        <PromoBanner />
+      </LazySection>
 
       {/* 9. Shop by occasion */}
-      <OccasionSection occasions={occasionsData} />
+      <LazySection minHeightClass="h-72 sm:h-96">
+        <OccasionSection occasions={occasionsData} />
+      </LazySection>
 
       {/* 10. Brand story */}
-      <BrandStorySection />
+      <LazySection minHeightClass="h-72 sm:h-96">
+        <BrandStorySection />
+      </LazySection>
 
       {/* 11. Brand benefits and services */}
-      <BrandBenefitsSection benefits={brandBenefitsData} />
+      <LazySection minHeightClass="h-48 sm:h-64">
+        <BrandBenefitsSection benefits={brandBenefitsData} />
+      </LazySection>
 
       {/* 12. Contact or jewellery enquiry section */}
-      <EnquirySection />
+      <LazySection minHeightClass="h-48 sm:h-64">
+        <EnquirySection />
+      </LazySection>
 
       {/* 13. Instagram-style jewellery gallery */}
-      <GallerySection gallery={galleryFeedData} />
+      <LazySection minHeightClass="h-64 sm:h-80">
+        <GallerySection gallery={galleryFeedData} />
+      </LazySection>
     </main>
   );
 }

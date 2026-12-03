@@ -1,13 +1,18 @@
 import { Suspense } from "react";
+import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
 import Container from "@/components/ui/Container";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import ProductGallery from "@/components/products/ProductGallery";
 import ProductActions from "@/components/products/ProductActions";
 import ProductCard from "@/components/products/ProductCard";
-import RecentlyViewed from "@/components/products/RecentlyViewed";
+import LazySection from "@/components/ui/LazySection";
 import JsonLd from "@/components/seo/JsonLd";
 import Skeleton from "@/components/ui/Skeleton";
+
+const RecentlyViewed = dynamic(() =>
+  import("@/components/products/RecentlyViewed")
+);
 import {
   getProductBySlug,
   getRelatedProducts,
@@ -296,7 +301,9 @@ async function ProductDetailContent({ product }) {
           </section>
         ) : null}
 
-        <RecentlyViewed currentProduct={product} />
+        <LazySection minHeightClass="h-64 sm:h-80">
+          <RecentlyViewed currentProduct={product} />
+        </LazySection>
       </main>
     </>
   );

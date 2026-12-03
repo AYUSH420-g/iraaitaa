@@ -1,13 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { SlidersHorizontal, X, RefreshCw } from "lucide-react";
 import ProductCard from "@/components/products/ProductCard";
-import ProductFilters from "@/components/filters/ProductFilters";
 import Button from "@/components/ui/Button";
 import Skeleton from "@/components/ui/Skeleton";
+
+const ProductFilters = dynamic(
+  () => import("@/components/filters/ProductFilters"),
+  {
+    loading: () => (
+      <div className="space-y-4">
+        <Skeleton className="h-44 w-full" />
+        <Skeleton className="h-36 w-full" />
+      </div>
+    ),
+  }
+);
 import { getProducts } from "@/services/productService";
 import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import { siteConfig } from "@/config/site";
