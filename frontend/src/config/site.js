@@ -20,7 +20,7 @@ export const siteConfig = {
       "Explore handcrafted rings, earrings, necklaces, bracelets, bangles, pendants, and curated fine jewellery collections.",
   },
   contact: {
-    email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "concierge@example.com",
+    email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "iraaitaa2024@gmail.com",
     phone: process.env.NEXT_PUBLIC_CONTACT_PHONE || "+91 70486 32024",
     whatsappNumber: (
       process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "917048632024"
