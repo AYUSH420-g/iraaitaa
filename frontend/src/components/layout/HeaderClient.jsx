@@ -9,7 +9,6 @@ import {
   ChevronRight,
   Menu,
   MessageCircle,
-  Search,
   Sparkles,
   X,
 } from "lucide-react";
@@ -23,7 +22,6 @@ export default function HeaderClient({ categories = [] }) {
   const pathname = usePathname();
   const [openCategoryId, setOpenCategoryId] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [mobileActiveCatId, setMobileActiveCatId] = useState(
     categories[0]?.id || null
   );
@@ -66,9 +64,9 @@ export default function HeaderClient({ categories = [] }) {
     <header className="sticky top-0 z-40 border-b border-border-subtle bg-surface/95 backdrop-blur-sm">
       {/* Primary Top Utility Row (GIVA-inspired clean 3-zone header) */}
       <Container>
-        <div className="flex h-16 items-center justify-between gap-4 lg:h-[4.25rem]">
+        <div className="flex h-14 items-center justify-between gap-3 lg:h-[4.25rem] lg:gap-4">
           {/* Left: Mobile hamburger + Brand Mark */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3">
             <button
               ref={openMenuButtonRef}
               type="button"
@@ -100,20 +98,18 @@ export default function HeaderClient({ categories = [] }) {
           </div>
 
           {/* Right: Utility Actions (no auth/cart per spec) */}
-          <div className="flex items-center gap-1 sm:gap-4">
-            <button
-              type="button"
-              onClick={() => setMobileSearchOpen((prev) => !prev)}
-              aria-label={mobileSearchOpen ? "Close search bar" : "Open search bar"}
-              aria-expanded={mobileSearchOpen}
-              className="flex h-10 w-10 items-center justify-center text-ink transition-colors hover:bg-bg-secondary lg:hidden"
+          <div className="flex items-center gap-1.5 sm:gap-4">
+            <Link
+              href={ROUTES.COLLECTIONS}
+              aria-label="Browse Collections"
+              className={`flex h-10 w-10 items-center justify-center transition-colors lg:hidden ${
+                pathname === ROUTES.COLLECTIONS
+                  ? "text-gold-text"
+                  : "text-ink hover:bg-bg-secondary"
+              }`}
             >
-              {mobileSearchOpen ? (
-                <X className="h-5 w-5" aria-hidden="true" />
-              ) : (
-                <Search className="h-5 w-5" aria-hidden="true" />
-              )}
-            </button>
+              <Sparkles className="h-5 w-5 text-gold-text" aria-hidden="true" />
+            </Link>
 
             <Link
               href={ROUTES.COLLECTIONS}
@@ -142,7 +138,7 @@ export default function HeaderClient({ categories = [] }) {
               href={buildWhatsAppEnquiryUrl()}
               {...EXTERNAL_LINK_PROPS}
               aria-label="Enquire on WhatsApp"
-              className="inline-flex h-10 items-center gap-1.5 border border-border-strong bg-bg-primary px-3 text-xs font-medium uppercase tracking-[0.12em] text-ink transition-colors hover:border-ink hover:bg-bg-secondary"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border-strong bg-bg-primary px-3 text-xs font-medium uppercase tracking-[0.12em] text-ink transition-colors hover:border-ink hover:bg-bg-secondary sm:h-10 lg:rounded-none"
             >
               <MessageCircle className="h-4 w-4 text-gold-text" aria-hidden="true" />
               <span className="hidden sm:inline">Enquire</span>
@@ -150,12 +146,10 @@ export default function HeaderClient({ categories = [] }) {
           </div>
         </div>
 
-        {/* Expandable Mobile Search Bar */}
-        {mobileSearchOpen ? (
-          <div className="border-t border-border-subtle py-3 lg:hidden">
-            <HeaderSearch onNavigate={() => setMobileSearchOpen(false)} />
-          </div>
-        ) : null}
+        {/* Always-Visible Mobile Search Row (GIVA-style sticky mobile search) */}
+        <div className="pb-3 lg:hidden">
+          <HeaderSearch />
+        </div>
       </Container>
 
       {/* Desktop Category Navigation Strip with Mega Menu */}

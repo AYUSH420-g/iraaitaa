@@ -24,13 +24,13 @@ export default function FeaturedCollections({
 
         <div
           id="featured-collections-heading"
-          className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3"
+          className="no-scrollbar mt-7 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 sm:mt-10 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:pb-0"
         >
           {collections.map((collection) => (
             <Link
               key={collection.id}
               href={collection.href}
-              className="group flex flex-col border border-border-subtle bg-surface transition-colors hover:border-ink"
+              className="group flex w-[78vw] max-w-[300px] shrink-0 snap-start flex-col border border-border-subtle bg-surface transition-colors hover:border-ink md:w-auto md:max-w-none"
             >
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-bg-secondary">
                 <Image

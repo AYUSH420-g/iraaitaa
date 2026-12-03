@@ -65,24 +65,24 @@ export default function ProductCard({ product, priority = false }) {
         </div>
       </Link>
 
-      <div className="flex flex-1 flex-col justify-between p-3.5 sm:p-4">
+      <div className="flex flex-1 flex-col justify-between p-2.5 sm:p-4">
         <div>
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:gap-x-2">
             <span className="text-sm font-semibold text-ink sm:text-base">
               {formatPriceINR(product.price)}
             </span>
             {product.originalPrice && product.originalPrice > product.price ? (
-              <span className="text-xs text-muted line-through">
+              <span className="text-[11px] text-muted line-through sm:text-xs">
                 {formatPriceINR(product.originalPrice)}
               </span>
             ) : null}
           </div>
 
-          <p className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-gold-text">
+          <p className="mt-1 text-[10px] font-medium uppercase tracking-[0.12em] text-gold-text sm:mt-1.5 sm:text-[11px] sm:tracking-[0.14em]">
             {product.category?.name || "Fine Jewellery"}
           </p>
 
-          <h3 className="mt-1 font-serif text-sm leading-snug font-normal text-ink sm:text-base">
+          <h3 className="mt-0.5 font-serif text-[13px] leading-snug font-normal text-ink sm:mt-1 sm:text-base">
             <Link
               href={detailHref}
               className="line-clamp-2 transition-colors hover:text-gold-text"
@@ -92,15 +92,15 @@ export default function ProductCard({ product, priority = false }) {
           </h3>
         </div>
 
-        <div className="mt-3 pt-3 border-t border-border-subtle">
-          <div className="flex items-center justify-between gap-2 text-[11px] text-muted">
-            <span>{product.metalType}</span>
+        <div className="mt-2.5 border-t border-border-subtle pt-2.5 sm:mt-3 sm:pt-3">
+          <div className="flex items-center justify-between gap-1.5 text-[10px] text-muted sm:gap-2 sm:text-[11px]">
+            <span className="truncate">{product.metalType}</span>
             <span
-              className={
+              className={`shrink-0 ${
                 product.availability === "out_of_stock"
                   ? "text-error"
                   : "text-muted"
-              }
+              }`}
             >
               {availabilityLabel}
             </span>
@@ -108,7 +108,7 @@ export default function ProductCard({ product, priority = false }) {
 
           <Link
             href={detailHref}
-            className="mt-3 flex min-h-9 w-full items-center justify-center border border-border-strong bg-bg-primary px-3 text-[11px] font-medium uppercase tracking-[0.14em] text-ink transition-colors hover:border-ink hover:bg-ink hover:text-bg-primary"
+            className="mt-2.5 flex min-h-8 w-full items-center justify-center border border-border-strong bg-bg-primary px-2 text-[10px] font-medium uppercase tracking-[0.12em] text-ink transition-colors hover:border-ink hover:bg-ink hover:text-bg-primary sm:mt-3 sm:min-h-9 sm:px-3 sm:text-[11px] sm:tracking-[0.14em]"
           >
             View Piece
           </Link>

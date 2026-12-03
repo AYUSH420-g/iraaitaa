@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { ChevronDown, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import Container from "@/components/ui/Container";
 import CurrentYear from "@/components/layout/CurrentYear";
 import { buildWhatsAppEnquiryUrl, siteConfig } from "@/config/site";
@@ -20,9 +20,9 @@ export default async function Footer() {
   ];
 
   return (
-    <footer className="border-t border-border-subtle bg-bg-secondary text-ink">
-      <Container className="py-14 sm:py-16">
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+    <footer className="border-t border-border-subtle bg-bg-secondary pb-20 text-ink lg:pb-0">
+      <Container className="py-10 sm:py-16">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* Column 1: Brand Identity */}
           <div className="lg:col-span-4">
             <Link href={ROUTES.HOME} className="inline-block">
@@ -51,42 +51,90 @@ export default async function Footer() {
             </div>
           </div>
 
-          {/* Column 2: Dynamic Categories */}
-          <div className="lg:col-span-2">
-            <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-ink">
-              Categories
-            </h2>
-            <ul className="mt-4 space-y-2.5">
-              {categories.map((category) => (
-                <li key={category.id}>
-                  <Link
-                    href={ROUTES.CATEGORY(category.slug)}
-                    className="text-sm text-muted transition-colors hover:text-ink"
-                  >
-                    {category.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          {/* Column 2: Dynamic Categories (Accordion on mobile like GIVA) */}
+          <div className="border-t border-border-subtle pt-4 sm:border-t-0 sm:pt-0 lg:col-span-2">
+            <details className="group sm:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between font-sans text-xs font-semibold uppercase tracking-[0.18em] text-ink">
+                <span>Categories</span>
+                <ChevronDown
+                  className="h-4 w-4 text-muted transition-transform group-open:rotate-180"
+                  aria-hidden="true"
+                />
+              </summary>
+              <ul className="mt-3 space-y-2.5">
+                {categories.map((category) => (
+                  <li key={category.id}>
+                    <Link
+                      href={ROUTES.CATEGORY(category.slug)}
+                      className="text-sm text-muted transition-colors hover:text-ink"
+                    >
+                      {category.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
+
+            <div className="hidden sm:block">
+              <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-ink">
+                Categories
+              </h2>
+              <ul className="mt-4 space-y-2.5">
+                {categories.map((category) => (
+                  <li key={category.id}>
+                    <Link
+                      href={ROUTES.CATEGORY(category.slug)}
+                      className="text-sm text-muted transition-colors hover:text-ink"
+                    >
+                      {category.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
-          {/* Column 3: Quick Links */}
-          <div className="lg:col-span-3">
-            <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-ink">
-              Quick Links
-            </h2>
-            <ul className="mt-4 space-y-2.5">
-              {quickLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-muted transition-colors hover:text-ink"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          {/* Column 3: Quick Links (Accordion on mobile like GIVA) */}
+          <div className="border-t border-border-subtle pt-4 sm:border-t-0 sm:pt-0 lg:col-span-3">
+            <details className="group sm:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between font-sans text-xs font-semibold uppercase tracking-[0.18em] text-ink">
+                <span>Quick Links</span>
+                <ChevronDown
+                  className="h-4 w-4 text-muted transition-transform group-open:rotate-180"
+                  aria-hidden="true"
+                />
+              </summary>
+              <ul className="mt-3 space-y-2.5">
+                {quickLinks.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="text-sm text-muted transition-colors hover:text-ink"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
+
+            <div className="hidden sm:block">
+              <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-ink">
+                Quick Links
+              </h2>
+              <ul className="mt-4 space-y-2.5">
+                {quickLinks.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="text-sm text-muted transition-colors hover:text-ink"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
           {/* Column 4: Configurable Contact & WhatsApp */}

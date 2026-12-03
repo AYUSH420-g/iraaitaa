@@ -8,9 +8,9 @@ export default function CategoryShowcase({ categories = [] }) {
   if (!categories.length) return null;
 
   return (
-    <section className="py-12 sm:py-16" aria-labelledby="shop-by-category-title">
+    <section className="py-8 sm:py-14 lg:py-16" aria-labelledby="shop-by-category-title">
       <Container>
-        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
           <SectionHeading
             align="left"
             eyebrow="Curated Silhouettes"
@@ -18,34 +18,34 @@ export default function CategoryShowcase({ categories = [] }) {
           />
           <Link
             href={ROUTES.COLLECTIONS}
-            className="text-xs font-medium uppercase tracking-[0.14em] text-ink underline underline-offset-4 hover:text-gold-text"
+            className="shrink-0 text-xs font-medium uppercase tracking-[0.14em] text-ink underline underline-offset-4 hover:text-gold-text"
           >
             All Collections
           </Link>
         </div>
 
-        {/* GIVA-inspired quick-tap discovery tiles: 2 cols mobile, 4 tablet, 7 desktop */}
+        {/* GIVA-inspired horizontal category rail on mobile, clean grid on tablet/desktop */}
         <div
           id="shop-by-category-title"
-          className="mt-8 grid grid-cols-2 gap-3.5 sm:grid-cols-4 lg:grid-cols-7 lg:gap-4"
+          className="no-scrollbar mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:mt-8 md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:pb-0 lg:grid-cols-7"
         >
           {categories.map((category) => (
             <Link
               key={category.id}
               href={ROUTES.CATEGORY(category.slug)}
-              className="group flex flex-col items-center border border-border-subtle bg-surface p-2.5 text-center transition-colors hover:border-ink"
+              className="group flex w-[84px] shrink-0 snap-start flex-col items-center text-center md:w-auto md:border md:border-border-subtle md:bg-surface md:p-2.5 md:transition-colors md:hover:border-ink"
             >
-              <div className="relative aspect-square w-full overflow-hidden bg-bg-secondary">
+              <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-border-subtle bg-bg-secondary md:rounded-none md:border-0">
                 <Image
                   src={category.image}
                   alt={category.name}
                   fill
-                  sizes="(max-width: 640px) 44vw, (max-width: 1024px) 22vw, 14vw"
+                  sizes="(max-width: 768px) 96px, (max-width: 1024px) 22vw, 14vw"
                   unoptimized={category.image?.startsWith("/uploads/")}
                   className="object-cover transition-transform duration-300 group-hover:scale-105"
                 />
               </div>
-              <span className="mt-2.5 text-xs font-medium tracking-[0.06em] text-ink group-hover:text-gold-text sm:text-sm">
+              <span className="mt-2 line-clamp-2 text-xs font-medium tracking-[0.04em] text-ink group-hover:text-gold-text sm:mt-2.5 sm:text-sm">
                 {category.name}
               </span>
             </Link>

@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import MobileBottomNav from "@/components/layout/MobileBottomNav";
 
 export default function StorefrontShell({ header, footer, children }) {
   const pathname = usePathname();
@@ -24,6 +25,7 @@ export default function StorefrontShell({ header, footer, children }) {
         {children}
       </div>
       {footer}
+      <MobileBottomNav />
     </>
   );
 }

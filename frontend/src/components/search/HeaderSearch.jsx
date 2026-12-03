@@ -200,7 +200,7 @@ export default function HeaderSearch({ className = "", onNavigate }) {
         <label htmlFor={`${listboxId}-input`} className="sr-only">
           Search fine jewellery by name, category, or SKU
         </label>
-        <div className="relative flex items-center border border-border-strong bg-surface transition-colors focus-within:border-ink">
+        <div className="relative flex items-center rounded-full border border-border-strong bg-surface transition-colors focus-within:border-ink lg:rounded-none">
           <input
             ref={inputRef}
             id={`${listboxId}-input`}
