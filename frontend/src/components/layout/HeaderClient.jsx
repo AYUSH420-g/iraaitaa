@@ -65,8 +65,6 @@ export default function HeaderClient({ categories = [] }) {
     };
   }, [mobileMenuOpen]);
 
-  const activeCategoryObj = categories.find((c) => c.id === openCategoryId);
-
   return (
     <>
     <header className="sticky top-0 z-40 border-b border-border-subtle bg-surface/95 backdrop-blur-sm">
@@ -175,7 +173,7 @@ export default function HeaderClient({ categories = [] }) {
         ) : null}
       </Container>
 
-      {/* Desktop Category Navigation Strip with Mega Menu */}
+      {/* Desktop Category Navigation Strip (single-row on laptop & compact per-item dropdowns) */}
       <nav
         ref={navRef}
         aria-label="Primary jewellery categories"
@@ -183,11 +181,11 @@ export default function HeaderClient({ categories = [] }) {
         onMouseLeave={() => setOpenCategoryId(null)}
       >
         <Container>
-          <ul className="flex flex-wrap items-center justify-center gap-1 xl:gap-3">
-            <li>
+          <ul className="flex flex-nowrap items-center justify-center gap-0.5 xl:gap-2">
+            <li className="shrink-0">
               <Link
                 href={ROUTES.PRODUCTS}
-                className={`inline-flex h-11 items-center px-3 text-xs font-medium uppercase tracking-[0.14em] transition-colors ${
+                className={`inline-flex h-11 items-center whitespace-nowrap px-2 text-[11px] font-medium uppercase tracking-[0.11em] transition-colors xl:px-3 xl:text-xs xl:tracking-[0.14em] ${
                   pathname === ROUTES.PRODUCTS
                     ? "border-b-2 border-ink text-ink"
                     : "text-ink hover:text-gold-text"
@@ -201,17 +199,22 @@ export default function HeaderClient({ categories = [] }) {
               const catHref = ROUTES.CATEGORY(category.slug);
               const isCurrent =
                 pathname === catHref || pathname.startsWith(`${catHref}/`);
-              const isExpanded = openCategoryId === category.id;
+              const hasSubs = Boolean(category.subcategories?.length);
+              const isExpanded = openCategoryId === category.id && hasSubs;
 
               return (
                 <li
                   key={category.id}
-                  onMouseEnter={() => setOpenCategoryId(category.id)}
+                  className="relative shrink-0"
+                  onMouseEnter={() =>
+                    setOpenCategoryId(hasSubs ? category.id : null)
+                  }
+                  onMouseLeave={() => setOpenCategoryId(null)}
                 >
                   <div className="flex items-center">
                     <Link
                       href={catHref}
-                      className={`inline-flex h-11 items-center px-2.5 text-xs font-medium uppercase tracking-[0.14em] transition-colors ${
+                      className={`inline-flex h-11 items-center whitespace-nowrap px-2 text-[11px] font-medium uppercase tracking-[0.11em] transition-colors xl:px-2.5 xl:text-xs xl:tracking-[0.14em] ${
                         isCurrent
                           ? "border-b-2 border-ink text-ink"
                           : "text-ink hover:text-gold-text"
@@ -219,7 +222,7 @@ export default function HeaderClient({ categories = [] }) {
                     >
                       {category.name}
                     </Link>
-                    {category.subcategories?.length ? (
+                    {hasSubs ? (
                       <button
                         type="button"
                         aria-label={`Toggle ${category.name} subcategories`}
@@ -227,10 +230,10 @@ export default function HeaderClient({ categories = [] }) {
                         onClick={() =>
                           setOpenCategoryId(isExpanded ? null : category.id)
                         }
-                        className="inline-flex h-8 w-6 items-center justify-center text-muted hover:text-ink"
+                        className="-ml-1 inline-flex h-8 w-5 items-center justify-center text-muted hover:text-ink"
                       >
                         <ChevronDown
-                          className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                          className={`h-3 w-3 transition-transform duration-200 ${
                             isExpanded ? "rotate-180 text-ink" : ""
                           }`}
                           aria-hidden="true"
@@ -238,14 +241,45 @@ export default function HeaderClient({ categories = [] }) {
                       </button>
                     ) : null}
                   </div>
+
+                  {/* Compact Dropdown directly below this category only */}
+                  {isExpanded ? (
+                    <div className="absolute left-0 top-full z-40 min-w-[210px] border border-border-subtle bg-surface py-1.5 shadow-lg">
+                      <Link
+                        href={catHref}
+                        onClick={() => setOpenCategoryId(null)}
+                        className="flex items-center justify-between border-b border-border-subtle/70 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-gold-text hover:bg-bg-primary hover:text-ink"
+                      >
+                        <span>All {category.name}</span>
+                        <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                      <ul className="py-1">
+                        {category.subcategories.map((sub) => (
+                          <li key={sub.id}>
+                            <Link
+                              href={ROUTES.SUBCATEGORY(category.slug, sub.slug)}
+                              onClick={() => setOpenCategoryId(null)}
+                              className="flex items-center justify-between px-4 py-2 text-xs text-ink transition-colors hover:bg-bg-primary hover:text-gold-text"
+                            >
+                              <span>{sub.name}</span>
+                              <ChevronRight
+                                className="h-3 w-3 text-muted"
+                                aria-hidden="true"
+                              />
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
                 </li>
               );
             })}
 
-            <li>
+            <li className="shrink-0">
               <Link
                 href={ROUTES.CONTACT}
-                className={`inline-flex h-11 items-center px-3 text-xs font-medium uppercase tracking-[0.14em] transition-colors ${
+                className={`inline-flex h-11 items-center whitespace-nowrap px-2 text-[11px] font-medium uppercase tracking-[0.11em] transition-colors xl:px-3 xl:text-xs xl:tracking-[0.14em] ${
                   pathname === ROUTES.CONTACT
                     ? "border-b-2 border-ink text-ink"
                     : "text-ink hover:text-gold-text"
@@ -256,77 +290,6 @@ export default function HeaderClient({ categories = [] }) {
             </li>
           </ul>
         </Container>
-
-        {/* Desktop Mega Menu Panel */}
-        {activeCategoryObj ? (
-          <div className="absolute right-0 left-0 top-full z-40 border-b border-border-strong bg-surface shadow-sm">
-            <Container className="py-8">
-              <div className="grid grid-cols-12 items-center gap-8">
-                <div className="col-span-5">
-                  <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-gold-text">
-                    {activeCategoryObj.name}
-                  </p>
-                  <h2 className="mt-2 font-serif text-2xl text-ink">
-                    Explore {activeCategoryObj.name}
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">
-                    {activeCategoryObj.description}
-                  </p>
-                  <Link
-                    href={ROUTES.CATEGORY(activeCategoryObj.slug)}
-                    onClick={() => setOpenCategoryId(null)}
-                    className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-ink underline underline-offset-4 hover:text-gold-text"
-                  >
-                    View all {activeCategoryObj.name}
-                    <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
-                </div>
-
-                <div className="col-span-4 border-l border-border-subtle pl-8">
-                  <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted">
-                    Shop by Style
-                  </p>
-                  <ul className="mt-3 space-y-2.5">
-                    {activeCategoryObj.subcategories?.map((sub) => (
-                      <li key={sub.id}>
-                        <Link
-                          href={ROUTES.SUBCATEGORY(
-                            activeCategoryObj.slug,
-                            sub.slug
-                          )}
-                          onClick={() => setOpenCategoryId(null)}
-                          className="flex items-center justify-between text-sm text-ink transition-colors hover:text-gold-text"
-                        >
-                          <span>{sub.name}</span>
-                          <ChevronRight className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="col-span-3">
-                  <Link
-                    href={ROUTES.CATEGORY(activeCategoryObj.slug)}
-                    onClick={() => setOpenCategoryId(null)}
-                    className="group block overflow-hidden border border-border-subtle bg-bg-secondary"
-                  >
-                    <div className="relative aspect-[4/3] w-full overflow-hidden">
-                      <Image
-                        src={activeCategoryObj.image}
-                        alt={activeCategoryObj.name}
-                        fill
-                        sizes="260px"
-                        unoptimized={activeCategoryObj.image?.startsWith("/uploads/")}
-                        className="object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                    </div>
-                  </Link>
-                </div>
-              </div>
-            </Container>
-          </div>
-        ) : null}
       </nav>
     </header>
 
