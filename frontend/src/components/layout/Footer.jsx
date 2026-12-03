@@ -20,7 +20,7 @@ export default async function Footer() {
   ];
 
   return (
-    <footer className="border-t border-border-subtle bg-bg-secondary pb-20 text-ink lg:pb-0">
+    <footer className="border-t border-border-subtle bg-bg-secondary text-ink">
       <Container className="py-10 sm:py-16">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* Column 1: Brand Identity */}

@@ -3,7 +3,6 @@
 import { usePathname } from "next/navigation";
 import { CartProvider } from "@/context/CartContext";
 import CartDrawer from "@/components/cart/CartDrawer";
-import MobileBottomNav from "@/components/layout/MobileBottomNav";
 
 export default function StorefrontShell({ header, footer, children }) {
   const pathname = usePathname();
@@ -27,7 +26,6 @@ export default function StorefrontShell({ header, footer, children }) {
         {children}
       </div>
       {footer}
-      <MobileBottomNav />
       <CartDrawer />
     </CartProvider>
   );
