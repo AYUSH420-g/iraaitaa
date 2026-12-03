@@ -31,7 +31,11 @@ export const siteConfig = {
     hours: "Monday – Saturday, 11:00 AM – 7:30 PM IST",
   },
   social: [
-    { label: "Instagram", href: "https://instagram.com", handle: "@iraaitaa" },
+    {
+      label: "Instagram",
+      href: "https://www.instagram.com/iraaitaa24?utm_source=ig_web_button_share_sheet&cnvx=ZDNlZDc0MzIxNw==",
+      handle: "@iraaitaa24",
+    },
     { label: "Pinterest", href: "https://pinterest.com", handle: "@iraaitaa" },
     { label: "Facebook", href: "https://facebook.com", handle: "Iraaitaa" },
   ],
