@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import { createApp } from "../src/app.js";
-import { prisma } from "../src/config/database.js";
+import { connectDatabase, disconnectDatabase } from "../src/config/database.js";
+import { AdminSession } from "../src/models/AdminSession.model.js";
+import { SiteSettings } from "../src/models/SiteSettings.model.js";
 import { hashSessionToken } from "../src/utils/crypto.js";
 
 let server;
@@ -11,7 +13,7 @@ let cookiePair;
 let csrfToken;
 
 test.before(async () => {
-  await prisma.$connect();
+  await connectDatabase();
   const app = createApp();
   server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -32,12 +34,7 @@ test.before(async () => {
 
 test.after(async () => {
   // Always ensure website is left Online after tests
-  await prisma.siteSettings
-    .update({
-      where: { id: 1 },
-      data: { isSiteOnline: true },
-    })
-    .catch(() => {});
+  await SiteSettings.findOneAndUpdate({}, { isSiteOnline: true }).catch(() => {});
 
   if (cookiePair && csrfToken) {
     await fetch(`${baseUrl}/api/admin/auth/logout`, {
@@ -49,7 +46,7 @@ test.after(async () => {
   if (server) {
     await new Promise((resolve) => server.close(resolve));
   }
-  await prisma.$disconnect();
+  await disconnectDatabase();
 });
 
 test("PATCH /api/admin/settings/site-status rejects unauthenticated requests", async () => {
@@ -61,15 +58,15 @@ test("PATCH /api/admin/settings/site-status rejects unauthenticated requests", a
   assert.equal(res.status, 401);
 });
 
-test("Emergency OFF/ON requires recent auth, persists in MySQL, and enforces 503 with Retry-After on public APIs", async () => {
+test("Emergency OFF/ON requires recent auth, persists in MongoDB, and enforces 503 with Retry-After on public APIs", async () => {
   // 1. Simulate stale lastAuthenticatedAt > 15m ago
   const rawToken = cookiePair.split("=")[1];
   const tokenHash = hashSessionToken(rawToken);
   const oldDate = new Date(Date.now() - 30 * 60 * 1000);
-  await prisma.adminSession.update({
-    where: { tokenHash },
-    data: { lastAuthenticatedAt: oldDate },
-  });
+  await AdminSession.findOneAndUpdate(
+    { tokenHash },
+    { lastAuthenticatedAt: oldDate }
+  );
 
   // Without currentPassword, stale session gets 403 RECENT_AUTH_REQUIRED
   const staleRes = await fetch(`${baseUrl}/api/admin/settings/site-status`, {

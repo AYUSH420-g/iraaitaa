@@ -2,7 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import { createApp } from "../src/app.js";
-import { prisma } from "../src/config/database.js";
+import { connectDatabase, disconnectDatabase } from "../src/config/database.js";
+import { Category } from "../src/models/Category.model.js";
+import { Subcategory } from "../src/models/Subcategory.model.js";
+import { Product } from "../src/models/Product.model.js";
+import { ProductImage } from "../src/models/ProductImage.model.js";
 import { safeRemoveLocalUpload } from "../src/services/upload.service.js";
 
 let server;
@@ -13,7 +17,7 @@ const createdProductIds = [];
 const uploadedUrls = [];
 
 test.before(async () => {
-  await prisma.$connect();
+  await connectDatabase();
   const app = createApp();
   server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -41,7 +45,8 @@ test.after(async () => {
   }
 
   for (const id of createdProductIds) {
-    await prisma.product.deleteMany({ where: { id } }).catch(() => {});
+    await ProductImage.deleteMany({ productId: id }).catch(() => {});
+    await Product.deleteMany({ _id: id }).catch(() => {});
   }
   for (const url of uploadedUrls) {
     await safeRemoveLocalUpload(url);
@@ -50,7 +55,7 @@ test.after(async () => {
   if (server) {
     await new Promise((resolve) => server.close(resolve));
   }
-  await prisma.$disconnect();
+  await disconnectDatabase();
 });
 
 test("GET /api/admin/products rejects unauthenticated requests", async () => {
@@ -97,15 +102,15 @@ test("POST /api/admin/upload rejects spoofed non-image files and accepts valid J
 });
 
 test("Product CRUD lifecycle, relationship checks, duplicate guards, and soft delete", async () => {
-  const categories = await prisma.category.findMany({
-    include: { subcategories: true },
-    orderBy: { id: "asc" },
-  });
-  assert.ok(categories.length >= 2, "Need at least 2 seeded categories");
-  const cat1 = categories[0];
-  const cat2 = categories[1];
-  const sub1 = cat1.subcategories[0];
-  const sub2 = cat2.subcategories[0];
+  const rawCategories = await Category.find().sort({ _id: 1 });
+  assert.ok(rawCategories.length >= 2, "Need at least 2 seeded categories");
+  const cat1 = rawCategories[0].toJSON();
+  const cat2 = rawCategories[1].toJSON();
+  const sub1Doc = await Subcategory.findOne({ categoryId: cat1.id }).sort({ _id: 1 });
+  const sub2Doc = await Subcategory.findOne({ categoryId: cat2.id }).sort({ _id: 1 });
+  assert.ok(sub1Doc && sub2Doc, "Need seeded subcategories for both categories");
+  const sub1 = sub1Doc.toJSON();
+  const sub2 = sub2Doc.toJSON();
 
   const uniqueSuffix = Date.now();
 

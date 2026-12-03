@@ -1,5 +1,4 @@
 export const SEED_PRODUCTS = [
-  // RINGS
   {
     name: "Aurelia Solitaire Diamond Ring",
     slug: "aurelia-solitaire-diamond-ring",
@@ -9,8 +8,7 @@ export const SEED_PRODUCTS = [
     price: 68500,
     originalPrice: 74900,
     shortDescription: "Classic four-prong 18K yellow gold solitaire ring set with a round brilliant diamond.",
-    description:
-      "Hand-finished in 18K yellow gold, the Aurelia Solitaire Ring features a cathedral gallery designed to let light pass cleanly through the centre stone. Balanced for daily wear and milestone occasions.",
+    description: "Hand-finished in 18K yellow gold, the Aurelia Solitaire Ring features a cathedral gallery designed to let light pass cleanly through the centre stone. Balanced for daily wear and milestone occasions.",
     images: [
       { url: "/images/cat-rings.jpg", alt: "Aurelia Solitaire Diamond Ring in 18K yellow gold on travertine stone" },
       { url: "/images/editorial-flatlay.jpg", alt: "Aurelia Solitaire Diamond Ring styled in an editorial jewellery flatlay" },
@@ -37,8 +35,7 @@ export const SEED_PRODUCTS = [
     price: 38900,
     originalPrice: null,
     shortDescription: "Slim 18K rose gold half-eternity band lined with micro-pavé diamonds.",
-    description:
-      "Crafted for effortless stacking or understated solo wear, the Noor Eternity Band traces the finger in a continuous ribbon of fine pavé stones set low for snag-free comfort.",
+    description: "Crafted for effortless stacking or understated solo wear, the Noor Eternity Band traces the finger in a continuous ribbon of fine pavé stones set low for snag-free comfort.",
     images: [
       { url: "/images/cat-rings.jpg", alt: "Noor Pavé Eternity Band side profile" },
       { url: "/images/occasion-bridal.jpg", alt: "Noor Pavé Eternity Band worn on hand" },
@@ -65,8 +62,7 @@ export const SEED_PRODUCTS = [
     price: 3499,
     originalPrice: 4499,
     shortDescription: "Rhodium-finished 925 sterling silver ring with a luminous cushion halo.",
-    description:
-      "Inspired by vintage heirloom mounts, the Veda Halo Ring pairs crisp 925 sterling silver with an anti-tarnish rhodium finish for everyday radiance.",
+    description: "Inspired by vintage heirloom mounts, the Veda Halo Ring pairs crisp 925 sterling silver with an anti-tarnish rhodium finish for everyday radiance.",
     images: [
       { url: "/images/cat-rings.jpg", alt: "Veda Silver Halo Solitaire Ring in 925 sterling silver" },
       { url: "/images/prod-silver-earrings.jpg", alt: "Veda Silver Halo styling view" },
@@ -93,8 +89,7 @@ export const SEED_PRODUCTS = [
     price: 54200,
     originalPrice: null,
     shortDescription: "High-polish 22K gold architectural dome ring with tapered inner shank.",
-    description:
-      "A bold yet fluid silhouette forged in 22K yellow gold. Its contoured inner band distributes weight evenly while making a quiet sculptural statement.",
+    description: "A bold yet fluid silhouette forged in 22K yellow gold. Its contoured inner band distributes weight evenly while making a quiet sculptural statement.",
     images: [
       { url: "/images/occasion-bridal.jpg", alt: "Meera Sculpted Dome Cocktail Ring worn on hand" },
       { url: "/images/cat-rings.jpg", alt: "Meera Sculpted Dome Cocktail Ring studio view" },
@@ -121,8 +116,7 @@ export const SEED_PRODUCTS = [
     price: 42500,
     originalPrice: 46000,
     shortDescription: "Minimalist 950 platinum comfort-fit band with satin brushed centre.",
-    description:
-      "Milled from pure 950 platinum, the Kiana Band combines a soft matte top surface with mirror-bevelled edges for timeless everyday poise.",
+    description: "Milled from pure 950 platinum, the Kiana Band combines a soft matte top surface with mirror-bevelled edges for timeless everyday poise.",
     images: [{ url: "/images/cat-rings.jpg", alt: "Kiana Platinum Classic Band" }],
     metalType: "950 Platinum",
     purity: "950 Platinum",
@@ -146,8 +140,7 @@ export const SEED_PRODUCTS = [
     price: 2799,
     originalPrice: 3599,
     shortDescription: "925 silver ring finished in warm 18K rose gold vermeil with intertwined knot.",
-    description:
-      "Dainty intertwined ribbons symbolising continuity, cast in 925 sterling silver with thick rose gold plating and delicate accent stones.",
+    description: "Dainty intertwined ribbons symbolising continuity, cast in 925 sterling silver with thick rose gold plating and delicate accent stones.",
     images: [
       { url: "/images/cat-rings.jpg", alt: "Ira Rose Gold Infinity Knot Ring" },
       { url: "/images/editorial-flatlay.jpg", alt: "Ira Rose Gold Infinity Knot Ring styled on linen" },
@@ -174,8 +167,7 @@ export const SEED_PRODUCTS = [
     price: 94000,
     originalPrice: null,
     shortDescription: "18K yellow gold statement ring featuring a step-cut solitaire and tapered baguettes.",
-    description:
-      "Architectural elegance defined by clean step-cut facets framed in 18K yellow gold claw prongs.",
+    description: "Architectural elegance defined by clean step-cut facets framed in 18K yellow gold claw prongs.",
     images: [{ url: "/images/cat-rings.jpg", alt: "Suhana Emerald-Cut Cocktail Ring" }],
     metalType: "18K Yellow Gold",
     purity: "18K (750)",
@@ -190,7 +182,6 @@ export const SEED_PRODUCTS = [
     isActive: true,
     displayOrder: 7,
   },
-  // EARRINGS
   {
     name: "Tara Freshwater Pearl Gold Drops",
     slug: "tara-freshwater-pearl-gold-drops",
@@ -200,8 +191,7 @@ export const SEED_PRODUCTS = [
     price: 29500,
     originalPrice: 32900,
     shortDescription: "22K yellow gold sculpted hoops suspended with luminous baroque pearls.",
-    description:
-      "Softly textured 22K gold tops paired with hand-matched freshwater pearls that catch warm light with every movement.",
+    description: "Softly textured 22K gold tops paired with hand-matched freshwater pearls that catch warm light with every movement.",
     images: [
       { url: "/images/cat-earrings.jpg", alt: "Tara Freshwater Pearl Gold Drops on cream linen" },
       { url: "/images/editorial-flatlay.jpg", alt: "Tara Freshwater Pearl Gold Drops editorial view" },
@@ -228,8 +218,7 @@ export const SEED_PRODUCTS = [
     price: 2899,
     originalPrice: 3799,
     shortDescription: "925 sterling silver butterfly and floral drops in warm rose gold finish.",
-    description:
-      "Delicate articulated butterfly silhouettes in 925 silver with rose gold plating, finished with subtle pave shimmer.",
+    description: "Delicate articulated butterfly silhouettes in 925 silver with rose gold plating, finished with subtle pave shimmer.",
     images: [
       { url: "/images/prod-silver-earrings.jpg", alt: "Titli Rose Gold Butterfly Drop Earrings in stone tray" },
       { url: "/images/cat-earrings.jpg", alt: "Titli Rose Gold Butterfly Drop Earrings detail" },
@@ -256,8 +245,7 @@ export const SEED_PRODUCTS = [
     price: 64500,
     originalPrice: null,
     shortDescription: "Hand-granulated 22K gold dome jhumkas fringed with delicate pearl droplets.",
-    description:
-      "Crafted using heritage filigree wirework in 22K gold, balancing grand festive presence with featherlight ear support.",
+    description: "Crafted using heritage filigree wirework in 22K gold, balancing grand festive presence with featherlight ear support.",
     images: [
       { url: "/images/cat-sets.jpg", alt: "Kanak Temple Filigree Jhumkas" },
       { url: "/images/cat-earrings.jpg", alt: "Kanak Temple Filigree Jhumkas paired finish" },
@@ -284,8 +272,7 @@ export const SEED_PRODUCTS = [
     price: 31500,
     originalPrice: 34500,
     shortDescription: "Everyday 18K yellow gold bezel-set round diamond studs with screw-back posts.",
-    description:
-      "Designed to stay comfortably in place around the clock, these low-profile bezel studs frame bright round diamonds in satin-edge 18K gold.",
+    description: "Designed to stay comfortably in place around the clock, these low-profile bezel studs frame bright round diamonds in satin-edge 18K gold.",
     images: [{ url: "/images/cat-earrings.jpg", alt: "Aria Bezel Diamond Studs" }],
     metalType: "18K Yellow Gold",
     purity: "18K (750)",
@@ -333,8 +320,7 @@ export const SEED_PRODUCTS = [
     price: 49800,
     originalPrice: null,
     shortDescription: "18K rose gold crescent chandbalis accented with rose-cut stones.",
-    description:
-      "Modern crescent silhouettes crafted in 18K rose gold for sangeet evenings and contemporary festive ensembles.",
+    description: "Modern crescent silhouettes crafted in 18K rose gold for sangeet evenings and contemporary festive ensembles.",
     images: [
       { url: "/images/cat-earrings.jpg", alt: "Ruhi Chandbali Crescent Drops" },
       { url: "/images/cat-sets.jpg", alt: "Ruhi Chandbali Crescent Drops festive styling" },
@@ -376,7 +362,6 @@ export const SEED_PRODUCTS = [
     isActive: true,
     displayOrder: 14,
   },
-  // NECKLACES
   {
     name: "Alba Layered Diamond Station Necklace",
     slug: "alba-layered-diamond-station-necklace",
@@ -386,8 +371,7 @@ export const SEED_PRODUCTS = [
     price: 52500,
     originalPrice: 58000,
     shortDescription: "Double-strand 18K yellow gold cable chain set with spaced bezel diamonds.",
-    description:
-      "Pre-layered to sit gracefully along the collarbone without tangling, the Alba Station Necklace catches subtle light at every interval.",
+    description: "Pre-layered to sit gracefully along the collarbone without tangling, the Alba Station Necklace catches subtle light at every interval.",
     images: [
       { url: "/images/cat-necklaces.jpg", alt: "Alba Layered Diamond Station Necklace on veined marble" },
       { url: "/images/hero-main.jpg", alt: "Alba Layered Diamond Station Necklace worn" },
@@ -414,8 +398,7 @@ export const SEED_PRODUCTS = [
     price: 138000,
     originalPrice: null,
     shortDescription: "Articulated 22K yellow gold collar choker with hand-finished floral motifs.",
-    description:
-      "Supple hinged links allow this 22K gold choker to contour softly to the neckline, accented by fine pearl drops along the lower rim.",
+    description: "Supple hinged links allow this 22K gold choker to contour softly to the neckline, accented by fine pearl drops along the lower rim.",
     images: [
       { url: "/images/cat-sets.jpg", alt: "Devi 22K Gold Heritage Choker" },
       { url: "/images/cat-necklaces.jpg", alt: "Devi 22K Gold Heritage Choker detail" },
@@ -442,8 +425,7 @@ export const SEED_PRODUCTS = [
     price: 44900,
     originalPrice: 48500,
     shortDescription: "18K gold everyday mangalsutra with black beads and a sleek bar pendant.",
-    description:
-      "A contemporary reinterpretation of the classic mangalsutra, balancing delicate black onyx beads with a horizontal diamond bar.",
+    description: "A contemporary reinterpretation of the classic mangalsutra, balancing delicate black onyx beads with a horizontal diamond bar.",
     images: [
       { url: "/images/cat-pendants.jpg", alt: "Nitya Modern Diamond Mangalsutra" },
       { url: "/images/cat-necklaces.jpg", alt: "Nitya Modern Diamond Mangalsutra chain detail" },
@@ -470,8 +452,7 @@ export const SEED_PRODUCTS = [
     price: 3899,
     originalPrice: 4799,
     shortDescription: "Fluid 925 sterling silver Venetian box chain with micro-solitaire drop.",
-    description:
-      "Designed for everyday layering, crafted in Italian-style Venetian box links with high-shine rhodium protection.",
+    description: "Designed for everyday layering, crafted in Italian-style Venetian box links with high-shine rhodium protection.",
     images: [{ url: "/images/cat-necklaces.jpg", alt: "Selene Silver Box Chain Necklace" }],
     metalType: "925 Sterling Silver",
     purity: "925 Sterling",
@@ -534,7 +515,6 @@ export const SEED_PRODUCTS = [
     isActive: true,
     displayOrder: 20,
   },
-  // BRACELETS
   {
     name: "Lyra Rose Gold Pavé Tennis Bracelet",
     slug: "lyra-rose-gold-pave-tennis-bracelet",
@@ -544,8 +524,7 @@ export const SEED_PRODUCTS = [
     price: 89500,
     originalPrice: 96000,
     shortDescription: "Fluid 18K rose gold tennis bracelet set with articulated round diamonds.",
-    description:
-      "Individual four-prong links give the Lyra Tennis Bracelet effortless drape around the wrist, secured by a double-safety box clasp.",
+    description: "Individual four-prong links give the Lyra Tennis Bracelet effortless drape around the wrist, secured by a double-safety box clasp.",
     images: [
       { url: "/images/cat-bracelets.jpg", alt: "Lyra Rose Gold Pavé Tennis Bracelet on honed marble" },
       { url: "/images/editorial-flatlay.jpg", alt: "Lyra Rose Gold Pavé Tennis Bracelet flatlay view" },
@@ -572,8 +551,7 @@ export const SEED_PRODUCTS = [
     price: 2699,
     originalPrice: 3299,
     shortDescription: "Fine 925 sterling silver link bracelet with a sapphire-toned talisman charm.",
-    description:
-      "Adjustable everyday charm bracelet crafted in 925 sterling silver with an extender chain for versatile wrist sizing.",
+    description: "Adjustable everyday charm bracelet crafted in 925 sterling silver with an extender chain for versatile wrist sizing.",
     images: [{ url: "/images/cat-bracelets.jpg", alt: "Rhea Silver Evil-Eye Chain Bracelet" }],
     metalType: "925 Sterling Silver",
     purity: "925 Sterling",
@@ -597,8 +575,7 @@ export const SEED_PRODUCTS = [
     price: 71000,
     originalPrice: null,
     shortDescription: "Open-back 18K yellow gold architectural cuff with knife-edge silhouette.",
-    description:
-      "Hand-burnished to a liquid satin sheen, the Sana Cuff slips smoothly onto the wrist and pairs effortlessly with a classic watch.",
+    description: "Hand-burnished to a liquid satin sheen, the Sana Cuff slips smoothly onto the wrist and pairs effortlessly with a classic watch.",
     images: [
       { url: "/images/cat-bangles.jpg", alt: "Sana 18K Gold Sculpted Cuff" },
       { url: "/images/cat-bracelets.jpg", alt: "Sana 18K Gold Sculpted Cuff companion shot" },
@@ -688,7 +665,6 @@ export const SEED_PRODUCTS = [
     isActive: true,
     displayOrder: 26,
   },
-  // BANGLES
   {
     name: "Kaveri Hand-Engraved Gold Bangles (Pair)",
     slug: "kaveri-hand-engraved-gold-bangles",
@@ -698,8 +674,7 @@ export const SEED_PRODUCTS = [
     price: 118500,
     originalPrice: null,
     shortDescription: "Matched pair of 22K yellow gold bangles carved with fine botanical lattice work.",
-    description:
-      "Chiseled by master artisans on sandstone forms, the Kaveri Bangles showcase crisp traditional engraving paired with clean contemporary edges.",
+    description: "Chiseled by master artisans on sandstone forms, the Kaveri Bangles showcase crisp traditional engraving paired with clean contemporary edges.",
     images: [
       { url: "/images/cat-bangles.jpg", alt: "Kaveri Hand-Engraved Gold Bangles stacked on sandstone" },
       { url: "/images/occasion-bridal.jpg", alt: "Kaveri Hand-Engraved Gold Bangles worn" },
@@ -726,8 +701,7 @@ export const SEED_PRODUCTS = [
     price: 96000,
     originalPrice: 102000,
     shortDescription: "Hinged 22K gold bridal kada with delicate temple bead borders.",
-    description:
-      "Engineered with a hidden screw clasp for easy opening while preserving an uninterrupted circular profile on the wrist.",
+    description: "Engineered with a hidden screw clasp for easy opening while preserving an uninterrupted circular profile on the wrist.",
     images: [
       { url: "/images/occasion-bridal.jpg", alt: "Shakti Bridal 22K Gold Kada on wrist" },
       { url: "/images/cat-bangles.jpg", alt: "Shakti Bridal 22K Gold Kada studio view" },
@@ -841,7 +815,6 @@ export const SEED_PRODUCTS = [
     isActive: true,
     displayOrder: 32,
   },
-  // PENDANTS
   {
     name: "Solis Emerald-Cut Diamond Pendant",
     slug: "solis-emerald-cut-diamond-pendant",
@@ -851,8 +824,7 @@ export const SEED_PRODUCTS = [
     price: 46500,
     originalPrice: 51000,
     shortDescription: "18K yellow gold fine cable chain with a floating emerald-cut diamond.",
-    description:
-      "Suspended from an ultra-fine 18K gold chain, the Solis Pendant showcases the crisp hall-of-mirrors clarity of an emerald-cut diamond.",
+    description: "Suspended from an ultra-fine 18K gold chain, the Solis Pendant showcases the crisp hall-of-mirrors clarity of an emerald-cut diamond.",
     images: [
       { url: "/images/cat-pendants.jpg", alt: "Solis Emerald-Cut Diamond Pendant on veined alabaster" },
       { url: "/images/hero-main.jpg", alt: "Solis Emerald-Cut Diamond Pendant worn" },
@@ -996,7 +968,6 @@ export const SEED_PRODUCTS = [
     isActive: true,
     displayOrder: 38,
   },
-  // JEWELLERY SETS
   {
     name: "Rajwada Bridal Choker & Jhumka Set",
     slug: "rajwada-bridal-choker-jhumka-set",
@@ -1006,8 +977,7 @@ export const SEED_PRODUCTS = [
     price: 185000,
     originalPrice: 198000,
     shortDescription: "22K yellow gold bridal collar choker paired with matching pearl-drop jhumkas.",
-    description:
-      "A complete heirloom bridal ensemble handcrafted in 22K gold, uniting finely detailed nakshi medallions with luminous freshwater pearl fringes.",
+    description: "A complete heirloom bridal ensemble handcrafted in 22K gold, uniting finely detailed nakshi medallions with luminous freshwater pearl fringes.",
     images: [
       { url: "/images/cat-sets.jpg", alt: "Rajwada Bridal Choker & Jhumka Set on beige velvet" },
       { url: "/images/occasion-bridal.jpg", alt: "Rajwada Bridal Choker & Jhumka Set bridal mood" },
@@ -1034,8 +1004,7 @@ export const SEED_PRODUCTS = [
     price: 112000,
     originalPrice: null,
     shortDescription: "18K yellow gold festive collar suite accompanied by delicate stud drops.",
-    description:
-      "Balanced for wedding receptions and festive evenings, offering luminous gold articulation without excessive weight.",
+    description: "Balanced for wedding receptions and festive evenings, offering luminous gold articulation without excessive weight.",
     images: [
       { url: "/images/cat-sets.jpg", alt: "Zari Festive Necklace & Earring Suite" },
       { url: "/images/cat-necklaces.jpg", alt: "Zari Festive Necklace detail" },
@@ -1062,8 +1031,7 @@ export const SEED_PRODUCTS = [
     price: 5499,
     originalPrice: 6799,
     shortDescription: "925 sterling silver pendant necklace and matching stud earrings in a keepsake box.",
-    description:
-      "A ready-to-gift duo combining our bestselling solitaire silver pendant and matching bezel studs inside an oatmeal linen atelier box.",
+    description: "A ready-to-gift duo combining our bestselling solitaire silver pendant and matching bezel studs inside an oatmeal linen atelier box.",
     images: [
       { url: "/images/editorial-flatlay.jpg", alt: "Mira Silver Solitaire Gift Box Set in linen box" },
       { url: "/images/cat-pendants.jpg", alt: "Mira Silver Solitaire Gift Box Set pendant close-up" },
@@ -1090,8 +1058,7 @@ export const SEED_PRODUCTS = [
     price: 5999,
     originalPrice: 7299,
     shortDescription: "Rose-gold plated 925 silver butterfly drop earrings and matching pendant set.",
-    description:
-      "Presented in signature gift packaging, pairing our Titli butterfly drops with a matching fine pendant chain.",
+    description: "Presented in signature gift packaging, pairing our Titli butterfly drops with a matching fine pendant chain.",
     images: [
       { url: "/images/prod-silver-earrings.jpg", alt: "Navya Rose Gold Butterfly Gift Suite" },
       { url: "/images/editorial-flatlay.jpg", alt: "Navya Rose Gold Butterfly Gift Suite box" },
@@ -1109,7 +1076,6 @@ export const SEED_PRODUCTS = [
     isActive: true,
     displayOrder: 42,
   },
-  // INACTIVE SAMPLES
   {
     name: "Archived Heritage Temple Suite",
     slug: "archived-heritage-temple-suite",

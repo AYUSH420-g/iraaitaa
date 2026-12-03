@@ -1,12 +1,12 @@
 import { createApp } from "./app.js";
 import { env } from "./config/env.js";
-import { prisma } from "./config/database.js";
+import { connectDatabase, disconnectDatabase } from "./config/database.js";
 
 const app = createApp();
 
 async function startServer() {
   try {
-    await prisma.$connect();
+    await connectDatabase();
     const server = app.listen(env.port, () => {
       console.log(`Iraaitaa backend listening on http://localhost:${env.port}`);
     });
@@ -14,7 +14,7 @@ async function startServer() {
     const shutdown = async (signal) => {
       console.log(`Received ${signal}. Shutting down gracefully...`);
       server.close(async () => {
-        await prisma.$disconnect();
+        await disconnectDatabase();
         process.exit(0);
       });
     };
@@ -23,7 +23,7 @@ async function startServer() {
     process.on("SIGTERM", () => shutdown("SIGTERM"));
   } catch (err) {
     console.error("Failed to start server:", err);
-    await prisma.$disconnect();
+    await disconnectDatabase();
     process.exit(1);
   }
 }

@@ -1,25 +1,23 @@
-# Iraaitaa Backend — Express + Prisma + MySQL
+# Iraaitaa Backend — Express + Mongoose + MongoDB
 
 REST API and admin backend for the Iraaitaa fine jewellery storefront.
 
 ## Setup
 
-1. Ensure MySQL is running and create the database (`iraaitaa_db`).
-2. Copy `.env.example` to `.env` and fill in `DATABASE_URL`, `SESSION_SECRET`, and admin seed credentials:
+1. Copy `.env.example` to `.env` and fill in `MONGODB_URI` (local MongoDB or MongoDB Atlas connection string), `SESSION_SECRET`, and admin seed credentials:
 
 ```bash
 cp .env.example .env
 ```
 
-3. Install dependencies, run Prisma migrations, and seed the initial admin account:
+2. Install dependencies and seed the initial admin, site settings, categories, subcategories, and sample products:
 
 ```bash
 npm install
-npx prisma migrate dev --name init
-npm run prisma:seed
+npm run seed
 ```
 
-4. Start the development server:
+3. Start the server:
 
 ```bash
 npm run dev
@@ -30,6 +28,4 @@ npm run dev
 - `npm run dev` — Start Express server with Node file watch
 - `npm run start` — Start Express server
 - `npm test` — Run backend test suite
-- `npm run prisma:generate` — Generate Prisma client
-- `npm run prisma:migrate` — Run database migrations
-- `npm run prisma:seed` — Seed initial admin & site settings from environment variables
+- `npm run seed` — Seed initial admin, site settings, and catalog into MongoDB

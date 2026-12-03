@@ -1,4 +1,7 @@
-import { prisma } from "../config/database.js";
+import { Category } from "../models/Category.model.js";
+import { Subcategory } from "../models/Subcategory.model.js";
+import { Product } from "../models/Product.model.js";
+import { isValidObjectId } from "../models/helpers.js";
 import { slugify } from "../utils/slug.js";
 import { recordAuditLog } from "../utils/audit.js";
 import { safeRemoveLocalUpload } from "./upload.service.js";
@@ -8,27 +11,42 @@ import {
   NotFoundError,
 } from "../utils/errors.js";
 
-function parsePositiveId(id, label = "ID") {
-  const numericId = Number(id);
-  if (!Number.isInteger(numericId) || numericId <= 0) {
+function assertObjectId(id, label = "ID") {
+  if (!isValidObjectId(String(id))) {
     throw new BadRequestError(`Invalid ${label}`);
   }
-  return numericId;
+  return String(id);
 }
 
 // ==================== CATEGORIES ====================
 
 export async function listAdminCategories() {
-  return prisma.category.findMany({
-    orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
-    include: {
+  const [categories, subCounts, prodCounts] = await Promise.all([
+    Category.find().sort({ displayOrder: 1, _id: 1 }).lean(),
+    Subcategory.aggregate([
+      { $group: { _id: "$categoryId", count: { $sum: 1 } } },
+    ]),
+    Product.aggregate([
+      { $match: { deletedAt: null } },
+      { $group: { _id: "$categoryId", count: { $sum: 1 } } },
+    ]),
+  ]);
+
+  const subMap = new Map(subCounts.map((s) => [String(s._id), s.count]));
+  const prodMap = new Map(prodCounts.map((p) => [String(p._id), p.count]));
+
+  return categories.map((cat) => {
+    const id = String(cat._id);
+    return {
+      ...cat,
+      id,
+      _id: undefined,
+      __v: undefined,
       _count: {
-        select: {
-          subcategories: true,
-          products: { where: { deletedAt: null } },
-        },
+        subcategories: subMap.get(id) || 0,
+        products: prodMap.get(id) || 0,
       },
-    },
+    };
   });
 }
 
@@ -38,60 +56,50 @@ export async function createAdminCategory(data, adminId) {
     throw new BadRequestError("Could not derive a valid category slug.");
   }
 
-  const existing = await prisma.category.findUnique({
-    where: { slug: resolvedSlug },
-    select: { id: true },
-  });
+  const existing = await Category.findOne({ slug: resolvedSlug }).select("_id");
   if (existing) {
     throw new ConflictError("A category with this slug already exists.");
   }
 
   const seoTitle = data.seoTitle || `${data.name} | Iraaitaa`;
   const metaDescription =
-    data.metaDescription || data.description || `Explore ${data.name} at Iraaitaa.`;
+    data.metaDescription ||
+    data.description ||
+    `Explore ${data.name} at Iraaitaa.`;
 
-  const created = await prisma.category.create({
-    data: {
-      name: data.name,
-      slug: resolvedSlug,
-      image: data.image,
-      imageAlt: data.imageAlt ?? data.name,
-      description: data.description ?? null,
-      displayOrder: data.displayOrder,
-      isActive: data.isActive,
-      seoTitle,
-      metaDescription:
-        metaDescription.length > 500
-          ? metaDescription.slice(0, 497) + "..."
-          : metaDescription,
-    },
-    include: {
-      _count: {
-        select: {
-          subcategories: true,
-          products: { where: { deletedAt: null } },
-        },
-      },
-    },
+  const created = await Category.create({
+    name: data.name,
+    slug: resolvedSlug,
+    image: data.image,
+    imageAlt: data.imageAlt ?? data.name,
+    description: data.description ?? null,
+    displayOrder: data.displayOrder,
+    isActive: data.isActive,
+    seoTitle,
+    metaDescription:
+      metaDescription.length > 500
+        ? metaDescription.slice(0, 497) + "..."
+        : metaDescription,
   });
 
   await recordAuditLog({
     adminId,
     action: "CATEGORY_CREATED",
     entityType: "Category",
-    entityId: created.id,
+    entityId: String(created._id),
     details: { name: created.name, slug: created.slug },
   });
 
-  return created;
+  return {
+    ...created.toJSON(),
+    _count: { subcategories: 0, products: 0 },
+  };
 }
 
 export async function updateAdminCategory(id, data, adminId) {
-  const numericId = parsePositiveId(id, "category ID");
+  const categoryId = assertObjectId(id, "category ID");
 
-  const existing = await prisma.category.findUnique({
-    where: { id: numericId },
-  });
+  const existing = await Category.findById(categoryId);
   if (!existing) {
     throw new NotFoundError("Category not found");
   }
@@ -104,76 +112,64 @@ export async function updateAdminCategory(id, data, adminId) {
     if (!resolvedSlug) {
       throw new BadRequestError("Could not derive a valid category slug.");
     }
-    const slugMatch = await prisma.category.findUnique({
-      where: { slug: resolvedSlug },
-      select: { id: true },
-    });
-    if (slugMatch && slugMatch.id !== numericId) {
+    const slugMatch = await Category.findOne({ slug: resolvedSlug }).select(
+      "_id"
+    );
+    if (slugMatch && String(slugMatch._id) !== categoryId) {
       throw new ConflictError("A category with this slug already exists.");
     }
   }
 
   const nextName = data.name ?? existing.name;
-  const nextDescription =
-    data.description !== undefined ? data.description : existing.description;
+  const previousImage = existing.image;
 
-  const updated = await prisma.category.update({
-    where: { id: numericId },
-    data: {
-      name: nextName,
-      slug: resolvedSlug,
-      image: data.image ?? existing.image,
-      imageAlt:
-        data.imageAlt !== undefined ? data.imageAlt : existing.imageAlt,
-      description: nextDescription,
-      displayOrder:
-        data.displayOrder !== undefined
-          ? data.displayOrder
-          : existing.displayOrder,
-      isActive:
-        data.isActive !== undefined ? data.isActive : existing.isActive,
-      seoTitle:
-        data.seoTitle !== undefined
-          ? data.seoTitle || `${nextName} | Iraaitaa`
-          : existing.seoTitle,
-      metaDescription:
-        data.metaDescription !== undefined
-          ? data.metaDescription
-          : existing.metaDescription,
-    },
-    include: {
-      _count: {
-        select: {
-          subcategories: true,
-          products: { where: { deletedAt: null } },
-        },
-      },
-    },
-  });
+  existing.name = nextName;
+  existing.slug = resolvedSlug;
+  if (data.image !== undefined) existing.image = data.image;
+  if (data.imageAlt !== undefined) existing.imageAlt = data.imageAlt;
+  if (data.description !== undefined) existing.description = data.description;
+  if (data.displayOrder !== undefined) existing.displayOrder = data.displayOrder;
+  if (data.isActive !== undefined) existing.isActive = data.isActive;
+  if (data.seoTitle !== undefined) {
+    existing.seoTitle = data.seoTitle || `${nextName} | Iraaitaa`;
+  }
+  if (data.metaDescription !== undefined) {
+    existing.metaDescription = data.metaDescription;
+  }
 
-  if (data.image && data.image !== existing.image) {
-    await safeRemoveLocalUpload(existing.image);
+  const updated = await existing.save();
+
+  if (data.image && data.image !== previousImage) {
+    await safeRemoveLocalUpload(previousImage);
   }
 
   await recordAuditLog({
     adminId,
     action: "CATEGORY_UPDATED",
     entityType: "Category",
-    entityId: updated.id,
+    entityId: String(updated._id),
     details: { name: updated.name, slug: updated.slug },
   });
 
-  return updated;
+  const [subCount, prodCount] = await Promise.all([
+    Subcategory.countDocuments({ categoryId }),
+    Product.countDocuments({ categoryId, deletedAt: null }),
+  ]);
+
+  return {
+    ...updated.toJSON(),
+    _count: { subcategories: subCount, products: prodCount },
+  };
 }
 
 export async function reorderAdminCategories(items, adminId) {
-  await prisma.$transaction(
-    items.map((item) =>
-      prisma.category.update({
-        where: { id: item.id },
-        data: { displayOrder: item.displayOrder },
-      })
-    )
+  await Category.bulkWrite(
+    items.map((item) => ({
+      updateOne: {
+        filter: { _id: item.id },
+        update: { $set: { displayOrder: item.displayOrder } },
+      },
+    }))
   );
 
   await recordAuditLog({
@@ -188,81 +184,94 @@ export async function reorderAdminCategories(items, adminId) {
 }
 
 export async function deleteAdminCategory(id, adminId) {
-  const numericId = parsePositiveId(id, "category ID");
+  const categoryId = assertObjectId(id, "category ID");
 
-  const category = await prisma.category.findUnique({
-    where: { id: numericId },
-    include: {
-      _count: {
-        select: {
-          subcategories: true,
-          products: { where: { deletedAt: null } },
-        },
-      },
-    },
-  });
-
+  const category = await Category.findById(categoryId);
   if (!category) {
     throw new NotFoundError("Category not found");
   }
 
-  if (category._count.subcategories > 0) {
+  const [subCount, activeProdCount, softDeletedCount] = await Promise.all([
+    Subcategory.countDocuments({ categoryId }),
+    Product.countDocuments({ categoryId, deletedAt: null }),
+    Product.countDocuments({ categoryId, deletedAt: { $ne: null } }),
+  ]);
+
+  if (subCount > 0) {
     throw new ConflictError(
-      `Cannot delete category "${category.name}" because it has ${category._count.subcategories} subcategor${category._count.subcategories === 1 ? "y" : "ies"}. Delete or reassign them first.`
+      `Cannot delete category "${category.name}" because it has ${subCount} subcategor${subCount === 1 ? "y" : "ies"}. Delete or reassign them first.`
     );
   }
 
-  if (category._count.products > 0) {
+  if (activeProdCount > 0) {
     throw new ConflictError(
-      `Cannot delete category "${category.name}" because it contains ${category._count.products} product(s).`
+      `Cannot delete category "${category.name}" because it contains ${activeProdCount} product(s).`
     );
   }
 
-  // Check if any soft-deleted products reference this category via FK
-  const softDeletedCount = await prisma.product.count({
-    where: { categoryId: numericId, deletedAt: { not: null } },
-  });
   if (softDeletedCount > 0) {
     throw new ConflictError(
       `Cannot delete category "${category.name}" because archived products reference it. Deactivate it instead.`
     );
   }
 
-  await prisma.category.delete({ where: { id: numericId } });
+  await Category.findByIdAndDelete(categoryId);
   await safeRemoveLocalUpload(category.image);
 
   await recordAuditLog({
     adminId,
     action: "CATEGORY_DELETED",
     entityType: "Category",
-    entityId: numericId,
+    entityId: categoryId,
     details: { name: category.name },
   });
 
-  return { deletedId: numericId };
+  return { deletedId: categoryId };
 }
 
 // ==================== SUBCATEGORIES ====================
 
 export async function listAdminSubcategories(categoryId) {
-  return prisma.subcategory.findMany({
-    where: categoryId ? { categoryId: Number(categoryId) } : undefined,
-    orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
-    include: {
-      category: { select: { id: true, name: true, slug: true } },
+  const filter = {};
+  if (categoryId) {
+    assertObjectId(categoryId, "category ID");
+    filter.categoryId = categoryId;
+  }
+
+  const [subcategories, prodCounts] = await Promise.all([
+    Subcategory.find(filter)
+      .sort({ displayOrder: 1, _id: 1 })
+      .populate({ path: "categoryId", select: "name slug" })
+      .lean(),
+    Product.aggregate([
+      { $match: { deletedAt: null } },
+      { $group: { _id: "$subcategoryId", count: { $sum: 1 } } },
+    ]),
+  ]);
+
+  const prodMap = new Map(prodCounts.map((p) => [String(p._id), p.count]));
+
+  return subcategories.map((sub) => {
+    const id = String(sub._id);
+    const parent = sub.categoryId;
+    return {
+      ...sub,
+      id,
+      _id: undefined,
+      __v: undefined,
+      categoryId: parent?._id ? String(parent._id) : String(sub.categoryId),
+      category: parent?._id
+        ? { id: String(parent._id), name: parent.name, slug: parent.slug }
+        : null,
       _count: {
-        select: {
-          products: { where: { deletedAt: null } },
-        },
+        products: prodMap.get(id) || 0,
       },
-    },
+    };
   });
 }
 
 export async function createAdminSubcategory(data, adminId) {
-  const parentCategory = await prisma.category.findUnique({
-    where: { id: data.categoryId },
-  });
+  const parentCategory = await Category.findById(data.categoryId);
   if (!parentCategory) {
     throw new BadRequestError("Parent category does not exist.");
   }
@@ -272,15 +281,11 @@ export async function createAdminSubcategory(data, adminId) {
     throw new BadRequestError("Could not derive a valid subcategory slug.");
   }
 
-  const existing = await prisma.subcategory.findUnique({
-    where: {
-      categoryId_slug: {
-        categoryId: data.categoryId,
-        slug: resolvedSlug,
-      },
-    },
-    select: { id: true },
-  });
+  const existing = await Subcategory.findOne({
+    categoryId: data.categoryId,
+    slug: resolvedSlug,
+  }).select("_id");
+
   if (existing) {
     throw new ConflictError(
       "A subcategory with this slug already exists in the selected category."
@@ -294,67 +299,61 @@ export async function createAdminSubcategory(data, adminId) {
     data.description ||
     `Explore ${data.name.toLowerCase()} in ${parentCategory.name.toLowerCase()} at Iraaitaa.`;
 
-  const created = await prisma.subcategory.create({
-    data: {
-      categoryId: data.categoryId,
-      name: data.name,
-      slug: resolvedSlug,
-      image: data.image ?? null,
-      description: data.description ?? null,
-      displayOrder: data.displayOrder,
-      isActive: data.isActive,
-      seoTitle,
-      metaDescription:
-        metaDescription.length > 500
-          ? metaDescription.slice(0, 497) + "..."
-          : metaDescription,
-    },
-    include: {
-      category: { select: { id: true, name: true, slug: true } },
-      _count: {
-        select: {
-          products: { where: { deletedAt: null } },
-        },
-      },
-    },
+  const created = await Subcategory.create({
+    categoryId: data.categoryId,
+    name: data.name,
+    slug: resolvedSlug,
+    image: data.image ?? null,
+    description: data.description ?? null,
+    displayOrder: data.displayOrder,
+    isActive: data.isActive,
+    seoTitle,
+    metaDescription:
+      metaDescription.length > 500
+        ? metaDescription.slice(0, 497) + "..."
+        : metaDescription,
   });
 
   await recordAuditLog({
     adminId,
     action: "SUBCATEGORY_CREATED",
     entityType: "Subcategory",
-    entityId: created.id,
-    details: { name: created.name, categoryId: created.categoryId },
+    entityId: String(created._id),
+    details: { name: created.name, categoryId: String(created.categoryId) },
   });
 
-  return created;
+  return {
+    ...created.toJSON(),
+    categoryId: String(parentCategory._id),
+    category: {
+      id: String(parentCategory._id),
+      name: parentCategory.name,
+      slug: parentCategory.slug,
+    },
+    _count: { products: 0 },
+  };
 }
 
 export async function updateAdminSubcategory(id, data, adminId) {
-  const numericId = parsePositiveId(id, "subcategory ID");
+  const subId = assertObjectId(id, "subcategory ID");
 
-  const existing = await prisma.subcategory.findUnique({
-    where: { id: numericId },
-    include: { category: true },
-  });
+  const existing = await Subcategory.findById(subId);
   if (!existing) {
     throw new NotFoundError("Subcategory not found");
   }
 
-  const targetCategoryId = data.categoryId ?? existing.categoryId;
-  const parentCategory =
-    targetCategoryId === existing.categoryId
-      ? existing.category
-      : await prisma.category.findUnique({ where: { id: targetCategoryId } });
-
+  const targetCategoryId = data.categoryId ?? String(existing.categoryId);
+  const parentCategory = await Category.findById(targetCategoryId);
   if (!parentCategory) {
     throw new BadRequestError("Parent category does not exist.");
   }
 
-  // If moving subcategory to a different category, keep any existing products consistent
   const nextName = data.name ?? existing.name;
   let resolvedSlug = existing.slug;
-  if (data.slug !== undefined || targetCategoryId !== existing.categoryId) {
+  if (
+    data.slug !== undefined ||
+    targetCategoryId !== String(existing.categoryId)
+  ) {
     resolvedSlug = data.slug
       ? slugify(data.slug)
       : data.slug === ""
@@ -363,90 +362,80 @@ export async function updateAdminSubcategory(id, data, adminId) {
     if (!resolvedSlug) {
       throw new BadRequestError("Could not derive a valid subcategory slug.");
     }
-    const dup = await prisma.subcategory.findUnique({
-      where: {
-        categoryId_slug: {
-          categoryId: targetCategoryId,
-          slug: resolvedSlug,
-        },
-      },
-      select: { id: true },
-    });
-    if (dup && dup.id !== numericId) {
+    const dup = await Subcategory.findOne({
+      categoryId: targetCategoryId,
+      slug: resolvedSlug,
+    }).select("_id");
+    if (dup && String(dup._id) !== subId) {
       throw new ConflictError(
         "A subcategory with this slug already exists in that category."
       );
     }
   }
 
-  const updated = await prisma.$transaction(async (tx) => {
-    if (targetCategoryId !== existing.categoryId) {
-      await tx.product.updateMany({
-        where: { subcategoryId: numericId },
-        data: { categoryId: targetCategoryId },
-      });
-    }
+  const previousImage = existing.image;
 
-    return tx.subcategory.update({
-      where: { id: numericId },
-      data: {
-        categoryId: targetCategoryId,
-        name: nextName,
-        slug: resolvedSlug,
-        image: data.image !== undefined ? data.image : existing.image,
-        description:
-          data.description !== undefined
-            ? data.description
-            : existing.description,
-        displayOrder:
-          data.displayOrder !== undefined
-            ? data.displayOrder
-            : existing.displayOrder,
-        isActive:
-          data.isActive !== undefined ? data.isActive : existing.isActive,
-        seoTitle:
-          data.seoTitle !== undefined
-            ? data.seoTitle || `${nextName} — ${parentCategory.name} | Iraaitaa`
-            : existing.seoTitle,
-        metaDescription:
-          data.metaDescription !== undefined
-            ? data.metaDescription
-            : existing.metaDescription,
-      },
-      include: {
-        category: { select: { id: true, name: true, slug: true } },
-        _count: {
-          select: {
-            products: { where: { deletedAt: null } },
-          },
-        },
-      },
-    });
-  });
+  if (targetCategoryId !== String(existing.categoryId)) {
+    await Product.updateMany(
+      { subcategoryId: subId },
+      { $set: { categoryId: targetCategoryId } }
+    );
+  }
 
-  if (data.image !== undefined && data.image !== existing.image) {
-    await safeRemoveLocalUpload(existing.image);
+  existing.categoryId = targetCategoryId;
+  existing.name = nextName;
+  existing.slug = resolvedSlug;
+  if (data.image !== undefined) existing.image = data.image;
+  if (data.description !== undefined) existing.description = data.description;
+  if (data.displayOrder !== undefined) existing.displayOrder = data.displayOrder;
+  if (data.isActive !== undefined) existing.isActive = data.isActive;
+  if (data.seoTitle !== undefined) {
+    existing.seoTitle =
+      data.seoTitle || `${nextName} — ${parentCategory.name} | Iraaitaa`;
+  }
+  if (data.metaDescription !== undefined) {
+    existing.metaDescription = data.metaDescription;
+  }
+
+  const updated = await existing.save();
+
+  if (data.image !== undefined && data.image !== previousImage) {
+    await safeRemoveLocalUpload(previousImage);
   }
 
   await recordAuditLog({
     adminId,
     action: "SUBCATEGORY_UPDATED",
     entityType: "Subcategory",
-    entityId: updated.id,
-    details: { name: updated.name, categoryId: updated.categoryId },
+    entityId: String(updated._id),
+    details: { name: updated.name, categoryId: String(updated.categoryId) },
   });
 
-  return updated;
+  const prodCount = await Product.countDocuments({
+    subcategoryId: subId,
+    deletedAt: null,
+  });
+
+  return {
+    ...updated.toJSON(),
+    categoryId: String(parentCategory._id),
+    category: {
+      id: String(parentCategory._id),
+      name: parentCategory.name,
+      slug: parentCategory.slug,
+    },
+    _count: { products: prodCount },
+  };
 }
 
 export async function reorderAdminSubcategories(items, adminId) {
-  await prisma.$transaction(
-    items.map((item) =>
-      prisma.subcategory.update({
-        where: { id: item.id },
-        data: { displayOrder: item.displayOrder },
-      })
-    )
+  await Subcategory.bulkWrite(
+    items.map((item) => ({
+      updateOne: {
+        filter: { _id: item.id },
+        update: { $set: { displayOrder: item.displayOrder } },
+      },
+    }))
   );
 
   await recordAuditLog({
@@ -465,22 +454,16 @@ export async function deleteAdminSubcategory(
   { reassignToSubcategoryId } = {},
   adminId
 ) {
-  const numericId = parsePositiveId(id, "subcategory ID");
+  const subId = assertObjectId(id, "subcategory ID");
 
-  const subcategory = await prisma.subcategory.findUnique({
-    where: { id: numericId },
-  });
+  const subcategory = await Subcategory.findById(subId);
   if (!subcategory) {
     throw new NotFoundError("Subcategory not found");
   }
 
   const [activeProductCount, totalProductCount] = await Promise.all([
-    prisma.product.count({
-      where: { subcategoryId: numericId, deletedAt: null },
-    }),
-    prisma.product.count({
-      where: { subcategoryId: numericId },
-    }),
+    Product.countDocuments({ subcategoryId: subId, deletedAt: null }),
+    Product.countDocuments({ subcategoryId: subId }),
   ]);
 
   if (activeProductCount > 0 && !reassignToSubcategoryId) {
@@ -490,36 +473,33 @@ export async function deleteAdminSubcategory(
   }
 
   if (reassignToSubcategoryId) {
-    if (Number(reassignToSubcategoryId) === numericId) {
+    if (String(reassignToSubcategoryId) === subId) {
       throw new BadRequestError(
         "Cannot reassign products to the same subcategory being deleted."
       );
     }
 
-    const targetSub = await prisma.subcategory.findUnique({
-      where: { id: Number(reassignToSubcategoryId) },
-    });
+    const targetSub = await Subcategory.findById(reassignToSubcategoryId);
     if (!targetSub) {
       throw new BadRequestError("Target reassignment subcategory not found.");
     }
 
-    await prisma.$transaction(async (tx) => {
-      await tx.product.updateMany({
-        where: { subcategoryId: numericId },
-        data: {
+    await Product.updateMany(
+      { subcategoryId: subId },
+      {
+        $set: {
           categoryId: targetSub.categoryId,
-          subcategoryId: targetSub.id,
+          subcategoryId: targetSub._id,
         },
-      });
-      await tx.subcategory.delete({ where: { id: numericId } });
-    });
+      }
+    );
+    await Subcategory.findByIdAndDelete(subId);
   } else if (totalProductCount > 0) {
-    // Only soft-deleted products exist; reassigning or blocking FK violation
     throw new ConflictError(
       `Cannot delete subcategory "${subcategory.name}" because archived products reference it. Reassign those products to another subcategory or deactivate this subcategory instead.`
     );
   } else {
-    await prisma.subcategory.delete({ where: { id: numericId } });
+    await Subcategory.findByIdAndDelete(subId);
   }
 
   await safeRemoveLocalUpload(subcategory.image);
@@ -528,12 +508,12 @@ export async function deleteAdminSubcategory(
     adminId,
     action: "SUBCATEGORY_DELETED",
     entityType: "Subcategory",
-    entityId: numericId,
+    entityId: subId,
     details: {
       name: subcategory.name,
       reassignedTo: reassignToSubcategoryId || null,
     },
   });
 
-  return { deletedId: numericId };
+  return { deletedId: subId };
 }

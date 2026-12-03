@@ -29,7 +29,7 @@ export default function ProductForm({
   const defaultCategoryId =
     initialProduct?.categoryId || categories[0]?.id || "";
   const initialFilteredSubs = subcategories.filter(
-    (s) => Number(s.categoryId) === Number(defaultCategoryId)
+    (s) => String(s.categoryId) === String(defaultCategoryId)
   );
   const defaultSubcategoryId =
     initialProduct?.subcategoryId || initialFilteredSubs[0]?.id || "";
@@ -122,7 +122,7 @@ export default function ProductForm({
   const [error, setError] = useState("");
 
   const availableSubcategories = subcategories.filter(
-    (s) => Number(s.categoryId) === Number(categoryId)
+    (s) => String(s.categoryId) === String(categoryId)
   );
 
   function handleNameChange(value) {
@@ -135,7 +135,7 @@ export default function ProductForm({
   function handleCategoryChange(nextCatId) {
     setCategoryId(nextCatId);
     const matchingSubs = subcategories.filter(
-      (s) => Number(s.categoryId) === Number(nextCatId)
+      (s) => String(s.categoryId) === String(nextCatId)
     );
     setSubcategoryId(matchingSubs[0] ? String(matchingSubs[0].id) : "");
   }
@@ -241,8 +241,8 @@ export default function ProductForm({
         name: name.trim(),
         slug: slug.trim() || toSlug(name),
         sku: sku.trim().toUpperCase(),
-        categoryId: Number(categoryId),
-        subcategoryId: Number(subcategoryId),
+        categoryId: String(categoryId),
+        subcategoryId: String(subcategoryId),
         price: numericPrice,
         originalPrice: numericOriginal,
         shortDescription: shortDescription.trim() || null,

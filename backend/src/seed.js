@@ -1,16 +1,20 @@
 import dotenv from "dotenv";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { PrismaClient } from "@prisma/client";
-import { hashPassword } from "../src/utils/password.js";
+import { connectDatabase, disconnectDatabase } from "./config/database.js";
+import { Admin } from "./models/Admin.model.js";
+import { SiteSettings } from "./models/SiteSettings.model.js";
+import { Category } from "./models/Category.model.js";
+import { Subcategory } from "./models/Subcategory.model.js";
+import { Product } from "./models/Product.model.js";
+import { ProductImage } from "./models/ProductImage.model.js";
+import { hashPassword } from "./utils/password.js";
 import { SEED_PRODUCTS } from "./seedProductsData.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 dotenv.config({ path: path.resolve(__dirname, "../.env") });
-
-const prisma = new PrismaClient();
 
 const INITIAL_CATEGORIES = [
   {
@@ -122,139 +126,131 @@ async function main() {
       "ADMIN_SEED_EMAIL and ADMIN_SEED_PASSWORD must be set in .env before running seed."
     );
   }
-
   if (password.length < 10) {
     throw new Error("ADMIN_SEED_PASSWORD must be at least 10 characters long.");
   }
 
+  await connectDatabase();
+
   const passwordHash = await hashPassword(password);
 
-  const admin = await prisma.admin.upsert({
-    where: { email },
-    update: {
-      passwordHash,
-      isActive: true,
-    },
-    create: {
-      email,
-      passwordHash,
-      isActive: true,
-    },
-  });
+  const admin = await Admin.findOneAndUpdate(
+    { email },
+    { $set: { email, passwordHash, isActive: true } },
+    { new: true, upsert: true, setDefaultsOnInsert: true }
+  );
 
-  await prisma.siteSettings.upsert({
-    where: { id: 1 },
-    update: {},
-    create: {
-      id: 1,
-      isSiteOnline: true,
-      maintenanceMessage:
-        "Our storefront is currently undergoing scheduled maintenance. Please check back shortly.",
-      updatedBy: admin.id,
+  await SiteSettings.findOneAndUpdate(
+    { key: "global" },
+    {
+      $setOnInsert: {
+        key: "global",
+        isSiteOnline: true,
+        maintenanceMessage:
+          "Our storefront is currently undergoing scheduled maintenance. Please check back shortly.",
+        updatedBy: admin._id,
+      },
     },
-  });
+    { upsert: true, new: true }
+  );
+
+  const categoryMap = new Map();
+  const subcategoryMap = new Map();
 
   for (const cat of INITIAL_CATEGORIES) {
-    const createdCategory = await prisma.category.upsert({
-      where: { slug: cat.slug },
-      update: {},
-      create: {
-        name: cat.name,
-        slug: cat.slug,
-        image: cat.image,
-        imageAlt: cat.imageAlt,
-        description: cat.description,
-        displayOrder: cat.displayOrder,
-        isActive: true,
-        seoTitle: `${cat.name} | Iraaitaa`,
-        metaDescription: cat.description,
+    const catDoc = await Category.findOneAndUpdate(
+      { slug: cat.slug },
+      {
+        $setOnInsert: {
+          name: cat.name,
+          slug: cat.slug,
+          image: cat.image,
+          imageAlt: cat.imageAlt,
+          description: cat.description,
+          displayOrder: cat.displayOrder,
+          isActive: true,
+          seoTitle: `${cat.name} | Iraaitaa`,
+          metaDescription: cat.description,
+        },
       },
-    });
+      { upsert: true, new: true }
+    );
+    categoryMap.set(cat.slug, catDoc);
 
     for (const sub of cat.subcategories) {
-      await prisma.subcategory.upsert({
-        where: {
-          categoryId_slug: {
-            categoryId: createdCategory.id,
+      const subDoc = await Subcategory.findOneAndUpdate(
+        { categoryId: catDoc._id, slug: sub.slug },
+        {
+          $setOnInsert: {
+            categoryId: catDoc._id,
+            name: sub.name,
             slug: sub.slug,
+            displayOrder: sub.displayOrder,
+            isActive: true,
+            seoTitle: `${sub.name} — ${cat.name} | Iraaitaa`,
+            metaDescription: `Explore ${sub.name.toLowerCase()} in our ${cat.name.toLowerCase()} collection.`,
           },
         },
-        update: {},
-        create: {
-          categoryId: createdCategory.id,
-          name: sub.name,
-          slug: sub.slug,
-          displayOrder: sub.displayOrder,
-          isActive: true,
-          seoTitle: `${sub.name} — ${cat.name} | Iraaitaa`,
-          metaDescription: `Explore ${sub.name.toLowerCase()} in our ${cat.name.toLowerCase()} collection.`,
-        },
-      });
+        { upsert: true, new: true }
+      );
+      subcategoryMap.set(`${cat.slug}:${sub.slug}`, subDoc);
     }
   }
 
-  // Seed initial jewellery products if not already created by SKU
-  const allCategories = await prisma.category.findMany({
-    include: { subcategories: true },
-  });
-  const categoryMap = new Map(allCategories.map((c) => [c.slug, c]));
-
   let seededProducts = 0;
   for (const prod of SEED_PRODUCTS) {
-    const existingProduct = await prisma.product.findUnique({
-      where: { sku: prod.sku },
-      select: { id: true },
-    });
-    if (existingProduct) continue;
+    const existing = await Product.findOne({ sku: prod.sku }).select("_id");
+    if (existing) continue;
 
-    const category = categoryMap.get(prod.categorySlug);
-    const subcategory = category?.subcategories.find(
-      (s) => s.slug === prod.subcategorySlug
+    const catDoc = categoryMap.get(prod.categorySlug);
+    const subDoc = subcategoryMap.get(
+      `${prod.categorySlug}:${prod.subcategorySlug}`
     );
-    if (!category || !subcategory) continue;
+    if (!catDoc || !subDoc) continue;
 
-    await prisma.product.create({
-      data: {
-        categoryId: category.id,
-        subcategoryId: subcategory.id,
-        name: prod.name,
-        slug: prod.slug,
-        sku: prod.sku,
-        price: prod.price,
-        originalPrice: prod.originalPrice,
-        shortDescription: prod.shortDescription,
-        description: prod.description,
-        metalType: prod.metalType,
-        purity: prod.purity,
-        weight: prod.weight,
-        weightUnit: prod.weightUnit,
-        size: prod.size,
-        gemstone: prod.gemstone,
-        availability: prod.availability,
-        isFeatured: prod.isFeatured,
-        isNewArrival: prod.isNewArrival,
-        isBestSeller: prod.isBestSeller,
-        isActive: prod.isActive,
-        displayOrder: prod.displayOrder,
-        seoTitle: `${prod.name} | Iraaitaa`,
-        metaDescription: prod.shortDescription || prod.description.slice(0, 155),
-        images: prod.images?.length
-          ? {
-              create: prod.images.map((img, idx) => ({
-                imageUrl: img.url,
-                altText: img.alt || prod.name,
-                displayOrder: idx,
-                isPrimary: idx === 0,
-              })),
-            }
-          : undefined,
-      },
+    const createdProd = await Product.create({
+      categoryId: catDoc._id,
+      subcategoryId: subDoc._id,
+      name: prod.name,
+      slug: prod.slug,
+      sku: prod.sku,
+      price: prod.price,
+      originalPrice: prod.originalPrice,
+      shortDescription: prod.shortDescription,
+      description: prod.description,
+      metalType: prod.metalType,
+      purity: prod.purity,
+      weight: prod.weight,
+      weightUnit: prod.weightUnit,
+      size: prod.size,
+      gemstone: prod.gemstone,
+      availability: prod.availability,
+      isFeatured: prod.isFeatured,
+      isNewArrival: prod.isNewArrival,
+      isBestSeller: prod.isBestSeller,
+      isActive: prod.isActive,
+      displayOrder: prod.displayOrder,
+      seoTitle: `${prod.name} | Iraaitaa`,
+      metaDescription: prod.shortDescription || prod.description.slice(0, 155),
     });
+
+    if (prod.images?.length) {
+      await ProductImage.insertMany(
+        prod.images.map((img, idx) => ({
+          productId: createdProd._id,
+          imageUrl: img.url,
+          altText: img.alt || prod.name,
+          displayOrder: idx,
+          isPrimary: idx === 0,
+        }))
+      );
+    }
+
     seededProducts += 1;
   }
 
   console.log(
-    `Seeded admin (${admin.email}), SiteSettings, ${INITIAL_CATEGORIES.length} categories, subcategories, and ${seededProducts} new products.`
+    `Seeded MongoDB: admin (${admin.email}), SiteSettings, ${INITIAL_CATEGORIES.length} categories, subcategories, and ${seededProducts} new products.`
   );
 }
 
@@ -264,5 +260,5 @@ main()
     process.exit(1);
   })
   .finally(async () => {
-    await prisma.$disconnect();
+    await disconnectDatabase();
   });

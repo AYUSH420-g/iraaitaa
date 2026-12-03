@@ -2,7 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import { createApp } from "../src/app.js";
-import { prisma } from "../src/config/database.js";
+import { connectDatabase, disconnectDatabase } from "../src/config/database.js";
+import { Category } from "../src/models/Category.model.js";
+import { Subcategory } from "../src/models/Subcategory.model.js";
+import { Product } from "../src/models/Product.model.js";
+import { ProductImage } from "../src/models/ProductImage.model.js";
 
 let server;
 let baseUrl;
@@ -13,7 +17,7 @@ const cleanupSubcategoryIds = [];
 const cleanupCategoryIds = [];
 
 test.before(async () => {
-  await prisma.$connect();
+  await connectDatabase();
   const app = createApp();
   server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -41,19 +45,20 @@ test.after(async () => {
   }
 
   for (const id of cleanupProductIds) {
-    await prisma.product.deleteMany({ where: { id } }).catch(() => {});
+    await ProductImage.deleteMany({ productId: id }).catch(() => {});
+    await Product.deleteMany({ _id: id }).catch(() => {});
   }
   for (const id of cleanupSubcategoryIds) {
-    await prisma.subcategory.deleteMany({ where: { id } }).catch(() => {});
+    await Subcategory.deleteMany({ _id: id }).catch(() => {});
   }
   for (const id of cleanupCategoryIds) {
-    await prisma.category.deleteMany({ where: { id } }).catch(() => {});
+    await Category.deleteMany({ _id: id }).catch(() => {});
   }
 
   if (server) {
     await new Promise((resolve) => server.close(resolve));
   }
-  await prisma.$disconnect();
+  await disconnectDatabase();
 });
 
 test("Category and Subcategory CRUD, reorder, and safe deletion with product reassignment", async () => {
@@ -220,13 +225,12 @@ test("Category and Subcategory CRUD, reorder, and safe deletion with product rea
   );
   assert.equal(reassignDelRes.status, 200);
 
-  const movedProd = await prisma.product.findUnique({
-    where: { id: prod.id },
-  });
-  assert.equal(movedProd.subcategoryId, sub2.id);
+  const movedProd = await Product.findById(prod.id);
+  assert.equal(String(movedProd.subcategoryId), sub2.id);
 
   // 10. Clean up product -> sub2 -> cat via API
-  await prisma.product.delete({ where: { id: prod.id } });
+  await ProductImage.deleteMany({ productId: prod.id });
+  await Product.deleteOne({ _id: prod.id });
   const delSub2 = await fetch(`${baseUrl}/api/admin/subcategories/${sub2.id}`, {
     method: "DELETE",
     headers: { Cookie: cookiePair, "X-CSRF-Token": csrfToken },

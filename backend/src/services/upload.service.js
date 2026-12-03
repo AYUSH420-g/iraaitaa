@@ -1,7 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { env } from "../config/env.js";
-import { prisma } from "../config/database.js";
+import { ProductImage } from "../models/ProductImage.model.js";
+import { isValidObjectId } from "../models/helpers.js";
 import { BadRequestError, NotFoundError } from "../utils/errors.js";
 import { recordAuditLog } from "../utils/audit.js";
 
@@ -69,7 +70,6 @@ export async function processUploadedImages(files, adminId) {
   for (const file of files) {
     const valid = await hasValidImageMagicBytes(file.path, file.mimetype);
     if (!valid) {
-      // Remove any files from this batch if one fails signature validation
       await fs.unlink(file.path).catch(() => {});
       for (const item of verified) {
         await safeRemoveLocalUpload(item.imageUrl);
@@ -99,34 +99,24 @@ export async function processUploadedImages(files, adminId) {
 }
 
 export async function deleteProductImageById(imageId, adminId) {
-  const numericId = Number(imageId);
-  if (!Number.isInteger(numericId) || numericId <= 0) {
+  if (!isValidObjectId(String(imageId))) {
     throw new BadRequestError("Invalid image ID");
   }
 
-  const image = await prisma.productImage.findUnique({
-    where: { id: numericId },
-  });
-
+  const image = await ProductImage.findById(imageId);
   if (!image) {
     throw new NotFoundError("Product image not found");
   }
 
-  await prisma.productImage.delete({
-    where: { id: numericId },
-  });
+  await ProductImage.findByIdAndDelete(imageId);
 
-  // If primary was deleted, promote the next image on that product
   if (image.isPrimary) {
-    const nextImage = await prisma.productImage.findFirst({
-      where: { productId: image.productId },
-      orderBy: { displayOrder: "asc" },
-    });
+    const nextImage = await ProductImage.findOne({
+      productId: image.productId,
+    }).sort({ displayOrder: 1 });
     if (nextImage) {
-      await prisma.productImage.update({
-        where: { id: nextImage.id },
-        data: { isPrimary: true },
-      });
+      nextImage.isPrimary = true;
+      await nextImage.save();
     }
   }
 
@@ -136,9 +126,12 @@ export async function deleteProductImageById(imageId, adminId) {
     adminId,
     action: "PRODUCT_IMAGE_DELETED",
     entityType: "ProductImage",
-    entityId: numericId,
-    details: { productId: image.productId, imageUrl: image.imageUrl },
+    entityId: String(imageId),
+    details: {
+      productId: String(image.productId),
+      imageUrl: image.imageUrl,
+    },
   });
 
-  return { deletedId: numericId };
+  return { deletedId: String(imageId) };
 }

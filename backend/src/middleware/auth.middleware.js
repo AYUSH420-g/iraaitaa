@@ -1,10 +1,10 @@
-import { prisma } from "../config/database.js";
+import { AdminSession } from "../models/AdminSession.model.js";
 import { env } from "../config/env.js";
 import { hashSessionToken } from "../utils/crypto.js";
 import { ForbiddenError, UnauthorizedError } from "../utils/errors.js";
 
 /**
- * Verifies the HttpOnly admin session cookie against the MySQL AdminSession table.
+ * Verifies the HttpOnly admin session cookie against the MongoDB AdminSession collection.
  */
 export async function requireAdminAuth(req, res, next) {
   try {
@@ -14,18 +14,9 @@ export async function requireAdminAuth(req, res, next) {
     }
 
     const tokenHash = hashSessionToken(rawToken);
-    const session = await prisma.adminSession.findUnique({
-      where: { tokenHash },
-      include: {
-        admin: {
-          select: {
-            id: true,
-            email: true,
-            isActive: true,
-            twoFactorEnabled: true,
-          },
-        },
-      },
+    const session = await AdminSession.findOne({ tokenHash }).populate({
+      path: "adminId",
+      select: "email isActive twoFactorEnabled",
     });
 
     if (!session || session.revokedAt) {
@@ -36,12 +27,24 @@ export async function requireAdminAuth(req, res, next) {
       throw new UnauthorizedError("Session has expired. Please log in again.");
     }
 
-    if (!session.admin || !session.admin.isActive) {
+    const adminDoc = session.adminId;
+    if (!adminDoc || !adminDoc.isActive) {
       throw new ForbiddenError("Admin account is inactive");
     }
 
-    req.admin = session.admin;
-    req.adminSession = session;
+    req.admin = {
+      id: String(adminDoc._id),
+      email: adminDoc.email,
+      isActive: adminDoc.isActive,
+      twoFactorEnabled: adminDoc.twoFactorEnabled,
+    };
+    req.adminSession = {
+      id: String(session._id),
+      csrfToken: session.csrfToken,
+      lastAuthenticatedAt: session.lastAuthenticatedAt,
+      expiresAt: session.expiresAt,
+    };
+
     next();
   } catch (err) {
     next(err);

@@ -38,7 +38,7 @@ export async function getSubcategories(categoryIdentifier, { signal } = {}) {
     const categories = await getCategories({ signal });
     const allSubs = [];
     for (const cat of categories) {
-      if (categoryIdentifier && cat.id !== Number(categoryIdentifier)) {
+      if (categoryIdentifier && String(cat.id) !== String(categoryIdentifier)) {
         continue;
       }
       for (const sub of cat.subcategories || []) {

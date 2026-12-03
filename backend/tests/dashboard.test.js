@@ -2,13 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import { createApp } from "../src/app.js";
-import { prisma } from "../src/config/database.js";
+import { connectDatabase, disconnectDatabase } from "../src/config/database.js";
 
 let server;
 let baseUrl;
 
 test.before(async () => {
-  await prisma.$connect();
+  await connectDatabase();
   const app = createApp();
   server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -19,7 +19,7 @@ test.after(async () => {
   if (server) {
     await new Promise((resolve) => server.close(resolve));
   }
-  await prisma.$disconnect();
+  await disconnectDatabase();
 });
 
 test("GET /api/admin/dashboard rejects unauthenticated requests", async () => {

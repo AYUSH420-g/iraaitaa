@@ -1,4 +1,8 @@
-import { prisma } from "../config/database.js";
+import { Category } from "../models/Category.model.js";
+import { Subcategory } from "../models/Subcategory.model.js";
+import { Product } from "../models/Product.model.js";
+import { ProductImage } from "../models/ProductImage.model.js";
+import { escapeRegex, isValidObjectId } from "../models/helpers.js";
 import { slugify } from "../utils/slug.js";
 import { recordAuditLog } from "../utils/audit.js";
 import { safeRemoveLocalUpload } from "./upload.service.js";
@@ -8,24 +12,68 @@ import {
   NotFoundError,
 } from "../utils/errors.js";
 
-function serializeProduct(product) {
+function serializeProduct(product, images = []) {
+  const cat = product.categoryId;
+  const sub = product.subcategoryId;
+
   return {
-    ...product,
+    id: String(product._id),
+    categoryId: cat?._id ? String(cat._id) : String(product.categoryId),
+    subcategoryId: sub?._id ? String(sub._id) : String(product.subcategoryId),
+    name: product.name,
+    slug: product.slug,
+    sku: product.sku,
     price: Number(product.price),
     originalPrice:
       product.originalPrice !== null && product.originalPrice !== undefined
         ? Number(product.originalPrice)
         : null,
+    shortDescription: product.shortDescription ?? null,
+    description: product.description,
+    metalType: product.metalType ?? null,
+    purity: product.purity ?? null,
     weight:
       product.weight !== null && product.weight !== undefined
         ? Number(product.weight)
         : null,
+    weightUnit: product.weightUnit || "g",
+    size: product.size ?? null,
+    gemstone: product.gemstone ?? null,
+    careInstructions: product.careInstructions ?? null,
+    availability: product.availability,
+    isActive: product.isActive,
+    isFeatured: product.isFeatured,
+    isNewArrival: product.isNewArrival,
+    isBestSeller: product.isBestSeller,
+    displayOrder: product.displayOrder,
+    seoTitle: product.seoTitle ?? null,
+    metaDescription: product.metaDescription ?? null,
+    deletedAt: product.deletedAt ?? null,
+    createdAt: product.createdAt,
+    updatedAt: product.updatedAt,
+    category: cat?._id
+      ? { id: String(cat._id), name: cat.name, slug: cat.slug }
+      : null,
+    subcategory: sub?._id
+      ? { id: String(sub._id), name: sub.name, slug: sub.slug }
+      : null,
+    images: images.map((img) => ({
+      id: String(img._id),
+      productId: String(img.productId),
+      imageUrl: img.imageUrl,
+      altText: img.altText ?? null,
+      displayOrder: img.displayOrder,
+      isPrimary: img.isPrimary,
+      createdAt: img.createdAt,
+    })),
   };
 }
 
 function normalizeImages(images = [], fallbackAlt = "") {
   if (!images.length) return [];
-  const explicitPrimaryIndex = images.findIndex((img) => Boolean(img.isPrimary));
+  const explicitPrimaryIndex = images.findIndex((img) =>
+    Boolean(img.isPrimary)
+  );
   const primaryIndex = explicitPrimaryIndex >= 0 ? explicitPrimaryIndex : 0;
 
   return images.map((img, idx) => ({
@@ -38,8 +86,8 @@ function normalizeImages(images = [], fallbackAlt = "") {
 
 async function validateCategoryAndSubcategory(categoryId, subcategoryId) {
   const [category, subcategory] = await Promise.all([
-    prisma.category.findUnique({ where: { id: categoryId } }),
-    prisma.subcategory.findUnique({ where: { id: subcategoryId } }),
+    Category.findById(categoryId),
+    Subcategory.findById(subcategoryId),
   ]);
 
   if (!category) {
@@ -48,7 +96,7 @@ async function validateCategoryAndSubcategory(categoryId, subcategoryId) {
   if (!subcategory) {
     throw new BadRequestError("Selected subcategory does not exist.");
   }
-  if (subcategory.categoryId !== category.id) {
+  if (String(subcategory.categoryId) !== String(category._id)) {
     throw new BadRequestError(
       "Selected subcategory does not belong to the selected category."
     );
@@ -57,20 +105,14 @@ async function validateCategoryAndSubcategory(categoryId, subcategoryId) {
 
 async function ensureUniqueSlugAndSku(slug, sku, excludeId = null) {
   const [slugMatch, skuMatch] = await Promise.all([
-    prisma.product.findUnique({
-      where: { slug },
-      select: { id: true },
-    }),
-    prisma.product.findUnique({
-      where: { sku },
-      select: { id: true },
-    }),
+    Product.findOne({ slug }).select("_id"),
+    Product.findOne({ sku }).select("_id"),
   ]);
 
-  if (slugMatch && slugMatch.id !== excludeId) {
+  if (slugMatch && String(slugMatch._id) !== excludeId) {
     throw new ConflictError("A product with this URL slug already exists.");
   }
-  if (skuMatch && skuMatch.id !== excludeId) {
+  if (skuMatch && String(skuMatch._id) !== excludeId) {
     throw new ConflictError("A product with this SKU already exists.");
   }
 }
@@ -92,51 +134,57 @@ export async function listAdminProducts({
   page = 1,
   limit = 10,
 }) {
-  const where = {
-    deletedAt: null,
-  };
+  const filter = { deletedAt: null };
 
   if (search) {
-    where.OR = [
-      { name: { contains: search } },
-      { sku: { contains: search } },
-    ];
+    const regex = new RegExp(escapeRegex(search), "i");
+    filter.$or = [{ name: regex }, { sku: regex }];
   }
   if (categoryId) {
-    where.categoryId = categoryId;
+    filter.categoryId = categoryId;
   }
   if (subcategoryId) {
-    where.subcategoryId = subcategoryId;
+    filter.subcategoryId = subcategoryId;
   }
   if (status === "active") {
-    where.isActive = true;
+    filter.isActive = true;
   } else if (status === "inactive") {
-    where.isActive = false;
+    filter.isActive = false;
   }
 
   const skip = (page - 1) * limit;
 
-  const [total, items] = await Promise.all([
-    prisma.product.count({ where }),
-    prisma.product.findMany({
-      where,
-      skip,
-      take: limit,
-      orderBy: [{ displayOrder: "asc" }, { createdAt: "desc" }],
-      include: {
-        category: { select: { id: true, name: true, slug: true } },
-        subcategory: { select: { id: true, name: true, slug: true } },
-        images: {
-          orderBy: [{ isPrimary: "desc" }, { displayOrder: "asc" }],
-        },
-      },
-    }),
+  const [total, products] = await Promise.all([
+    Product.countDocuments(filter),
+    Product.find(filter)
+      .sort({ displayOrder: 1, createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .populate({ path: "categoryId", select: "name slug" })
+      .populate({ path: "subcategoryId", select: "name slug" })
+      .lean(),
   ]);
+
+  const productIds = products.map((p) => p._id);
+  const allImages = productIds.length
+    ? await ProductImage.find({ productId: { $in: productIds } })
+        .sort({ isPrimary: -1, displayOrder: 1 })
+        .lean()
+    : [];
+
+  const imagesByProduct = new Map();
+  for (const img of allImages) {
+    const pid = String(img.productId);
+    if (!imagesByProduct.has(pid)) imagesByProduct.set(pid, []);
+    imagesByProduct.get(pid).push(img);
+  }
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
   return {
-    items: items.map(serializeProduct),
+    items: products.map((p) =>
+      serializeProduct(p, imagesByProduct.get(String(p._id)) || [])
+    ),
     pagination: {
       page,
       limit,
@@ -147,33 +195,32 @@ export async function listAdminProducts({
 }
 
 export async function getAdminProductById(id) {
-  const numericId = Number(id);
-  if (!Number.isInteger(numericId) || numericId <= 0) {
+  if (!isValidObjectId(String(id))) {
     throw new BadRequestError("Invalid product ID");
   }
 
-  const product = await prisma.product.findFirst({
-    where: { id: numericId, deletedAt: null },
-    include: {
-      category: { select: { id: true, name: true, slug: true } },
-      subcategory: { select: { id: true, name: true, slug: true } },
-      images: {
-        orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
-      },
-    },
-  });
+  const product = await Product.findOne({ _id: id, deletedAt: null })
+    .populate({ path: "categoryId", select: "name slug" })
+    .populate({ path: "subcategoryId", select: "name slug" })
+    .lean();
 
   if (!product) {
     throw new NotFoundError("Product not found");
   }
 
-  return serializeProduct(product);
+  const images = await ProductImage.find({ productId: product._id })
+    .sort({ displayOrder: 1, _id: 1 })
+    .lean();
+
+  return serializeProduct(product, images);
 }
 
 export async function createAdminProduct(data, adminId) {
   const resolvedSlug = data.slug ? slugify(data.slug) : slugify(data.name);
   if (!resolvedSlug) {
-    throw new BadRequestError("Could not derive a valid URL slug from product name.");
+    throw new BadRequestError(
+      "Could not derive a valid URL slug from product name."
+    );
   }
 
   const normalizedSku = data.sku.trim().toUpperCase();
@@ -184,67 +231,56 @@ export async function createAdminProduct(data, adminId) {
   const { seoTitle, metaDescription } = resolveDefaultSeo(data);
   const images = normalizeImages(data.images, data.name);
 
-  const created = await prisma.product.create({
-    data: {
-      categoryId: data.categoryId,
-      subcategoryId: data.subcategoryId,
-      name: data.name,
-      slug: resolvedSlug,
-      sku: normalizedSku,
-      price: data.price,
-      originalPrice: data.originalPrice ?? null,
-      shortDescription: data.shortDescription ?? null,
-      description: data.description,
-      metalType: data.metalType ?? null,
-      purity: data.purity ?? null,
-      weight: data.weight ?? null,
-      weightUnit: data.weightUnit || "g",
-      size: data.size ?? null,
-      gemstone: data.gemstone ?? null,
-      careInstructions: data.careInstructions ?? null,
-      availability: data.availability,
-      isActive: data.isActive,
-      isFeatured: data.isFeatured,
-      isNewArrival: data.isNewArrival,
-      isBestSeller: data.isBestSeller,
-      displayOrder: data.displayOrder,
-      seoTitle,
-      metaDescription,
-      images: images.length
-        ? {
-            create: images,
-          }
-        : undefined,
-    },
-    include: {
-      category: { select: { id: true, name: true, slug: true } },
-      subcategory: { select: { id: true, name: true, slug: true } },
-      images: { orderBy: [{ displayOrder: "asc" }] },
-    },
+  const created = await Product.create({
+    categoryId: data.categoryId,
+    subcategoryId: data.subcategoryId,
+    name: data.name,
+    slug: resolvedSlug,
+    sku: normalizedSku,
+    price: data.price,
+    originalPrice: data.originalPrice ?? null,
+    shortDescription: data.shortDescription ?? null,
+    description: data.description,
+    metalType: data.metalType ?? null,
+    purity: data.purity ?? null,
+    weight: data.weight ?? null,
+    weightUnit: data.weightUnit || "g",
+    size: data.size ?? null,
+    gemstone: data.gemstone ?? null,
+    careInstructions: data.careInstructions ?? null,
+    availability: data.availability,
+    isActive: data.isActive,
+    isFeatured: data.isFeatured,
+    isNewArrival: data.isNewArrival,
+    isBestSeller: data.isBestSeller,
+    displayOrder: data.displayOrder,
+    seoTitle,
+    metaDescription,
   });
+
+  if (images.length) {
+    await ProductImage.insertMany(
+      images.map((img) => ({ ...img, productId: created._id }))
+    );
+  }
 
   await recordAuditLog({
     adminId,
     action: "PRODUCT_CREATED",
     entityType: "Product",
-    entityId: created.id,
+    entityId: String(created._id),
     details: { name: created.name, sku: created.sku, slug: created.slug },
   });
 
-  return serializeProduct(created);
+  return getAdminProductById(String(created._id));
 }
 
 export async function updateAdminProduct(id, data, adminId) {
-  const numericId = Number(id);
-  if (!Number.isInteger(numericId) || numericId <= 0) {
+  if (!isValidObjectId(String(id))) {
     throw new BadRequestError("Invalid product ID");
   }
 
-  const existing = await prisma.product.findFirst({
-    where: { id: numericId, deletedAt: null },
-    include: { images: true },
-  });
-
+  const existing = await Product.findOne({ _id: id, deletedAt: null });
   if (!existing) {
     throw new NotFoundError("Product not found");
   }
@@ -257,61 +293,50 @@ export async function updateAdminProduct(id, data, adminId) {
   const normalizedSku = data.sku.trim().toUpperCase();
 
   await validateCategoryAndSubcategory(data.categoryId, data.subcategoryId);
-  await ensureUniqueSlugAndSku(resolvedSlug, normalizedSku, numericId);
+  await ensureUniqueSlugAndSku(resolvedSlug, normalizedSku, String(id));
 
   const { seoTitle, metaDescription } = resolveDefaultSeo(data);
   const nextImages = normalizeImages(data.images, data.name);
 
+  const oldImages = await ProductImage.find({ productId: id }).lean();
   const nextImageUrls = new Set(nextImages.map((img) => img.imageUrl));
-  const removedUrls = existing.images
+  const removedUrls = oldImages
     .map((img) => img.imageUrl)
     .filter((url) => !nextImageUrls.has(url));
 
-  const updated = await prisma.$transaction(async (tx) => {
-    await tx.productImage.deleteMany({
-      where: { productId: numericId },
-    });
+  existing.categoryId = data.categoryId;
+  existing.subcategoryId = data.subcategoryId;
+  existing.name = data.name;
+  existing.slug = resolvedSlug;
+  existing.sku = normalizedSku;
+  existing.price = data.price;
+  existing.originalPrice = data.originalPrice ?? null;
+  existing.shortDescription = data.shortDescription ?? null;
+  existing.description = data.description;
+  existing.metalType = data.metalType ?? null;
+  existing.purity = data.purity ?? null;
+  existing.weight = data.weight ?? null;
+  existing.weightUnit = data.weightUnit || "g";
+  existing.size = data.size ?? null;
+  existing.gemstone = data.gemstone ?? null;
+  existing.careInstructions = data.careInstructions ?? null;
+  existing.availability = data.availability;
+  existing.isActive = data.isActive;
+  existing.isFeatured = data.isFeatured;
+  existing.isNewArrival = data.isNewArrival;
+  existing.isBestSeller = data.isBestSeller;
+  existing.displayOrder = data.displayOrder;
+  existing.seoTitle = seoTitle;
+  existing.metaDescription = metaDescription;
 
-    return tx.product.update({
-      where: { id: numericId },
-      data: {
-        categoryId: data.categoryId,
-        subcategoryId: data.subcategoryId,
-        name: data.name,
-        slug: resolvedSlug,
-        sku: normalizedSku,
-        price: data.price,
-        originalPrice: data.originalPrice ?? null,
-        shortDescription: data.shortDescription ?? null,
-        description: data.description,
-        metalType: data.metalType ?? null,
-        purity: data.purity ?? null,
-        weight: data.weight ?? null,
-        weightUnit: data.weightUnit || "g",
-        size: data.size ?? null,
-        gemstone: data.gemstone ?? null,
-        careInstructions: data.careInstructions ?? null,
-        availability: data.availability,
-        isActive: data.isActive,
-        isFeatured: data.isFeatured,
-        isNewArrival: data.isNewArrival,
-        isBestSeller: data.isBestSeller,
-        displayOrder: data.displayOrder,
-        seoTitle,
-        metaDescription,
-        images: nextImages.length
-          ? {
-              create: nextImages,
-            }
-          : undefined,
-      },
-      include: {
-        category: { select: { id: true, name: true, slug: true } },
-        subcategory: { select: { id: true, name: true, slug: true } },
-        images: { orderBy: [{ displayOrder: "asc" }] },
-      },
-    });
-  });
+  await existing.save();
+
+  await ProductImage.deleteMany({ productId: id });
+  if (nextImages.length) {
+    await ProductImage.insertMany(
+      nextImages.map((img) => ({ ...img, productId: id }))
+    );
+  }
 
   for (const url of removedUrls) {
     await safeRemoveLocalUpload(url);
@@ -321,72 +346,61 @@ export async function updateAdminProduct(id, data, adminId) {
     adminId,
     action: "PRODUCT_UPDATED",
     entityType: "Product",
-    entityId: updated.id,
-    details: { name: updated.name, sku: updated.sku, slug: updated.slug },
+    entityId: String(id),
+    details: { name: existing.name, sku: existing.sku, slug: existing.slug },
   });
 
-  return serializeProduct(updated);
+  return getAdminProductById(String(id));
 }
 
 export async function updateAdminProductStatus(id, isActive, adminId) {
-  const numericId = Number(id);
-  if (!Number.isInteger(numericId) || numericId <= 0) {
+  if (!isValidObjectId(String(id))) {
     throw new BadRequestError("Invalid product ID");
   }
 
-  const existing = await prisma.product.findFirst({
-    where: { id: numericId, deletedAt: null },
-  });
-
+  const existing = await Product.findOne({ _id: id, deletedAt: null });
   if (!existing) {
     throw new NotFoundError("Product not found");
   }
 
-  const updated = await prisma.product.update({
-    where: { id: numericId },
-    data: { isActive },
-    select: { id: true, isActive: true, slug: true },
-  });
+  existing.isActive = isActive;
+  await existing.save();
 
   await recordAuditLog({
     adminId,
     action: isActive ? "PRODUCT_ACTIVATED" : "PRODUCT_DEACTIVATED",
     entityType: "Product",
-    entityId: numericId,
+    entityId: String(id),
   });
 
-  return updated;
+  return {
+    id: String(existing._id),
+    isActive: existing.isActive,
+    slug: existing.slug,
+  };
 }
 
 export async function softDeleteAdminProduct(id, adminId) {
-  const numericId = Number(id);
-  if (!Number.isInteger(numericId) || numericId <= 0) {
+  if (!isValidObjectId(String(id))) {
     throw new BadRequestError("Invalid product ID");
   }
 
-  const existing = await prisma.product.findFirst({
-    where: { id: numericId, deletedAt: null },
-  });
-
+  const existing = await Product.findOne({ _id: id, deletedAt: null });
   if (!existing) {
     throw new NotFoundError("Product not found");
   }
 
-  await prisma.product.update({
-    where: { id: numericId },
-    data: {
-      deletedAt: new Date(),
-      isActive: false,
-    },
-  });
+  existing.deletedAt = new Date();
+  existing.isActive = false;
+  await existing.save();
 
   await recordAuditLog({
     adminId,
     action: "PRODUCT_SOFT_DELETED",
     entityType: "Product",
-    entityId: numericId,
+    entityId: String(id),
     details: { name: existing.name, sku: existing.sku },
   });
 
-  return { deletedId: numericId, slug: existing.slug };
+  return { deletedId: String(id), slug: existing.slug };
 }

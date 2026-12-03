@@ -77,9 +77,10 @@ export async function deleteCategory(req, res, next) {
 
 export async function listSubcategories(req, res, next) {
   try {
-    const categoryId = req.query.categoryId
-      ? Number(req.query.categoryId)
-      : undefined;
+    const categoryId =
+      typeof req.query.categoryId === "string" && req.query.categoryId.trim()
+        ? req.query.categoryId.trim()
+        : undefined;
     const subcategories = await listAdminSubcategories(categoryId);
     return res.status(200).json({ success: true, data: subcategories });
   } catch (err) {

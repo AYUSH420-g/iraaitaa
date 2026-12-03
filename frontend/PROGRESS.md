@@ -89,3 +89,9 @@
 - **QA & Verification**:
   - Verified desktop (`1440px`) and mobile (`375px`) layouts, search suggestions, sorting, metal filtering, infinite scroll, PDP gallery/zoom/specifications/recently viewed, `/robots.txt`, and `/sitemap.xml` with zero console errors and zero horizontal overflow.
   - Fixed minor vertical padding alignment on the catalog sort `<select>` control.
+
+## Database Migration Log (MySQL + Prisma -> MongoDB + Mongoose)
+
+- Replaced Prisma ORM and MySQL across `backend/` with MongoDB and Mongoose (`^8.9.5`), removing `backend/prisma/` and switching environment configuration to `MONGODB_URI`.
+- Created Mongoose models (`Admin`, `AdminSession`, `Category`, `Subcategory`, `Product`, `ProductImage`, `SiteSettings`, `AuditLog`) with `toJSON` transforms mapping `_id` to `id` strings so all API contracts remain compatible.
+- Updated `backend/src/seed.js`, all backend services, validators, middleware, and integration tests, plus frontend ObjectId string handling in admin components.

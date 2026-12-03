@@ -1,4 +1,9 @@
-import { prisma } from "../config/database.js";
+import { Category } from "../models/Category.model.js";
+import { Subcategory } from "../models/Subcategory.model.js";
+import { Product } from "../models/Product.model.js";
+import { ProductImage } from "../models/ProductImage.model.js";
+import { SiteSettings } from "../models/SiteSettings.model.js";
+import { escapeRegex, isValidObjectId } from "../models/helpers.js";
 import { NotFoundError } from "../utils/errors.js";
 
 const AVAILABILITY_TO_FRONTEND = {
@@ -13,19 +18,21 @@ const AVAILABILITY_FROM_FRONTEND = {
   out_of_stock: "OUT_OF_STOCK",
 };
 
-function formatPublicProduct(product) {
+function formatPublicProduct(product, images = []) {
+  const cat = product.categoryId;
+  const sub = product.subcategoryId;
   const formattedWeight =
     product.weight !== null && product.weight !== undefined
       ? `${Number(product.weight)} ${product.weightUnit || "g"}`
       : null;
 
   return {
-    id: product.id,
+    id: String(product._id),
     name: product.name,
     slug: product.slug,
     sku: product.sku,
-    categoryId: product.categoryId,
-    subcategoryId: product.subcategoryId,
+    categoryId: cat?._id ? String(cat._id) : String(product.categoryId),
+    subcategoryId: sub?._id ? String(sub._id) : String(product.subcategoryId),
     price: Number(product.price),
     originalPrice:
       product.originalPrice !== null && product.originalPrice !== undefined
@@ -33,8 +40,8 @@ function formatPublicProduct(product) {
         : null,
     shortDescription: product.shortDescription,
     description: product.description,
-    images: (product.images || []).map((img) => ({
-      id: img.id,
+    images: images.map((img) => ({
+      id: String(img._id),
       url: img.imageUrl,
       alt: img.altText || product.name,
       isPrimary: img.isPrimary,
@@ -55,32 +62,19 @@ function formatPublicProduct(product) {
     metaDescription: product.metaDescription,
     createdAt: product.createdAt,
     updatedAt: product.updatedAt,
-    category: product.category
-      ? {
-          id: product.category.id,
-          name: product.category.name,
-          slug: product.category.slug,
-        }
+    category: cat?._id
+      ? { id: String(cat._id), name: cat.name, slug: cat.slug }
       : null,
-    subcategory: product.subcategory
-      ? {
-          id: product.subcategory.id,
-          name: product.subcategory.name,
-          slug: product.subcategory.slug,
-        }
+    subcategory: sub?._id
+      ? { id: String(sub._id), name: sub.name, slug: sub.slug }
       : null,
   };
 }
 
 export async function getPublicSiteSettings() {
-  const settings = await prisma.siteSettings.findUnique({
-    where: { id: 1 },
-    select: {
-      isSiteOnline: true,
-      maintenanceMessage: true,
-      updatedAt: true,
-    },
-  });
+  const settings = await SiteSettings.findOne({ key: "global" })
+    .select("isSiteOnline maintenanceMessage updatedAt")
+    .lean();
 
   return {
     isSiteOnline: settings ? settings.isSiteOnline : true,
@@ -92,30 +86,61 @@ export async function getPublicSiteSettings() {
 }
 
 export async function getPublicCategories() {
-  return prisma.category.findMany({
-    where: { isActive: true },
-    orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
-    include: {
-      subcategories: {
-        where: { isActive: true },
-        orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
-      },
-    },
+  const [categories, subcategories] = await Promise.all([
+    Category.find({ isActive: true }).sort({ displayOrder: 1, _id: 1 }).lean(),
+    Subcategory.find({ isActive: true })
+      .sort({ displayOrder: 1, _id: 1 })
+      .lean(),
+  ]);
+
+  const subsByCat = new Map();
+  for (const sub of subcategories) {
+    const cid = String(sub.categoryId);
+    if (!subsByCat.has(cid)) subsByCat.set(cid, []);
+    subsByCat.get(cid).push({
+      ...sub,
+      id: String(sub._id),
+      categoryId: cid,
+      _id: undefined,
+      __v: undefined,
+    });
+  }
+
+  return categories.map((cat) => {
+    const id = String(cat._id);
+    return {
+      ...cat,
+      id,
+      _id: undefined,
+      __v: undefined,
+      subcategories: subsByCat.get(id) || [],
+    };
   });
 }
 
 export async function getPublicSubcategoriesByCategorySlug(categorySlug) {
-  const category = await prisma.category.findFirst({
-    where: { slug: categorySlug, isActive: true },
-  });
+  const category = await Category.findOne({
+    slug: categorySlug,
+    isActive: true,
+  }).lean();
   if (!category) {
     throw new NotFoundError("Category not found");
   }
 
-  return prisma.subcategory.findMany({
-    where: { categoryId: category.id, isActive: true },
-    orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
-  });
+  const subs = await Subcategory.find({
+    categoryId: category._id,
+    isActive: true,
+  })
+    .sort({ displayOrder: 1, _id: 1 })
+    .lean();
+
+  return subs.map((sub) => ({
+    ...sub,
+    id: String(sub._id),
+    categoryId: String(sub.categoryId),
+    _id: undefined,
+    __v: undefined,
+  }));
 }
 
 export async function getPublicProducts(query = {}) {
@@ -123,120 +148,184 @@ export async function getPublicProducts(query = {}) {
   const limit = Math.min(500, Math.max(1, Number(query.limit) || 12));
   const skip = (page - 1) * limit;
 
-  const where = {
+  // Fetch active category & subcategory IDs to ensure inactive parents hide products
+  const [activeCategories, activeSubcategories] = await Promise.all([
+    Category.find({ isActive: true }).select("_id name slug").lean(),
+    Subcategory.find({ isActive: true })
+      .select("_id categoryId name slug")
+      .lean(),
+  ]);
+
+  const activeCatIds = activeCategories.map((c) => c._id);
+  const activeSubIds = activeSubcategories.map((s) => s._id);
+
+  const filter = {
     isActive: true,
     deletedAt: null,
-    category: { isActive: true },
-    subcategory: { isActive: true },
+    categoryId: { $in: activeCatIds },
+    subcategoryId: { $in: activeSubIds },
   };
 
-  if (query.excludeId) {
-    where.id = { not: Number(query.excludeId) };
+  if (query.excludeId && isValidObjectId(String(query.excludeId))) {
+    filter._id = { $ne: query.excludeId };
   }
 
   if (query.category) {
     const rawCat = String(query.category);
-    where.category = /^\d+$/.test(rawCat)
-      ? { isActive: true, id: Number(rawCat) }
-      : { isActive: true, slug: rawCat };
+    const matchedCat = isValidObjectId(rawCat)
+      ? activeCategories.find((c) => String(c._id) === rawCat)
+      : activeCategories.find((c) => c.slug === rawCat);
+
+    if (!matchedCat) {
+      return {
+        items: [],
+        pagination: { page: 1, limit, total: 0, totalPages: 1, hasMore: false },
+        facets: {
+          metals: [],
+          purities: [],
+          availabilities: ["in_stock", "made_to_order", "out_of_stock"],
+        },
+      };
+    }
+    filter.categoryId = matchedCat._id;
   }
+
   if (query.subcategory) {
     const rawSub = String(query.subcategory);
-    where.subcategory = /^\d+$/.test(rawSub)
-      ? { isActive: true, id: Number(rawSub) }
-      : { isActive: true, slug: rawSub };
+    const matchedSub = isValidObjectId(rawSub)
+      ? activeSubcategories.find((s) => String(s._id) === rawSub)
+      : activeSubcategories.find((s) => s.slug === rawSub);
+
+    if (!matchedSub) {
+      return {
+        items: [],
+        pagination: { page: 1, limit, total: 0, totalPages: 1, hasMore: false },
+        facets: {
+          metals: [],
+          purities: [],
+          availabilities: ["in_stock", "made_to_order", "out_of_stock"],
+        },
+      };
+    }
+    filter.subcategoryId = matchedSub._id;
   }
-  if (query.minPrice || query.maxPrice) {
-    where.price = {};
+
+  if (
+    (query.minPrice !== undefined && query.minPrice !== "") ||
+    (query.maxPrice !== undefined && query.maxPrice !== "")
+  ) {
+    filter.price = {};
     if (query.minPrice !== undefined && query.minPrice !== "") {
-      where.price.gte = Number(query.minPrice);
+      filter.price.$gte = Number(query.minPrice);
     }
     if (query.maxPrice !== undefined && query.maxPrice !== "") {
-      where.price.lte = Number(query.maxPrice);
+      filter.price.$lte = Number(query.maxPrice);
     }
   }
+
   if (query.metal) {
-    where.metalType = String(query.metal);
+    filter.metalType = String(query.metal);
   }
   if (query.purity) {
-    where.purity = String(query.purity);
+    filter.purity = String(query.purity);
   }
   if (query.availability) {
     const mapped =
       AVAILABILITY_FROM_FRONTEND[String(query.availability)] ||
       String(query.availability);
     if (["IN_STOCK", "MADE_TO_ORDER", "OUT_OF_STOCK"].includes(mapped)) {
-      where.availability = mapped;
+      filter.availability = mapped;
     }
   }
   if (query.isFeatured === "true" || query.isFeatured === true) {
-    where.isFeatured = true;
+    filter.isFeatured = true;
   }
   if (query.isNewArrival === "true" || query.isNewArrival === true) {
-    where.isNewArrival = true;
+    filter.isNewArrival = true;
   }
   if (query.isBestSeller === "true" || query.isBestSeller === true) {
-    where.isBestSeller = true;
-  }
-  if (query.q && String(query.q).trim()) {
-    const term = String(query.q).trim();
-    where.OR = [
-      { name: { contains: term } },
-      { sku: { contains: term } },
-      { shortDescription: { contains: term } },
-      { metalType: { contains: term } },
-      { category: { name: { contains: term } } },
-      { subcategory: { name: { contains: term } } },
-    ];
+    filter.isBestSeller = true;
   }
 
-  let orderBy;
+  if (query.q && String(query.q).trim()) {
+    const term = String(query.q).trim();
+    const regex = new RegExp(escapeRegex(term), "i");
+    const matchingCatIds = activeCategories
+      .filter((c) => regex.test(c.name))
+      .map((c) => c._id);
+    const matchingSubIds = activeSubcategories
+      .filter((s) => regex.test(s.name))
+      .map((s) => s._id);
+
+    const orClauses = [
+      { name: regex },
+      { sku: regex },
+      { shortDescription: regex },
+      { metalType: regex },
+    ];
+    if (matchingCatIds.length) {
+      orClauses.push({ categoryId: { $in: matchingCatIds } });
+    }
+    if (matchingSubIds.length) {
+      orClauses.push({ subcategoryId: { $in: matchingSubIds } });
+    }
+    filter.$or = orClauses;
+  }
+
+  let sortObj;
   switch (query.sort) {
     case "price_asc":
-      orderBy = [{ price: "asc" }, { id: "asc" }];
+      sortObj = { price: 1, _id: 1 };
       break;
     case "price_desc":
-      orderBy = [{ price: "desc" }, { id: "asc" }];
+      sortObj = { price: -1, _id: 1 };
       break;
     case "newest":
-      orderBy = [{ createdAt: "desc" }, { id: "desc" }];
+      sortObj = { createdAt: -1, _id: -1 };
       break;
     case "featured":
     default:
-      orderBy = [
-        { isFeatured: "desc" },
-        { isBestSeller: "desc" },
-        { displayOrder: "asc" },
-        { createdAt: "desc" },
-      ];
+      sortObj = {
+        isFeatured: -1,
+        isBestSeller: -1,
+        displayOrder: 1,
+        createdAt: -1,
+      };
       break;
   }
 
-  const [total, items, activeFacetsRaw] = await Promise.all([
-    prisma.product.count({ where }),
-    prisma.product.findMany({
-      where,
-      skip,
-      take: limit,
-      orderBy,
-      include: {
-        category: { select: { id: true, name: true, slug: true } },
-        subcategory: { select: { id: true, name: true, slug: true } },
-        images: {
-          orderBy: [{ isPrimary: "desc" }, { displayOrder: "asc" }],
-        },
-      },
-    }),
-    prisma.product.findMany({
-      where: {
-        isActive: true,
-        deletedAt: null,
-        category: { isActive: true },
-        subcategory: { isActive: true },
-      },
-      select: { metalType: true, purity: true },
-    }),
+  const [total, products, activeFacetsRaw] = await Promise.all([
+    Product.countDocuments(filter),
+    Product.find(filter)
+      .sort(sortObj)
+      .skip(skip)
+      .limit(limit)
+      .populate({ path: "categoryId", select: "name slug" })
+      .populate({ path: "subcategoryId", select: "name slug" })
+      .lean(),
+    Product.find({
+      isActive: true,
+      deletedAt: null,
+      categoryId: { $in: activeCatIds },
+      subcategoryId: { $in: activeSubIds },
+    })
+      .select("metalType purity")
+      .lean(),
   ]);
+
+  const productIds = products.map((p) => p._id);
+  const allImages = productIds.length
+    ? await ProductImage.find({ productId: { $in: productIds } })
+        .sort({ isPrimary: -1, displayOrder: 1 })
+        .lean()
+    : [];
+
+  const imagesByProduct = new Map();
+  for (const img of allImages) {
+    const pid = String(img.productId);
+    if (!imagesByProduct.has(pid)) imagesByProduct.set(pid, []);
+    imagesByProduct.get(pid).push(img);
+  }
 
   const metals = Array.from(
     new Set(activeFacetsRaw.map((p) => p.metalType).filter(Boolean))
@@ -248,7 +337,9 @@ export async function getPublicProducts(query = {}) {
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
   return {
-    items: items.map(formatPublicProduct),
+    items: products.map((p) =>
+      formatPublicProduct(p, imagesByProduct.get(String(p._id)) || [])
+    ),
     pagination: {
       page,
       limit,
@@ -265,28 +356,28 @@ export async function getPublicProducts(query = {}) {
 }
 
 export async function getPublicProductBySlug(slug) {
-  const product = await prisma.product.findFirst({
-    where: {
-      slug,
-      isActive: true,
-      deletedAt: null,
-      category: { isActive: true },
-      subcategory: { isActive: true },
-    },
-    include: {
-      category: { select: { id: true, name: true, slug: true } },
-      subcategory: { select: { id: true, name: true, slug: true } },
-      images: {
-        orderBy: [{ isPrimary: "desc" }, { displayOrder: "asc" }, { id: "asc" }],
-      },
-    },
-  });
+  const product = await Product.findOne({
+    slug,
+    isActive: true,
+    deletedAt: null,
+  })
+    .populate({ path: "categoryId", select: "name slug isActive" })
+    .populate({ path: "subcategoryId", select: "name slug isActive" })
+    .lean();
 
-  if (!product) {
+  if (
+    !product ||
+    !product.categoryId?.isActive ||
+    !product.subcategoryId?.isActive
+  ) {
     throw new NotFoundError("Product not found");
   }
 
-  return formatPublicProduct(product);
+  const images = await ProductImage.find({ productId: product._id })
+    .sort({ isPrimary: -1, displayOrder: 1, _id: 1 })
+    .lean();
+
+  return formatPublicProduct(product, images);
 }
 
 export async function searchPublicProducts({ q, limit = 6 }) {

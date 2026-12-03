@@ -4,7 +4,7 @@
 
 This repository contains the public-facing frontend for **Iraaitaa**, a luxury fine jewellery e-commerce storefront built with Next.js (App Router), React, JavaScript/JSX, and Tailwind CSS.
 
-In the current phase, the storefront runs entirely on a clean, centralized mock data and service layer designed to drop in a future Node.js, Express.js, and MySQL backend without rewriting UI components.
+In the current phase, the storefront is backed by a Node.js, Express.js, and MongoDB (Mongoose) backend.
 
 ## 2. Technology Stack
 
@@ -79,8 +79,8 @@ All data reads flow through `src/services/` so mock services can be switched to 
 5. **Phase 5**: SEO, image optimization, lazy loading, and accessibility.
 6. **Phase 6**: Browser testing, responsive testing, performance audit, and bug fixing.
 
-### Admin Panel & Backend Integration (Node.js, Express, MySQL, Prisma)
-1. **Phase 1**: Express backend setup, MySQL, Prisma models, migrations, and basic admin authentication (Argon2id + server-side sessions + CSRF + audit logging).
+### Admin Panel & Backend Integration (Node.js, Express, MongoDB, Mongoose)
+1. **Phase 1**: Express backend setup, MongoDB, Mongoose models, and basic admin authentication (Argon2id + server-side sessions + CSRF + audit logging).
 2. **Phase 2**: Simple admin layout, sidebar, and dashboard.
 3. **Phase 3**: Product management, add product, edit product, and Multer image upload.
 4. **Phase 4**: Category management, subcategory management, and ranking.

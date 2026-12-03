@@ -1,6 +1,18 @@
 import { z } from "zod";
+import { isValidObjectId } from "../models/helpers.js";
 
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+const objectIdField = (label) =>
+  z
+    .string({ required_error: `${label} is required` })
+    .trim()
+    .refine(isValidObjectId, `Select a valid ${label.toLowerCase()}`);
+
+const optionalObjectIdField = z.preprocess(
+  (v) => (v === "" || v === undefined || v === null ? undefined : String(v).trim()),
+  z.string().refine(isValidObjectId, "Invalid identifier").optional()
+);
 
 const optionalTrimmedString = (max) =>
   z.preprocess(
@@ -43,10 +55,7 @@ export const updateCategorySchema = createCategorySchema.partial().extend({
 });
 
 export const createSubcategorySchema = z.object({
-  categoryId: z.coerce
-    .number({ required_error: "Parent category is required" })
-    .int()
-    .positive("Select a valid parent category"),
+  categoryId: objectIdField("Parent category"),
   name: z
     .string({ required_error: "Subcategory name is required" })
     .trim()
@@ -67,7 +76,7 @@ export const reorderSchema = z.object({
   items: z
     .array(
       z.object({
-        id: z.coerce.number().int().positive(),
+        id: objectIdField("Item ID"),
         displayOrder: z.coerce.number().int().min(0),
       })
     )
@@ -75,8 +84,5 @@ export const reorderSchema = z.object({
 });
 
 export const deleteSubcategorySchema = z.object({
-  reassignToSubcategoryId: z.preprocess(
-    (v) => (v === "" || v === undefined || v === null ? undefined : Number(v)),
-    z.number().int().positive().optional()
-  ),
+  reassignToSubcategoryId: optionalObjectIdField,
 });

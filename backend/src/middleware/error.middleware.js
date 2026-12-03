@@ -1,5 +1,5 @@
 import { ZodError } from "zod";
-import { Prisma } from "@prisma/client";
+import mongoose from "mongoose";
 import { env } from "../config/env.js";
 import { AppError, NotFoundError } from "../utils/errors.js";
 
@@ -22,25 +22,34 @@ export function errorHandler(err, _req, res, _next) {
     });
   }
 
-  if (err instanceof Prisma.PrismaClientKnownRequestError) {
-    if (err.code === "P2002") {
-      return res.status(409).json({
-        success: false,
-        error: {
-          code: "CONFLICT",
-          message: "A record with this unique value already exists.",
-        },
-      });
-    }
-    if (err.code === "P2003") {
-      return res.status(400).json({
-        success: false,
-        error: {
-          code: "FOREIGN_KEY_CONSTRAINT",
-          message: "Referenced record does not exist or cannot be removed.",
-        },
-      });
-    }
+  if (err instanceof mongoose.Error.CastError) {
+    return res.status(400).json({
+      success: false,
+      error: {
+        code: "BAD_REQUEST",
+        message: "Invalid resource identifier.",
+      },
+    });
+  }
+
+  if (err instanceof mongoose.Error.ValidationError) {
+    return res.status(400).json({
+      success: false,
+      error: {
+        code: "VALIDATION_ERROR",
+        message: err.message || "Validation failed",
+      },
+    });
+  }
+
+  if (err?.code === 11000) {
+    return res.status(409).json({
+      success: false,
+      error: {
+        code: "CONFLICT",
+        message: "A record with this unique value already exists.",
+      },
+    });
   }
 
   if (err?.code === "LIMIT_FILE_SIZE") {

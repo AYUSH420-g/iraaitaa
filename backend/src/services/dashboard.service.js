@@ -1,4 +1,9 @@
-import { prisma } from "../config/database.js";
+import { Admin } from "../models/Admin.model.js";
+import { AdminSession } from "../models/AdminSession.model.js";
+import { Category } from "../models/Category.model.js";
+import { Subcategory } from "../models/Subcategory.model.js";
+import { Product } from "../models/Product.model.js";
+import { SiteSettings } from "../models/SiteSettings.model.js";
 import { env } from "../config/env.js";
 import { verifyPassword } from "../utils/password.js";
 import { recordAuditLog } from "../utils/audit.js";
@@ -15,22 +20,13 @@ export async function getDashboardSummary() {
     totalSubcategories,
     siteSettings,
   ] = await Promise.all([
-    prisma.product.count({
-      where: { deletedAt: null },
-    }),
-    prisma.product.count({
-      where: { deletedAt: null, isActive: true },
-    }),
-    prisma.category.count(),
-    prisma.subcategory.count(),
-    prisma.siteSettings.findUnique({
-      where: { id: 1 },
-      select: {
-        isSiteOnline: true,
-        maintenanceMessage: true,
-        updatedAt: true,
-      },
-    }),
+    Product.countDocuments({ deletedAt: null }),
+    Product.countDocuments({ deletedAt: null, isActive: true }),
+    Category.countDocuments(),
+    Subcategory.countDocuments(),
+    SiteSettings.findOne({ key: "global" })
+      .select("isSiteOnline maintenanceMessage updatedAt")
+      .lean(),
   ]);
 
   return {
@@ -52,18 +48,13 @@ export async function getDashboardSummary() {
  * Returns persisted website status settings for the admin panel.
  */
 export async function getAdminSiteSettings() {
-  const settings = await prisma.siteSettings.findUnique({
-    where: { id: 1 },
-    include: {
-      updatedByAdmin: {
-        select: { id: true, email: true },
-      },
-    },
+  const settings = await SiteSettings.findOne({ key: "global" }).populate({
+    path: "updatedBy",
+    select: "email",
   });
 
   if (!settings) {
     return {
-      id: 1,
       isSiteOnline: true,
       maintenanceMessage:
         "Our storefront is currently undergoing scheduled maintenance. Please check back shortly.",
@@ -73,7 +64,16 @@ export async function getAdminSiteSettings() {
     };
   }
 
-  return settings;
+  return {
+    id: String(settings._id),
+    isSiteOnline: settings.isSiteOnline,
+    maintenanceMessage: settings.maintenanceMessage,
+    updatedBy: settings.updatedBy ? String(settings.updatedBy._id) : null,
+    updatedByAdmin: settings.updatedBy
+      ? { id: String(settings.updatedBy._id), email: settings.updatedBy.email }
+      : null,
+    updatedAt: settings.updatedAt,
+  };
 }
 
 /**
@@ -88,10 +88,7 @@ export async function updateSiteStatus(
     Date.now() - new Date(adminSession.lastAuthenticatedAt).getTime();
 
   if (currentPassword) {
-    const dbAdmin = await prisma.admin.findUnique({
-      where: { id: admin.id },
-      select: { passwordHash: true },
-    });
+    const dbAdmin = await Admin.findById(admin.id).select("passwordHash");
     const valid = await verifyPassword(dbAdmin?.passwordHash, currentPassword);
     if (!valid) {
       throw new AppError(
@@ -100,9 +97,8 @@ export async function updateSiteStatus(
         "INVALID_PASSWORD"
       );
     }
-    await prisma.adminSession.update({
-      where: { id: adminSession.id },
-      data: { lastAuthenticatedAt: new Date() },
+    await AdminSession.findByIdAndUpdate(adminSession.id, {
+      $set: { lastAuthenticatedAt: new Date() },
     });
   } else if (elapsedMs > windowMs) {
     throw new AppError(
@@ -115,42 +111,44 @@ export async function updateSiteStatus(
   const defaultMessage =
     "Our storefront is currently undergoing scheduled maintenance. Please check back shortly.";
 
-  const existing = await prisma.siteSettings.findUnique({
-    where: { id: 1 },
-  });
+  const existing = await SiteSettings.findOne({ key: "global" });
 
   const nextMessage =
     maintenanceMessage !== undefined
       ? maintenanceMessage || defaultMessage
       : existing?.maintenanceMessage || defaultMessage;
 
-  const updated = await prisma.siteSettings.upsert({
-    where: { id: 1 },
-    update: {
-      isSiteOnline,
-      maintenanceMessage: nextMessage,
-      updatedBy: admin.id,
-    },
-    create: {
-      id: 1,
-      isSiteOnline,
-      maintenanceMessage: nextMessage,
-      updatedBy: admin.id,
-    },
-    include: {
-      updatedByAdmin: {
-        select: { id: true, email: true },
+  const updated = await SiteSettings.findOneAndUpdate(
+    { key: "global" },
+    {
+      $set: {
+        isSiteOnline,
+        maintenanceMessage: nextMessage,
+        updatedBy: admin.id,
       },
     },
+    { new: true, upsert: true, setDefaultsOnInsert: true }
+  ).populate({
+    path: "updatedBy",
+    select: "email",
   });
 
   await recordAuditLog({
     adminId: admin.id,
     action: isSiteOnline ? "WEBSITE_STATUS_ONLINE" : "WEBSITE_STATUS_OFFLINE",
     entityType: "SiteSettings",
-    entityId: 1,
+    entityId: String(updated._id),
     details: { isSiteOnline, maintenanceMessage: nextMessage },
   });
 
-  return updated;
+  return {
+    id: String(updated._id),
+    isSiteOnline: updated.isSiteOnline,
+    maintenanceMessage: updated.maintenanceMessage,
+    updatedBy: updated.updatedBy ? String(updated.updatedBy._id) : null,
+    updatedByAdmin: updated.updatedBy
+      ? { id: String(updated.updatedBy._id), email: updated.updatedBy.email }
+      : null,
+    updatedAt: updated.updatedAt,
+  };
 }

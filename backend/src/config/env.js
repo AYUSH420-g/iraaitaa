@@ -13,11 +13,16 @@ if (isProduction && !process.env.SESSION_SECRET) {
   throw new Error("SESSION_SECRET environment variable is required in production.");
 }
 
+if (isProduction && !process.env.MONGODB_URI) {
+  throw new Error("MONGODB_URI environment variable is required in production.");
+}
+
 export const env = {
   nodeEnv: process.env.NODE_ENV || "development",
   isProduction,
   port: Number(process.env.PORT) || 5001,
-  databaseUrl: process.env.DATABASE_URL || "",
+  mongodbUri:
+    process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/iraaitaa_db",
   corsOrigins: (process.env.CORS_ORIGIN || "http://localhost:3000")
     .split(",")
     .map((origin) => origin.trim())

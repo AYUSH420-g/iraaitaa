@@ -1,13 +1,26 @@
-import { PrismaClient } from "@prisma/client";
+import mongoose from "mongoose";
+import { env } from "./env.js";
 
-const globalForPrisma = globalThis;
+let connectPromise = null;
 
-export const prisma =
-  globalForPrisma.__iraaitaaPrisma ||
-  new PrismaClient({
-    log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
-  });
+export async function connectDatabase() {
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
+  }
+  if (!connectPromise) {
+    connectPromise = mongoose
+      .connect(env.mongodbUri, {
+        serverSelectionTimeoutMS: 5000,
+      })
+      .finally(() => {
+        connectPromise = null;
+      });
+  }
+  return connectPromise;
+}
 
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.__iraaitaaPrisma = prisma;
+export async function disconnectDatabase() {
+  if (mongoose.connection.readyState !== 0) {
+    await mongoose.disconnect();
+  }
 }

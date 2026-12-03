@@ -60,7 +60,7 @@ export default function AdminSubcategoriesManager({
 
   const visibleSubcategories = filterCategoryId
     ? subcategories.filter(
-        (sub) => Number(sub.categoryId) === Number(filterCategoryId)
+        (sub) => String(sub.categoryId) === String(filterCategoryId)
       )
     : subcategories;
 
@@ -136,7 +136,7 @@ export default function AdminSubcategoriesManager({
     setIsSaving(true);
     try {
       const payload = {
-        categoryId: Number(form.categoryId),
+        categoryId: String(form.categoryId),
         name: form.name.trim(),
         slug: form.slug.trim() || toSlug(form.name),
         image: form.image.trim() || null,
@@ -273,7 +273,7 @@ export default function AdminSubcategoriesManager({
         method: "DELETE",
         body: JSON.stringify(
           reassignToId
-            ? { reassignToSubcategoryId: Number(reassignToId) }
+            ? { reassignToSubcategoryId: String(reassignToId) }
             : {}
         ),
       });

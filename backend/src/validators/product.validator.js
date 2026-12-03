@@ -1,6 +1,18 @@
 import { z } from "zod";
+import { isValidObjectId } from "../models/helpers.js";
 
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+const objectIdField = (label) =>
+  z
+    .string({ required_error: `${label} is required` })
+    .trim()
+    .refine(isValidObjectId, `Select a valid ${label.toLowerCase()}`);
+
+const optionalObjectIdField = z.preprocess(
+  (v) => (v === "" || v === undefined || v === null ? undefined : String(v).trim()),
+  z.string().refine(isValidObjectId, "Invalid identifier").optional()
+);
 
 const optionalNullableNumber = z.preprocess(
   (val) => (val === "" || val === undefined || val === null ? null : Number(val)),
@@ -39,14 +51,8 @@ const baseProductFields = {
     .trim()
     .min(2, "SKU must be at least 2 characters")
     .max(80),
-  categoryId: z.coerce
-    .number({ required_error: "Category is required" })
-    .int()
-    .positive("Select a valid category"),
-  subcategoryId: z.coerce
-    .number({ required_error: "Subcategory is required" })
-    .int()
-    .positive("Select a valid subcategory"),
+  categoryId: objectIdField("Category"),
+  subcategoryId: objectIdField("Subcategory"),
   price: z.coerce
     .number({ required_error: "Price is required" })
     .positive("Price must be greater than zero")
@@ -109,14 +115,8 @@ export const updateProductStatusSchema = z.object({
 
 export const productListQuerySchema = z.object({
   search: z.string().trim().max(120).optional().default(""),
-  categoryId: z.preprocess(
-    (v) => (v === "" || v === undefined ? undefined : Number(v)),
-    z.number().int().positive().optional()
-  ),
-  subcategoryId: z.preprocess(
-    (v) => (v === "" || v === undefined ? undefined : Number(v)),
-    z.number().int().positive().optional()
-  ),
+  categoryId: optionalObjectIdField,
+  subcategoryId: optionalObjectIdField,
   status: z.enum(["all", "active", "inactive"]).optional().default("all"),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(10),
