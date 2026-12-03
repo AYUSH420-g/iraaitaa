@@ -36,7 +36,6 @@ export const siteConfig = {
       href: "https://www.instagram.com/iraaitaa24?utm_source=ig_web_button_share_sheet&cnvx=ZDNlZDc0MzIxNw==",
       handle: "@iraaitaa24",
     },
-    { label: "Pinterest", href: "https://pinterest.com", handle: "@iraaitaa" },
     { label: "Facebook", href: "https://facebook.com", handle: "Iraaitaa" },
   ],
   currency: {
