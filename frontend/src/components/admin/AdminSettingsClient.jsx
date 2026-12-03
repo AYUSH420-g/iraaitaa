@@ -1,8 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { Power } from "lucide-react";
-import EmergencyToggleModal from "@/components/admin/EmergencyToggleModal";
+
+const EmergencyToggleModal = dynamic(
+  () => import("@/components/admin/EmergencyToggleModal"),
+  { ssr: false }
+);
 
 export default function AdminSettingsClient({ initialSettings }) {
   const [modalOpen, setModalOpen] = useState(false);

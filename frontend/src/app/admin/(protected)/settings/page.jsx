@@ -1,5 +1,11 @@
-import AdminSettingsClient from "@/components/admin/AdminSettingsClient";
+import dynamic from "next/dynamic";
+import { AdminPageSkeleton } from "@/components/ui/PageSkeletons";
 import { fetchAdminBackendServer } from "@/services/adminServerAuth";
+
+const AdminSettingsClient = dynamic(
+  () => import("@/components/admin/AdminSettingsClient"),
+  { loading: () => <AdminPageSkeleton /> }
+);
 
 export const metadata = {
   title: "Website Settings",

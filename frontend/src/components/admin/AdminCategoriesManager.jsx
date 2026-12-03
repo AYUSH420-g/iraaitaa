@@ -39,8 +39,18 @@ const EMPTY_FORM = {
 
 export default function AdminCategoriesManager({ initialCategories = [] }) {
   const [categories, setCategories] = useState(initialCategories);
+  const [page, setPage] = useState(1);
   const [orderDirty, setOrderDirty] = useState(false);
   const [draggedIndex, setDraggedIndex] = useState(null);
+
+  const PAGE_SIZE = 6;
+  const totalPages = Math.max(1, Math.ceil(categories.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const startIndex = (currentPage - 1) * PAGE_SIZE;
+  const paginatedCategories = categories.slice(
+    startIndex,
+    startIndex + PAGE_SIZE
+  );
 
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -319,7 +329,9 @@ export default function AdminCategoriesManager({ initialCategories = [] }) {
                 </td>
               </tr>
             ) : (
-              categories.map((cat, index) => (
+              paginatedCategories.map((cat, localIndex) => {
+                const index = startIndex + localIndex;
+                return (
                 <tr
                   key={cat.id}
                   draggable
@@ -374,6 +386,7 @@ export default function AdminCategoriesManager({ initialCategories = [] }) {
                         <img
                           src={cat.image}
                           alt={cat.imageAlt || cat.name}
+                          loading="lazy"
                           className="h-full w-full object-cover"
                         />
                       ) : null}
@@ -440,11 +453,43 @@ export default function AdminCategoriesManager({ initialCategories = [] }) {
                     </div>
                   </td>
                 </tr>
-              ))
+                );
+              })
             )}
           </tbody>
         </table>
       </div>
+
+      {totalPages > 1 ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 border border-gray-200 bg-white px-4 py-3 text-xs text-gray-600">
+          <span>
+            Showing {startIndex + 1}–
+            {Math.min(startIndex + PAGE_SIZE, categories.length)} of{" "}
+            {categories.length} categories
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={currentPage <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-800 hover:border-gray-900 disabled:opacity-40"
+            >
+              Previous
+            </button>
+            <span className="font-medium text-gray-800">
+              Page {currentPage} of {totalPages}
+            </span>
+            <button
+              type="button"
+              disabled={currentPage >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-800 hover:border-gray-900 disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {/* Add / Edit Category Modal */}
       {modalOpen ? (

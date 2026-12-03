@@ -43,6 +43,7 @@ export default function AdminSubcategoriesManager({
 }) {
   const [subcategories, setSubcategories] = useState(initialSubcategories);
   const [filterCategoryId, setFilterCategoryId] = useState("");
+  const [page, setPage] = useState(1);
   const [orderDirty, setOrderDirty] = useState(false);
   const [draggedIndex, setDraggedIndex] = useState(null);
 
@@ -63,6 +64,18 @@ export default function AdminSubcategoriesManager({
         (sub) => String(sub.categoryId) === String(filterCategoryId)
       )
     : subcategories;
+
+  const PAGE_SIZE = 6;
+  const totalPages = Math.max(
+    1,
+    Math.ceil(visibleSubcategories.length / PAGE_SIZE)
+  );
+  const currentPage = Math.min(page, totalPages);
+  const startIndex = (currentPage - 1) * PAGE_SIZE;
+  const paginatedSubcategories = visibleSubcategories.slice(
+    startIndex,
+    startIndex + PAGE_SIZE
+  );
 
   async function refreshList() {
     const res = await adminRequest("/api/admin/subcategories");
@@ -375,7 +388,9 @@ export default function AdminSubcategoriesManager({
                 </td>
               </tr>
             ) : (
-              visibleSubcategories.map((sub, index) => (
+              paginatedSubcategories.map((sub, localIndex) => {
+                const index = startIndex + localIndex;
+                return (
                 <tr
                   key={sub.id}
                   draggable
@@ -483,11 +498,43 @@ export default function AdminSubcategoriesManager({
                     </div>
                   </td>
                 </tr>
-              ))
+                );
+              })
             )}
           </tbody>
         </table>
       </div>
+
+      {totalPages > 1 ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 border border-gray-200 bg-white px-4 py-3 text-xs text-gray-600">
+          <span>
+            Showing {startIndex + 1}–
+            {Math.min(startIndex + PAGE_SIZE, visibleSubcategories.length)} of{" "}
+            {visibleSubcategories.length} subcategories
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={currentPage <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-800 hover:border-gray-900 disabled:opacity-40"
+            >
+              Previous
+            </button>
+            <span className="font-medium text-gray-800">
+              Page {currentPage} of {totalPages}
+            </span>
+            <button
+              type="button"
+              disabled={currentPage >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-800 hover:border-gray-900 disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {/* Add / Edit Subcategory Modal */}
       {modalOpen ? (

@@ -1,6 +1,12 @@
+import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
-import ProductForm from "@/components/admin/ProductForm";
+import { AdminPageSkeleton } from "@/components/ui/PageSkeletons";
 import { fetchAdminBackendServer } from "@/services/adminServerAuth";
+
+const ProductForm = dynamic(
+  () => import("@/components/admin/ProductForm"),
+  { loading: () => <AdminPageSkeleton /> }
+);
 
 export const metadata = {
   title: "Edit Product",

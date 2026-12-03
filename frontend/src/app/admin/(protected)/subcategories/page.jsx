@@ -1,5 +1,11 @@
-import AdminSubcategoriesManager from "@/components/admin/AdminSubcategoriesManager";
+import dynamic from "next/dynamic";
+import { AdminPageSkeleton } from "@/components/ui/PageSkeletons";
 import { fetchAdminBackendServer } from "@/services/adminServerAuth";
+
+const AdminSubcategoriesManager = dynamic(
+  () => import("@/components/admin/AdminSubcategoriesManager"),
+  { loading: () => <AdminPageSkeleton /> }
+);
 
 export const metadata = {
   title: "Subcategories",

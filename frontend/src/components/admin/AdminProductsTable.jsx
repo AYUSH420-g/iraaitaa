@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ExternalLink,
@@ -9,17 +9,26 @@ import {
   Search,
   Trash2,
 } from "lucide-react";
+import Skeleton from "@/components/ui/Skeleton";
 import { adminRequest } from "@/services/adminApi";
 import { revalidateStorefrontPaths } from "@/app/admin/actions";
 import { formatPriceINR } from "@/utils/formatPrice";
+
+const ADMIN_PAGE_SIZE = 6;
 
 export default function AdminProductsTable({
   initialData,
   categories = [],
 }) {
+  const isFirstRender = useRef(true);
   const [items, setItems] = useState(initialData?.items || []);
   const [pagination, setPagination] = useState(
-    initialData?.pagination || { page: 1, limit: 10, total: 0, totalPages: 1 }
+    initialData?.pagination || {
+      page: 1,
+      limit: ADMIN_PAGE_SIZE,
+      total: 0,
+      totalPages: 1,
+    }
   );
 
   const [search, setSearch] = useState("");
@@ -42,7 +51,7 @@ export default function AdminProductsTable({
       try {
         const params = new URLSearchParams();
         params.set("page", String(nextPage));
-        params.set("limit", "10");
+        params.set("limit", String(ADMIN_PAGE_SIZE));
         if (nextSearch.trim()) params.set("search", nextSearch.trim());
         if (nextCategoryId) params.set("categoryId", nextCategoryId);
         if (nextStatus && nextStatus !== "all") params.set("status", nextStatus);
@@ -62,6 +71,10 @@ export default function AdminProductsTable({
   );
 
   useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return undefined;
+    }
     const timer = setTimeout(() => {
       loadProducts({ nextPage: 1 });
     }, 300);
@@ -205,12 +218,35 @@ export default function AdminProductsTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
-            {isLoading && items.length === 0 ? (
-              <tr>
-                <td colSpan={8} className="px-3 py-10 text-center text-gray-500">
-                  Loading products...
-                </td>
-              </tr>
+            {isLoading ? (
+              Array.from({ length: ADMIN_PAGE_SIZE }).map((_, idx) => (
+                <tr key={`skeleton-${idx}`}>
+                  <td className="px-3 py-2.5">
+                    <Skeleton className="h-12 w-10" />
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <Skeleton className="h-4 w-40" />
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <Skeleton className="h-3.5 w-24" />
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <Skeleton className="h-3.5 w-20" />
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <Skeleton className="h-3.5 w-24" />
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <Skeleton className="h-4 w-16" />
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <Skeleton className="h-5 w-16" />
+                  </td>
+                  <td className="px-3 py-2.5 text-right">
+                    <Skeleton className="ml-auto h-8 w-36" />
+                  </td>
+                </tr>
+              ))
             ) : items.length === 0 ? (
               <tr>
                 <td colSpan={8} className="px-3 py-10 text-center text-gray-500">
@@ -233,6 +269,7 @@ export default function AdminProductsTable({
                           <img
                             src={primaryImage.imageUrl}
                             alt={primaryImage.altText || product.name}
+                            loading="lazy"
                             className="h-full w-full object-cover"
                           />
                         ) : (
