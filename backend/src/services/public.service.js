@@ -145,7 +145,7 @@ export async function getPublicSubcategoriesByCategorySlug(categorySlug) {
 
 export async function getPublicProducts(query = {}) {
   const page = Math.max(1, Number(query.page) || 1);
-  const limit = Math.min(500, Math.max(1, Number(query.limit) || 12));
+  const limit = Math.min(500, Math.max(1, Number(query.limit) || 6));
   const skip = (page - 1) * limit;
 
   // Fetch active category & subcategory IDs to ensure inactive parents hide products

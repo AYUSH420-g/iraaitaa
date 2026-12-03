@@ -41,7 +41,7 @@ export const siteConfig = {
     symbol: "₹",
   },
   pagination: {
-    pageSize: 12,
+    pageSize: 6,
   },
   search: {
     debounceMs: 350,

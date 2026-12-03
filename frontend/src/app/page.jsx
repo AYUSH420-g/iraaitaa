@@ -48,8 +48,8 @@ export const metadata = {
 async function HomeDynamicSections() {
   const [categories, newArrivalsRes, bestSellersRes] = await Promise.all([
     getCategories(),
-    getProductsSafe({ isNewArrival: true, sort: "newest", limit: 8 }),
-    getProductsSafe({ isBestSeller: true, sort: "featured", limit: 8 }),
+    getProductsSafe({ isNewArrival: true, sort: "newest", limit: 6 }),
+    getProductsSafe({ isBestSeller: true, sort: "featured", limit: 6 }),
   ]);
 
   return (
