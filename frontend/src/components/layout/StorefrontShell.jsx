@@ -1,6 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { CartProvider } from "@/context/CartContext";
+import CartDrawer from "@/components/cart/CartDrawer";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
 
 export default function StorefrontShell({ header, footer, children }) {
@@ -13,7 +15,7 @@ export default function StorefrontShell({ header, footer, children }) {
   }
 
   return (
-    <>
+    <CartProvider>
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:border focus:border-ink focus:bg-surface focus:px-4 focus:py-2 focus:text-xs focus:font-medium focus:uppercase focus:tracking-[0.14em] focus:text-ink"
@@ -26,6 +28,7 @@ export default function StorefrontShell({ header, footer, children }) {
       </div>
       {footer}
       <MobileBottomNav />
-    </>
+      <CartDrawer />
+    </CartProvider>
   );
 }

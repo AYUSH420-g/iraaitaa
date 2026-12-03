@@ -1,27 +1,35 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
+import { Check, ShoppingBag } from "lucide-react";
 import ProductImage from "@/components/products/ProductImage";
+import { useCart } from "@/context/CartContext";
 import { ROUTES } from "@/config/routes";
 import {
   calculateDiscountPercentage,
   formatPriceINR,
 } from "@/utils/formatPrice";
 
-const AVAILABILITY_LABELS = {
-  in_stock: "In Stock",
-  made_to_order: "Made to Order",
-  out_of_stock: "Out of Stock",
-};
-
 export default function ProductCard({ product, priority = false }) {
+  const { addItem } = useCart();
+  const [justAdded, setJustAdded] = useState(false);
+
   const primaryImage = product.images?.[0];
   const secondaryImage = product.images?.[1];
   const discountPct = calculateDiscountPercentage(
     product.price,
     product.originalPrice
   );
-  const availabilityLabel =
-    AVAILABILITY_LABELS[product.availability] || "Available";
+  const isOutOfStock = product.availability === "out_of_stock";
   const detailHref = ROUTES.PRODUCT_DETAIL(product.slug);
+
+  function handleAddToCart() {
+    if (isOutOfStock) return;
+    addItem(product, 1);
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 1500);
+  }
 
   return (
     <article className="group flex h-full flex-col border border-border-subtle bg-surface transition-colors duration-200 hover:border-border-strong">
@@ -78,11 +86,7 @@ export default function ProductCard({ product, priority = false }) {
             ) : null}
           </div>
 
-          <p className="mt-1 text-[10px] font-medium uppercase tracking-[0.12em] text-gold-text sm:mt-1.5 sm:text-[11px] sm:tracking-[0.14em]">
-            {product.category?.name || "Fine Jewellery"}
-          </p>
-
-          <h3 className="mt-0.5 font-serif text-[13px] leading-snug font-normal text-ink sm:mt-1 sm:text-base">
+          <h3 className="mt-1.5 font-serif text-[13px] leading-snug font-normal text-ink sm:text-base">
             <Link
               href={detailHref}
               className="line-clamp-2 transition-colors hover:text-gold-text"
@@ -92,27 +96,32 @@ export default function ProductCard({ product, priority = false }) {
           </h3>
         </div>
 
-        <div className="mt-2.5 border-t border-border-subtle pt-2.5 sm:mt-3 sm:pt-3">
-          <div className="flex items-center justify-between gap-1.5 text-[10px] text-muted sm:gap-2 sm:text-[11px]">
-            <span className="truncate">{product.metalType}</span>
-            <span
-              className={`shrink-0 ${
-                product.availability === "out_of_stock"
-                  ? "text-error"
-                  : "text-muted"
-              }`}
-            >
-              {availabilityLabel}
-            </span>
-          </div>
-
-          <Link
-            href={detailHref}
-            className="mt-2.5 flex min-h-8 w-full items-center justify-center border border-border-strong bg-bg-primary px-2 text-[10px] font-medium uppercase tracking-[0.12em] text-ink transition-colors hover:border-ink hover:bg-ink hover:text-bg-primary sm:mt-3 sm:min-h-9 sm:px-3 sm:text-[11px] sm:tracking-[0.14em]"
-          >
-            View Piece
-          </Link>
-        </div>
+        <button
+          type="button"
+          onClick={handleAddToCart}
+          disabled={isOutOfStock}
+          className={`mt-3 flex min-h-9 w-full items-center justify-center gap-1.5 border px-2 text-[10px] font-medium uppercase tracking-[0.12em] transition-colors sm:min-h-10 sm:px-3 sm:text-[11px] sm:tracking-[0.14em] ${
+            isOutOfStock
+              ? "cursor-not-allowed border-border-subtle bg-bg-secondary text-muted"
+              : justAdded
+              ? "border-ink bg-ink text-bg-primary"
+              : "border-border-strong bg-bg-primary text-ink hover:border-ink hover:bg-ink hover:text-bg-primary"
+          }`}
+        >
+          {isOutOfStock ? (
+            "Out of Stock"
+          ) : justAdded ? (
+            <>
+              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Added</span>
+            </>
+          ) : (
+            <>
+              <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Add to Cart</span>
+            </>
+          )}
+        </button>
       </div>
     </article>
   );

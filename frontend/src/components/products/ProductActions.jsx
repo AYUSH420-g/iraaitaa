@@ -1,13 +1,25 @@
 "use client";
 
 import { useState } from "react";
-import { Check, MessageCircle, Share2 } from "lucide-react";
+import { Check, MessageCircle, Share2, ShoppingBag } from "lucide-react";
+import { useCart } from "@/context/CartContext";
 import { buildWhatsAppEnquiryUrl } from "@/config/site";
 import { ROUTES } from "@/config/routes";
 import { EXTERNAL_LINK_PROPS } from "@/utils/sanitize";
 
 export default function ProductActions({ product }) {
+  const { addItem, openCart } = useCart();
   const [shareStatus, setShareStatus] = useState("");
+  const [justAdded, setJustAdded] = useState(false);
+  const isOutOfStock = product.availability === "out_of_stock";
+
+  function handleAddToCart() {
+    if (isOutOfStock) return;
+    addItem(product, 1);
+    setJustAdded(true);
+    openCart();
+    setTimeout(() => setJustAdded(false), 1800);
+  }
 
   const whatsappUrl = buildWhatsAppEnquiryUrl(
     `Hello, I would like to enquire about ${product.name} (SKU: ${product.sku}).`
@@ -38,13 +50,38 @@ export default function ProductActions({ product }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-col gap-3 sm:flex-row">
+        <button
+          type="button"
+          onClick={handleAddToCart}
+          disabled={isOutOfStock}
+          className={`inline-flex min-h-12 flex-1 items-center justify-center gap-2 border px-6 text-xs font-medium uppercase tracking-[0.14em] transition-colors ${
+            isOutOfStock
+              ? "cursor-not-allowed border-border-subtle bg-bg-secondary text-muted"
+              : "border-ink bg-ink text-bg-primary hover:border-gold hover:bg-gold hover:text-ink"
+          }`}
+        >
+          {isOutOfStock ? (
+            "Out of Stock"
+          ) : justAdded ? (
+            <>
+              <Check className="h-4 w-4" aria-hidden="true" />
+              <span>Added to Bag</span>
+            </>
+          ) : (
+            <>
+              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+              <span>Add to Cart</span>
+            </>
+          )}
+        </button>
+
         <a
           href={whatsappUrl}
           {...EXTERNAL_LINK_PROPS}
-          className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 border border-ink bg-ink px-6 text-xs font-medium uppercase tracking-[0.14em] text-bg-primary transition-colors hover:border-gold hover:bg-gold hover:text-ink"
+          className="inline-flex min-h-12 items-center justify-center gap-2 border border-border-strong bg-surface px-5 text-xs font-medium uppercase tracking-[0.14em] text-ink transition-colors hover:border-ink"
         >
-          <MessageCircle className="h-4 w-4" aria-hidden="true" />
-          Enquire Now on WhatsApp
+          <MessageCircle className="h-4 w-4 text-gold-text" aria-hidden="true" />
+          WhatsApp
         </a>
 
         <button

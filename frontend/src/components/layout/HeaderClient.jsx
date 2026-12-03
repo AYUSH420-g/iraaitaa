@@ -9,22 +9,36 @@ import {
   ChevronRight,
   Menu,
   MessageCircle,
-  Sparkles,
+  Search,
+  ShoppingBag,
   X,
 } from "lucide-react";
 import Container from "@/components/ui/Container";
 import HeaderSearch from "@/components/search/HeaderSearch";
+import { useCart } from "@/context/CartContext";
 import { buildWhatsAppEnquiryUrl, siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
 import { EXTERNAL_LINK_PROPS } from "@/utils/sanitize";
 
 export default function HeaderClient({ categories = [] }) {
   const pathname = usePathname();
+  const isHomePage = pathname === ROUTES.HOME;
+  const { totalItems, openCart } = useCart();
+
   const [openCategoryId, setOpenCategoryId] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [headerSearchOpen, setHeaderSearchOpen] = useState(false);
+  const [hasMounted, setHasMounted] = useState(false);
   const [mobileActiveCatId, setMobileActiveCatId] = useState(
     categories[0]?.id || null
   );
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setHasMounted(true), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const badgeCount = hasMounted ? totalItems : 0;
 
   const closeMenuButtonRef = useRef(null);
   const openMenuButtonRef = useRef(null);
@@ -92,64 +106,61 @@ export default function HeaderClient({ categories = [] }) {
             </Link>
           </div>
 
-          {/* Center: Desktop Search Bar (GIVA wide centered search) */}
-          <div className="hidden max-w-md flex-1 lg:block xl:max-w-lg">
+          {/* Center: Desktop Search Bar (visible directly on homepage) */}
+          {isHomePage ? (
+            <div className="hidden max-w-md flex-1 lg:block xl:max-w-lg">
+              <HeaderSearch />
+            </div>
+          ) : (
+            <div className="hidden flex-1 lg:block" />
+          )}
+
+          {/* Right: Search Icon (on non-home pages) + Cart Button */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {!isHomePage ? (
+              <button
+                type="button"
+                onClick={() => setHeaderSearchOpen((prev) => !prev)}
+                aria-label={headerSearchOpen ? "Close search" : "Open search"}
+                aria-expanded={headerSearchOpen}
+                className="flex h-10 w-10 items-center justify-center text-ink transition-colors hover:bg-bg-secondary"
+              >
+                {headerSearchOpen ? (
+                  <X className="h-5 w-5" aria-hidden="true" />
+                ) : (
+                  <Search className="h-5 w-5" aria-hidden="true" />
+                )}
+              </button>
+            ) : null}
+
+            <button
+              type="button"
+              onClick={openCart}
+              aria-label={`Open shopping bag (${badgeCount} items)`}
+              className="relative flex h-10 w-10 items-center justify-center text-ink transition-colors hover:bg-bg-secondary"
+            >
+              <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+              {badgeCount > 0 ? (
+                <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-semibold leading-none text-ink">
+                  {badgeCount > 99 ? "99+" : badgeCount}
+                </span>
+              ) : null}
+            </button>
+          </div>
+        </div>
+
+        {/* Always-Visible Mobile Search Row on Homepage */}
+        {isHomePage ? (
+          <div className="pb-3 lg:hidden">
             <HeaderSearch />
           </div>
-
-          {/* Right: Utility Actions (no auth/cart per spec) */}
-          <div className="flex items-center gap-1.5 sm:gap-4">
-            <Link
-              href={ROUTES.COLLECTIONS}
-              aria-label="Browse Collections"
-              className={`flex h-10 w-10 items-center justify-center transition-colors lg:hidden ${
-                pathname === ROUTES.COLLECTIONS
-                  ? "text-gold-text"
-                  : "text-ink hover:bg-bg-secondary"
-              }`}
-            >
-              <Sparkles className="h-5 w-5 text-gold-text" aria-hidden="true" />
-            </Link>
-
-            <Link
-              href={ROUTES.COLLECTIONS}
-              className={`hidden items-center gap-1.5 px-2.5 py-2 text-xs font-medium uppercase tracking-[0.12em] transition-colors lg:inline-flex ${
-                pathname === ROUTES.COLLECTIONS
-                  ? "text-gold-text"
-                  : "text-ink hover:text-gold-text"
-              }`}
-            >
-              <Sparkles className="h-3.5 w-3.5 text-gold-text" aria-hidden="true" />
-              Collections
-            </Link>
-
-            <Link
-              href={ROUTES.ABOUT}
-              className={`hidden px-2.5 py-2 text-xs font-medium uppercase tracking-[0.12em] transition-colors xl:inline-flex ${
-                pathname === ROUTES.ABOUT
-                  ? "text-gold-text"
-                  : "text-ink hover:text-gold-text"
-              }`}
-            >
-              Our Story
-            </Link>
-
-            <a
-              href={buildWhatsAppEnquiryUrl()}
-              {...EXTERNAL_LINK_PROPS}
-              aria-label="Enquire on WhatsApp"
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border-strong bg-bg-primary px-3 text-xs font-medium uppercase tracking-[0.12em] text-ink transition-colors hover:border-ink hover:bg-bg-secondary sm:h-10 lg:rounded-none"
-            >
-              <MessageCircle className="h-4 w-4 text-gold-text" aria-hidden="true" />
-              <span className="hidden sm:inline">Enquire</span>
-            </a>
+        ) : headerSearchOpen ? (
+          <div className="border-t border-border-subtle py-3">
+            <div className="mx-auto max-w-xl">
+              <HeaderSearch onNavigate={() => setHeaderSearchOpen(false)} />
+            </div>
           </div>
-        </div>
-
-        {/* Always-Visible Mobile Search Row (GIVA-style sticky mobile search) */}
-        <div className="pb-3 lg:hidden">
-          <HeaderSearch />
-        </div>
+        ) : null}
       </Container>
 
       {/* Desktop Category Navigation Strip with Mega Menu */}
