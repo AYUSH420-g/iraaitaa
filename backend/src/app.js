@@ -16,6 +16,7 @@ import {
   errorHandler,
   notFoundHandler,
 } from "./middleware/error.middleware.js";
+import { ForbiddenError } from "./utils/errors.js";
 
 export function createApp() {
   const app = express();
@@ -35,7 +36,7 @@ export function createApp() {
         if (!origin || env.corsOrigins.includes(origin)) {
           return callback(null, true);
         }
-        return callback(new Error("Origin not allowed by CORS"));
+        return callback(new ForbiddenError("Origin not allowed by CORS"));
       },
       credentials: true,
       methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],

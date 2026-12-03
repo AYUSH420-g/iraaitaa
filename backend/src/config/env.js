@@ -23,10 +23,21 @@ export const env = {
   port: Number(process.env.PORT) || 5001,
   mongodbUri:
     process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/iraaitaa_db",
-  corsOrigins: (process.env.CORS_ORIGIN || "http://localhost:3000")
-    .split(",")
-    .map((origin) => origin.trim())
-    .filter(Boolean),
+  corsOrigins: Array.from(
+    new Set([
+      ...(process.env.CORS_ORIGIN || "http://localhost:3000")
+        .split(",")
+        .map((origin) => origin.trim())
+        .filter(Boolean),
+      ...(isProduction
+        ? [
+            "https://iraaitaa.com",
+            "https://www.iraaitaa.com",
+            "https://iraaitaa.vercel.app",
+          ]
+        : []),
+    ])
+  ),
   session: {
     cookieName: process.env.SESSION_COOKIE_NAME || "iraaitaa_admin_sid",
     ttlHours: Math.max(1, Number(process.env.SESSION_TTL_HOURS) || 12),
