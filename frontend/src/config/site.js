@@ -26,8 +26,7 @@ export const siteConfig = {
       process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "917048632024"
     ).replace(/\D/g, ""),
     address:
-      process.env.NEXT_PUBLIC_SHOWROOM_ADDRESS ||
-      "Atelier Showroom Address (Configurable)",
+      process.env.NEXT_PUBLIC_SHOWROOM_ADDRESS || "Navrangpura, Ahmedabad",
     hours: "Monday – Saturday, 11:00 AM – 7:30 PM IST",
   },
   social: [

@@ -1,4 +1,4 @@
-import { Mail, MessageCircle, Phone } from "lucide-react";
+import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
 import { buildWhatsAppEnquiryUrl, siteConfig } from "@/config/site";
@@ -30,6 +30,10 @@ export default function EnquirySection() {
                 recommendations.
               </p>
               <div className="mt-5 flex flex-wrap gap-5 text-sm text-muted">
+                <span className="inline-flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-gold-text" aria-hidden="true" />
+                  <span>Based in {siteConfig.contact.address}</span>
+                </span>
                 <a
                   href={`tel:${siteConfig.contact.phone.replace(/\s+/g, "")}`}
                   className="inline-flex items-center gap-2 hover:text-ink"

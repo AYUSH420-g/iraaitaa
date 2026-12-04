@@ -26,10 +26,11 @@ export default function AboutPage() {
               Crafted with Quiet Restraint &amp; Enduring Proportions
             </h1>
             <p className="mt-5 text-sm leading-relaxed text-muted sm:text-base">
-              {siteConfig.brand.name} was envisioned as a bridge between
-              heritage Indian goldsmithing and refined everyday silhouettes.
-              From delicate 925 sterling silver gifts to heirloom 22K bridal
-              chokers, every piece is shaped to sit effortlessly on the skin.
+              Based in {siteConfig.contact.address}, {siteConfig.brand.name} was
+              envisioned as a bridge between heritage Indian goldsmithing and
+              refined everyday silhouettes. From delicate 925 sterling silver
+              gifts to heirloom 22K bridal chokers, every piece is shaped to sit
+              effortlessly on the skin.
             </p>
             <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
               We believe choosing fine jewellery should feel calm and

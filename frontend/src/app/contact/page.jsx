@@ -33,9 +33,9 @@ export default function ContactPage() {
         <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
           <div className="border border-border-subtle bg-surface p-6">
             <MapPin className="h-5 w-5 text-gold-text" aria-hidden="true" />
-            <h2 className="mt-4 font-serif text-lg text-ink">Atelier Address</h2>
+            <h2 className="mt-4 font-serif text-lg text-ink">Atelier Location</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              {siteConfig.contact.address}
+              Based in {siteConfig.contact.address}
             </p>
           </div>
 
