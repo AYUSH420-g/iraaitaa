@@ -3,7 +3,9 @@ const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 export const siteConfig = {
   brand: {
     name: process.env.NEXT_PUBLIC_BRAND_NAME || "Iraaitaa",
-    tagline: process.env.NEXT_PUBLIC_BRAND_TAGLINE || "Fine Jewellery Atelier",
+    tagline:
+      process.env.NEXT_PUBLIC_BRAND_TAGLINE ||
+      "Elevate Your Style with Elegance",
     description:
       "Handcrafted fine jewellery designed with timeless proportions, quiet elegance, and enduring craftsmanship.",
     copyrightStartYear: 2026,
@@ -14,7 +16,7 @@ export const siteConfig = {
   },
   seo: {
     allowIndexing: process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true",
-    defaultTitle: "Iraaitaa — Fine Jewellery Atelier",
+    defaultTitle: "Iraaitaa — Elevate Your Style with Elegance",
     titleTemplate: "%s | Iraaitaa",
     defaultDescription:
       "Explore handcrafted rings, earrings, necklaces, bracelets, bangles, pendants, and curated fine jewellery collections.",

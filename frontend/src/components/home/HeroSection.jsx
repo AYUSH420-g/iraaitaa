@@ -2,6 +2,7 @@ import Image from "next/image";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
 import { ROUTES } from "@/config/routes";
+import { siteConfig } from "@/config/site";
 
 export default function HeroSection() {
   return (
@@ -25,8 +26,8 @@ export default function HeroSection() {
 
         <Container className="relative z-10 flex min-h-[290px] items-center py-8 sm:min-h-[480px] sm:py-14 lg:min-h-[600px]">
           <div className="max-w-xl text-surface">
-            <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-bg-secondary sm:text-xs sm:tracking-[0.26em]">
-              The Fine Jewellery Atelier
+            <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-bg-secondary sm:text-xs sm:tracking-[0.24em]">
+              {siteConfig.brand.tagline}
             </p>
             <h1 className="mt-2 font-serif text-3xl font-normal leading-[1.12] text-surface sm:mt-4 sm:text-5xl lg:text-6xl">
               Quiet Luxury, Crafted for Every Moment

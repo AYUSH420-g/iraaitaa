@@ -110,7 +110,7 @@ export default function HeaderClient({ categories = [] }) {
               <span className="font-serif text-xl font-medium tracking-[0.14em] text-ink uppercase sm:text-2xl">
                 {siteConfig.brand.name}
               </span>
-              <span className="hidden text-[10px] tracking-[0.22em] text-gold-text uppercase sm:block">
+              <span className="hidden whitespace-nowrap text-[10px] tracking-[0.16em] text-gold-text uppercase sm:block">
                 {siteConfig.brand.tagline}
               </span>
             </Link>

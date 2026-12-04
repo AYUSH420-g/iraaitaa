@@ -38,9 +38,10 @@ import {
   priceEditsData,
 } from "@/data/collections";
 import { ROUTES } from "@/config/routes";
+import { siteConfig } from "@/config/site";
 
 export const metadata = {
-  title: "Iraaitaa — Fine Jewellery Atelier | 18K & 22K Gold, Sterling Silver",
+  title: `${siteConfig.brand.name} — ${siteConfig.brand.tagline} | 18K & 22K Gold, Sterling Silver`,
   description:
     "Discover handcrafted rings, earrings, necklaces, bracelets, bangles, pendants, and bridal jewellery sets in 18K/22K gold and 925 sterling silver.",
 };
