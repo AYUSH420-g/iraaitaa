@@ -24,23 +24,29 @@ export default function BrandStorySection() {
           </div>
 
           <div className="lg:col-span-5">
-            <p className="text-xs font-medium uppercase tracking-[0.22em] text-gold-text">
-              Our Craftsmanship
+            <p className="text-xs font-medium italic uppercase tracking-[0.18em] text-gold-text">
+              The story behind Iraaitaa.
             </p>
             <h2
               id="brand-story-heading"
               className="mt-3 font-serif text-3xl font-normal leading-tight text-ink sm:text-4xl"
             >
-              Rooted in Indian Craft, Refined for Modern Wear
+              Two Friends. One Dream. A Little Sparkle.
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
-              Every Iraaitaa silhouette begins at the workbench—balancing
-              traditional hand-engraving and delicate prong setting with
-              lightweight ergonomics designed for effortless all-day wear.
+              Some beautiful things begin with a conversation. Ours began with
+              a friendship. Between endless cups of chai, late-night
+              conversations, shared dreams, and a love for all things jewellery,
+              two friends discovered a vision that would eventually become
+              Iraaitaa.
             </p>
             <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-              We publish exact metal purity, weight, and stone specifications
-              across our catalogue so you can explore each piece with clarity.
+              Our collection brings together timeless elegance and modern
+              design, with anti-tarnish jewellery made to complement the
+              beautiful rhythm of everyday life.
+            </p>
+            <p className="mt-3 font-serif text-sm font-medium text-ink sm:text-base">
+              Iraaitaa — Made for Every Day. Meant for Every You.
             </p>
             <div className="mt-7">
               <Button href={ROUTES.ABOUT} variant="secondary" size="md">
