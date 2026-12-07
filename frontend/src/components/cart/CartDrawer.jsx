@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  MapPin,
   MessageCircle,
   Minus,
   Plus,
@@ -13,9 +14,11 @@ import {
 import ProductImage from "@/components/products/ProductImage";
 import { useCart } from "@/context/CartContext";
 import { ROUTES } from "@/config/routes";
-import { buildWhatsAppEnquiryUrl } from "@/config/site";
 import { formatPriceINR } from "@/utils/formatPrice";
-import { EXTERNAL_LINK_PROPS } from "@/utils/sanitize";
+import {
+  buildCartWhatsAppUrl,
+  validateDeliveryDetails,
+} from "@/utils/whatsappOrder";
 
 export default function CartDrawer() {
   const {
@@ -29,12 +32,22 @@ export default function CartDrawer() {
     clearCart,
   } = useCart();
 
+  const [checkoutModalOpen, setCheckoutModalOpen] = useState(false);
+  const [address, setAddress] = useState("");
+  const [city, setCity] = useState("");
+  const [pincode, setPincode] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
+
   useEffect(() => {
     if (!isCartOpen) return undefined;
 
     function handleKeyDown(event) {
       if (event.key === "Escape") {
-        closeCart();
+        if (checkoutModalOpen) {
+          setCheckoutModalOpen(false);
+        } else {
+          closeCart();
+        }
       }
     }
 
@@ -44,24 +57,51 @@ export default function CartDrawer() {
       document.body.style.overflow = "";
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isCartOpen, closeCart]);
+  }, [isCartOpen, checkoutModalOpen, closeCart]);
 
   if (!isCartOpen) return null;
 
-  const whatsappSummary = items
-    .map(
-      (item, idx) =>
-        `${idx + 1}. ${item.name} — Qty: ${item.quantity} — ${formatPriceINR(
-          item.price * item.quantity
-        )}`
-    )
-    .join("\n");
+  function handleCloseDrawer() {
+    setCheckoutModalOpen(false);
+    setFieldErrors({});
+    closeCart();
+  }
 
-  const whatsappOrderUrl = buildWhatsAppEnquiryUrl(
-    `Hello Iraaitaa Concierge, I would like to order / enquire about these pieces from my bag:\n\n${whatsappSummary}\n\nTotal: ${formatPriceINR(
-      subtotal
-    )}`
-  );
+  function handleOpenCheckoutModal() {
+    setFieldErrors({});
+    setCheckoutModalOpen(true);
+  }
+
+  function handleFieldChange(field, value) {
+    if (field === "address") setAddress(value);
+    if (field === "city") setCity(value);
+    if (field === "pincode") setPincode(value.replace(/\D/g, "").slice(0, 6));
+
+    if (fieldErrors[field]) {
+      setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
+    }
+  }
+
+  function handleWhatsAppSubmit(event) {
+    event.preventDefault();
+    const validation = validateDeliveryDetails({ address, city, pincode });
+    if (!validation.valid) {
+      setFieldErrors(validation.errors);
+      return;
+    }
+
+    const whatsappUrl = buildCartWhatsAppUrl({
+      items,
+      subtotal,
+      ...validation.values,
+    });
+
+    const popup = window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+    if (!popup) {
+      window.location.href = whatsappUrl;
+    }
+    setCheckoutModalOpen(false);
+  }
 
   return (
     <div
@@ -72,7 +112,7 @@ export default function CartDrawer() {
     >
       <div
         className="fixed inset-0 bg-ink/50 backdrop-blur-[1px]"
-        onClick={closeCart}
+        onClick={handleCloseDrawer}
         aria-hidden="true"
       />
 
@@ -87,7 +127,7 @@ export default function CartDrawer() {
           </div>
           <button
             type="button"
-            onClick={closeCart}
+            onClick={handleCloseDrawer}
             aria-label="Close bag"
             className="flex h-9 w-9 items-center justify-center text-ink transition-colors hover:bg-bg-secondary"
           >
@@ -203,19 +243,19 @@ export default function CartDrawer() {
               </span>
             </div>
 
-            <a
-              href={whatsappOrderUrl}
-              {...EXTERNAL_LINK_PROPS}
+            <button
+              type="button"
+              onClick={handleOpenCheckoutModal}
               className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 border border-ink bg-ink px-5 text-xs font-medium uppercase tracking-[0.14em] text-bg-primary transition-colors hover:border-gold hover:bg-gold hover:text-ink"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               Order / Enquire on WhatsApp
-            </a>
+            </button>
 
             <div className="mt-3 flex items-center justify-between text-xs">
               <button
                 type="button"
-                onClick={closeCart}
+                onClick={handleCloseDrawer}
                 className="font-medium text-ink underline underline-offset-4 hover:text-gold-text"
               >
                 Continue Shopping
@@ -231,6 +271,156 @@ export default function CartDrawer() {
           </div>
         ) : null}
       </div>
+
+      {/* Delivery Details Popup Modal */}
+      {checkoutModalOpen && items.length > 0 ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="whatsapp-delivery-title"
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4"
+        >
+          <div
+            className="fixed inset-0 bg-ink/55 backdrop-blur-[1px]"
+            aria-hidden="true"
+            onClick={() => setCheckoutModalOpen(false)}
+          />
+
+          <div className="relative z-10 w-full max-w-md border border-border-strong bg-surface p-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-border-subtle pb-3.5">
+              <div>
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-gold-text">
+                  <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Delivery Details</span>
+                </div>
+                <h3
+                  id="whatsapp-delivery-title"
+                  className="mt-1 font-serif text-xl font-normal text-ink"
+                >
+                  Where should we deliver?
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCheckoutModalOpen(false)}
+                aria-label="Close delivery details popup"
+                className="flex h-8 w-8 items-center justify-center text-muted hover:text-ink"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <p className="mt-3 text-xs text-muted">
+              Bag Summary:{" "}
+              <span className="font-medium text-ink">
+                {totalItems} {totalItems === 1 ? "piece" : "pieces"} ·{" "}
+                {formatPriceINR(subtotal)}
+              </span>
+            </p>
+
+            <form
+              onSubmit={handleWhatsAppSubmit}
+              noValidate
+              className="mt-4 space-y-4"
+            >
+              <div>
+                <label
+                  htmlFor="checkout-address"
+                  className="block text-xs font-medium uppercase tracking-[0.1em] text-ink"
+                >
+                  Address *
+                </label>
+                <textarea
+                  id="checkout-address"
+                  rows={3}
+                  required
+                  value={address}
+                  onChange={(e) => handleFieldChange("address", e.target.value)}
+                  placeholder="House / Flat No., Building, Street, Landmark"
+                  aria-invalid={Boolean(fieldErrors.address)}
+                  className="mt-1.5 w-full border border-border-strong bg-bg-primary p-3 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+                />
+                {fieldErrors.address ? (
+                  <p className="mt-1 text-xs text-error" role="alert">
+                    {fieldErrors.address}
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="checkout-city"
+                    className="block text-xs font-medium uppercase tracking-[0.1em] text-ink"
+                  >
+                    City *
+                  </label>
+                  <input
+                    id="checkout-city"
+                    type="text"
+                    required
+                    value={city}
+                    onChange={(e) => handleFieldChange("city", e.target.value)}
+                    placeholder="e.g. Ahmedabad"
+                    aria-invalid={Boolean(fieldErrors.city)}
+                    className="mt-1.5 h-10 w-full border border-border-strong bg-bg-primary px-3 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+                  />
+                  {fieldErrors.city ? (
+                    <p className="mt-1 text-xs text-error" role="alert">
+                      {fieldErrors.city}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="checkout-pincode"
+                    className="block text-xs font-medium uppercase tracking-[0.1em] text-ink"
+                  >
+                    Pincode *
+                  </label>
+                  <input
+                    id="checkout-pincode"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    required
+                    value={pincode}
+                    onChange={(e) =>
+                      handleFieldChange("pincode", e.target.value)
+                    }
+                    placeholder="e.g. 380009"
+                    aria-invalid={Boolean(fieldErrors.pincode)}
+                    className="mt-1.5 h-10 w-full border border-border-strong bg-bg-primary px-3 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+                  />
+                  {fieldErrors.pincode ? (
+                    <p className="mt-1 text-xs text-error" role="alert">
+                      {fieldErrors.pincode}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="flex flex-col-reverse gap-2.5 border-t border-border-subtle pt-4 sm:flex-row sm:justify-end">
+                <button
+                  type="button"
+                  onClick={() => setCheckoutModalOpen(false)}
+                  className="inline-flex min-h-10 items-center justify-center border border-border-strong bg-surface px-4 text-xs font-medium uppercase tracking-[0.12em] text-ink hover:border-ink"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="inline-flex min-h-10 items-center justify-center gap-2 border border-ink bg-ink px-5 text-xs font-medium uppercase tracking-[0.14em] text-bg-primary transition-colors hover:border-gold hover:bg-gold hover:text-ink"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  Continue to WhatsApp
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
