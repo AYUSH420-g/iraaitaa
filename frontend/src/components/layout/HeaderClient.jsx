@@ -278,14 +278,14 @@ export default function HeaderClient({ categories = [] }) {
 
             <li className="shrink-0">
               <Link
-                href={ROUTES.CONTACT}
+                href={ROUTES.EVENTS}
                 className={`inline-flex h-11 items-center whitespace-nowrap px-2 text-[11px] font-medium uppercase tracking-[0.11em] transition-colors xl:px-3 xl:text-xs xl:tracking-[0.14em] ${
-                  pathname === ROUTES.CONTACT
+                  pathname === ROUTES.EVENTS
                     ? "border-b-2 border-ink text-ink"
                     : "text-ink hover:text-gold-text"
                 }`}
               >
-                Contact
+                Events
               </Link>
             </li>
           </ul>
@@ -473,11 +473,11 @@ export default function HeaderClient({ categories = [] }) {
               Our Story
             </Link>
             <Link
-              href={ROUTES.CONTACT}
+              href={ROUTES.EVENTS}
               onClick={() => setMobileMenuOpen(false)}
               className="py-3.5 text-ink hover:bg-bg-secondary"
             >
-              Contact
+              Events
             </Link>
           </div>
         </div>

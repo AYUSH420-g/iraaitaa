@@ -6,6 +6,7 @@ import {
   getPublicSubcategoriesByCategorySlug,
   searchPublicProducts,
 } from "../services/public.service.js";
+import { getPublicUpcomingEvents } from "../services/event.service.js";
 
 export async function listPublicProducts(req, res, next) {
   try {
@@ -49,6 +50,15 @@ export async function searchPublic(req, res, next) {
       q: req.query.q,
       limit: req.query.limit ? Number(req.query.limit) : 6,
     });
+    return res.status(200).json({ success: true, data });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function listPublicEvents(_req, res, next) {
+  try {
+    const data = await getPublicUpcomingEvents();
     return res.status(200).json({ success: true, data });
   } catch (err) {
     return next(err);

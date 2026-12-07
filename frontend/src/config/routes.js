@@ -8,6 +8,7 @@ export const ROUTES = {
     `/collections/${encodeURIComponent(categorySlug)}/${encodeURIComponent(subcategorySlug)}`,
   SEARCH: "/search",
   ABOUT: "/about",
+  EVENTS: "/events",
   CONTACT: "/contact",
   PRIVACY_POLICY: "/privacy-policy",
   TERMS: "/terms",
@@ -21,5 +22,6 @@ export const API_ENDPOINTS = {
   CATEGORY_SUBCATEGORIES: (slug) =>
     `/api/categories/${encodeURIComponent(slug)}/subcategories`,
   SEARCH: "/api/search",
+  EVENTS: "/api/events",
   SITE_SETTINGS: "/api/site-settings",
 };

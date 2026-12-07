@@ -3,6 +3,7 @@ import { AdminSession } from "../models/AdminSession.model.js";
 import { Category } from "../models/Category.model.js";
 import { Subcategory } from "../models/Subcategory.model.js";
 import { Product } from "../models/Product.model.js";
+import { Event } from "../models/Event.model.js";
 import { SiteSettings } from "../models/SiteSettings.model.js";
 import { env } from "../config/env.js";
 import { verifyPassword } from "../utils/password.js";
@@ -13,17 +14,24 @@ import { AppError } from "../utils/errors.js";
  * Returns summary counts and current site status for the admin dashboard.
  */
 export async function getDashboardSummary() {
+  const now = new Date();
+  const todayUtcMidnight = new Date(
+    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  );
+
   const [
     totalProducts,
     activeProducts,
     totalCategories,
     totalSubcategories,
+    upcomingEvents,
     siteSettings,
   ] = await Promise.all([
     Product.countDocuments({ deletedAt: null }),
     Product.countDocuments({ deletedAt: null, isActive: true }),
     Category.countDocuments(),
     Subcategory.countDocuments(),
+    Event.countDocuments({ isActive: true, eventDate: { $gte: todayUtcMidnight } }),
     SiteSettings.findOne({ key: "global" })
       .select("isSiteOnline maintenanceMessage updatedAt")
       .lean(),
@@ -35,6 +43,7 @@ export async function getDashboardSummary() {
       activeProducts,
       totalCategories,
       totalSubcategories,
+      upcomingEvents,
     },
     siteStatus: {
       isSiteOnline: siteSettings ? siteSettings.isSiteOnline : true,

@@ -26,12 +26,14 @@ export default async function AdminDashboardPage() {
     { label: "Active Products", value: counts.activeProducts },
     { label: "Total Categories", value: counts.totalCategories },
     { label: "Total Subcategories", value: counts.totalSubcategories },
+    { label: "Upcoming Events", value: counts.upcomingEvents ?? 0 },
   ];
 
   const quickActions = [
     { label: "Add Product", href: "/admin/products/add" },
     { label: "Add Category", href: "/admin/categories" },
     { label: "Add Subcategory", href: "/admin/subcategories" },
+    { label: "Add Event", href: "/admin/events" },
   ];
 
   return (
@@ -54,8 +56,8 @@ export default async function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* Four Simple Summary Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {summaryCards.map((card) => (
           <div
             key={card.label}

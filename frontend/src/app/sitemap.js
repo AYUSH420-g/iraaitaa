@@ -14,6 +14,7 @@ export default async function sitemap() {
     ROUTES.HOME,
     ROUTES.PRODUCTS,
     ROUTES.COLLECTIONS,
+    ROUTES.EVENTS,
     ROUTES.ABOUT,
     ROUTES.CONTACT,
   ].map((path) => ({

@@ -4,6 +4,7 @@ import {
   getPublicProduct,
   getSiteStatus,
   listPublicCategories,
+  listPublicEvents,
   listPublicProducts,
   listPublicSubcategories,
   searchPublic,
@@ -24,5 +25,6 @@ router.get(
   listPublicSubcategories
 );
 router.get("/search", checkMaintenanceMode, searchPublic);
+router.get("/events", checkMaintenanceMode, listPublicEvents);
 
 export default router;

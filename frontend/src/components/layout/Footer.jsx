@@ -13,6 +13,7 @@ export default async function Footer() {
   const quickLinks = [
     { label: "All Jewellery", href: ROUTES.PRODUCTS },
     { label: "Collections", href: ROUTES.COLLECTIONS },
+    { label: "Events", href: ROUTES.EVENTS },
     { label: "About Us", href: ROUTES.ABOUT },
     { label: "Contact Us", href: ROUTES.CONTACT },
     { label: "Privacy Policy", href: ROUTES.PRIVACY_POLICY },

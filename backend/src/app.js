@@ -10,6 +10,7 @@ import settingsRoutes from "./routes/settings.routes.js";
 import productRoutes from "./routes/product.routes.js";
 import categoryRoutes from "./routes/category.routes.js";
 import subcategoryRoutes from "./routes/subcategory.routes.js";
+import eventRoutes from "./routes/event.routes.js";
 import { uploadRouter, imagesRouter } from "./routes/upload.routes.js";
 import publicRoutes from "./routes/public.routes.js";
 import {
@@ -59,6 +60,7 @@ export function createApp() {
   app.use("/api/admin/products", productRoutes);
   app.use("/api/admin/categories", categoryRoutes);
   app.use("/api/admin/subcategories", subcategoryRoutes);
+  app.use("/api/admin/events", eventRoutes);
   app.use("/api/admin/upload", uploadRouter);
   app.use("/api/admin/images", imagesRouter);
 
