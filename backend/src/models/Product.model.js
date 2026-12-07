@@ -91,6 +91,12 @@ const productSchema = new mongoose.Schema(
       enum: ["IN_STOCK", "MADE_TO_ORDER", "OUT_OF_STOCK"],
       default: "IN_STOCK",
     },
+    stockQuantity: {
+      type: Number,
+      min: 1,
+      max: 10,
+      default: null,
+    },
     isActive: {
       type: Boolean,
       default: true,
@@ -104,6 +110,14 @@ const productSchema = new mongoose.Schema(
       default: false,
     },
     isBestSeller: {
+      type: Boolean,
+      default: false,
+    },
+    isTopRated: {
+      type: Boolean,
+      default: false,
+    },
+    isTrending: {
       type: Boolean,
       default: false,
     },
@@ -136,6 +150,8 @@ productSchema.index({ price: 1 });
 productSchema.index({ isFeatured: 1, isActive: 1, deletedAt: 1 });
 productSchema.index({ isNewArrival: 1, isActive: 1, deletedAt: 1 });
 productSchema.index({ isBestSeller: 1, isActive: 1, deletedAt: 1 });
+productSchema.index({ isTopRated: 1, isActive: 1, deletedAt: 1 });
+productSchema.index({ isTrending: 1, isActive: 1, deletedAt: 1 });
 
 export const Product =
   mongoose.models.Product || mongoose.model("Product", productSchema);

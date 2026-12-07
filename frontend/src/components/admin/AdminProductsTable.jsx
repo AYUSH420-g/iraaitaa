@@ -280,8 +280,45 @@ export default function AdminProductsTable({
                       </div>
                     </td>
 
-                    <td className="max-w-[200px] px-3 py-2.5 font-medium text-gray-900">
+                    <td className="max-w-[220px] px-3 py-2.5 font-medium text-gray-900">
                       <span className="line-clamp-2">{product.name}</span>
+                      {(product.isBestSeller ||
+                        product.isTopRated ||
+                        product.isTrending ||
+                        (product.availability === "IN_STOCK" &&
+                          product.stockQuantity >= 1 &&
+                          product.stockQuantity <= 10) ||
+                        product.availability === "OUT_OF_STOCK") ? (
+                        <div className="mt-1 flex flex-wrap gap-1">
+                          {product.isBestSeller ? (
+                            <span className="border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
+                              Best Seller
+                            </span>
+                          ) : null}
+                          {product.isTopRated ? (
+                            <span className="border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
+                              Top Rated
+                            </span>
+                          ) : null}
+                          {product.isTrending ? (
+                            <span className="border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
+                              Trending
+                            </span>
+                          ) : null}
+                          {product.availability === "IN_STOCK" &&
+                          product.stockQuantity >= 1 &&
+                          product.stockQuantity <= 10 ? (
+                            <span className="border border-red-200 bg-red-50 px-1.5 py-0.5 text-[10px] font-medium text-red-700">
+                              {product.stockQuantity} left
+                            </span>
+                          ) : null}
+                          {product.availability === "OUT_OF_STOCK" ? (
+                            <span className="border border-red-200 bg-red-50 px-1.5 py-0.5 text-[10px] font-medium text-red-700">
+                              Out of Stock
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : null}
                     </td>
 
                     <td className="px-3 py-2.5 font-mono text-xs text-gray-600">

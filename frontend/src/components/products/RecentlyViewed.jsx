@@ -60,7 +60,11 @@ export default function RecentlyViewed({ currentProduct }) {
         images: currentProduct.images?.slice(0, 2) || [],
         metalType: currentProduct.metalType,
         availability: currentProduct.availability,
+        stockQuantity: currentProduct.stockQuantity ?? null,
         isNewArrival: currentProduct.isNewArrival,
+        isBestSeller: Boolean(currentProduct.isBestSeller),
+        isTopRated: Boolean(currentProduct.isTopRated),
+        isTrending: Boolean(currentProduct.isTrending),
         category: currentProduct.category,
       };
 

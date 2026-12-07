@@ -78,9 +78,13 @@ export default function ProductForm({
   );
 
   // Product settings
-  const [availability, setAvailability] = useState(
-    initialProduct?.availability || "IN_STOCK"
-  );
+  const initialStockOption =
+    (initialProduct?.availability || "IN_STOCK") === "IN_STOCK" &&
+    initialProduct?.stockQuantity >= 1 &&
+    initialProduct?.stockQuantity <= 10
+      ? String(initialProduct.stockQuantity)
+      : initialProduct?.availability || "IN_STOCK";
+  const [stockOption, setStockOption] = useState(initialStockOption);
   const [isActive, setIsActive] = useState(
     initialProduct?.isActive !== undefined ? initialProduct.isActive : true
   );
@@ -92,6 +96,12 @@ export default function ProductForm({
   );
   const [isBestSeller, setIsBestSeller] = useState(
     Boolean(initialProduct?.isBestSeller)
+  );
+  const [isTopRated, setIsTopRated] = useState(
+    Boolean(initialProduct?.isTopRated)
+  );
+  const [isTrending, setIsTrending] = useState(
+    Boolean(initialProduct?.isTrending)
   );
   const [displayOrder, setDisplayOrder] = useState(
     initialProduct?.displayOrder !== undefined
@@ -237,6 +247,14 @@ export default function ProductForm({
 
     setIsSubmitting(true);
     try {
+      const numericStock = Number(stockOption);
+      const isLimitedStock =
+        Number.isInteger(numericStock) &&
+        numericStock >= 1 &&
+        numericStock <= 10;
+      const resolvedAvailability = isLimitedStock ? "IN_STOCK" : stockOption;
+      const resolvedStockQuantity = isLimitedStock ? numericStock : null;
+
       const payload = {
         name: name.trim(),
         slug: slug.trim() || toSlug(name),
@@ -254,11 +272,14 @@ export default function ProductForm({
         size: size.trim() || null,
         gemstone: gemstone.trim() || null,
         careInstructions: careInstructions.trim() || null,
-        availability,
+        availability: resolvedAvailability,
+        stockQuantity: resolvedStockQuantity,
         isActive,
         isFeatured,
         isNewArrival,
         isBestSeller,
+        isTopRated,
+        isTrending,
         displayOrder: Number(displayOrder) || 0,
         seoTitle: seoTitle.trim() || null,
         metaDescription: metaDescription.trim() || null,
@@ -744,18 +765,31 @@ export default function ProductForm({
               htmlFor="prod-availability"
               className="block text-xs font-medium text-gray-700"
             >
-              Availability
+              Stock / Availability
             </label>
             <select
               id="prod-availability"
-              value={availability}
-              onChange={(e) => setAvailability(e.target.value)}
+              value={stockOption}
+              onChange={(e) => setStockOption(e.target.value)}
               className="mt-1 h-10 w-full border border-gray-300 bg-white px-3 text-sm text-gray-900 focus:border-gray-900 focus:outline-none"
             >
-              <option value="IN_STOCK">Available (In Stock)</option>
+              <option value="IN_STOCK">In Stock</option>
               <option value="MADE_TO_ORDER">Made to Order</option>
               <option value="OUT_OF_STOCK">Out of Stock</option>
+              <optgroup label="Limited Stock (1–10)">
+                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((qty) => (
+                  <option key={qty} value={String(qty)}>
+                    {qty} Left
+                  </option>
+                ))}
+              </optgroup>
             </select>
+            {Number(stockOption) >= 1 && Number(stockOption) <= 10 ? (
+              <p className="mt-1 text-xs text-amber-700">
+                Customer card will display: &ldquo;Hurry, only {stockOption}{" "}
+                left!&rdquo;
+              </p>
+            ) : null}
           </div>
 
           <div>
@@ -804,15 +838,44 @@ export default function ProductForm({
             />
             <span>New Arrival</span>
           </label>
-          <label className="inline-flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={isBestSeller}
-              onChange={(e) => setIsBestSeller(e.target.checked)}
-              className="h-4 w-4 accent-gray-900"
-            />
-            <span>Best Seller</span>
-          </label>
+        </div>
+
+        <div className="border-t border-gray-100 pt-3">
+          <p className="text-xs font-medium text-gray-700">
+            Product Card Tags{" "}
+            <span className="font-normal text-gray-500">
+              (Selected tags display on customer product cards)
+            </span>
+          </p>
+          <div className="mt-2.5 flex flex-wrap gap-6 text-sm text-gray-800">
+            <label className="inline-flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={isBestSeller}
+                onChange={(e) => setIsBestSeller(e.target.checked)}
+                className="h-4 w-4 accent-gray-900"
+              />
+              <span>Best Seller</span>
+            </label>
+            <label className="inline-flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={isTopRated}
+                onChange={(e) => setIsTopRated(e.target.checked)}
+                className="h-4 w-4 accent-gray-900"
+              />
+              <span>Top Rated</span>
+            </label>
+            <label className="inline-flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={isTrending}
+                onChange={(e) => setIsTrending(e.target.checked)}
+                className="h-4 w-4 accent-gray-900"
+              />
+              <span>Trending</span>
+            </label>
+          </div>
         </div>
       </section>
 

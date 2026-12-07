@@ -22,7 +22,33 @@ export default function ProductCard({ product, priority = false }) {
     product.originalPrice
   );
   const isOutOfStock = product.availability === "out_of_stock";
+  const rawStockQty = Number(product.stockQuantity);
+  const lowStockCount =
+    product.availability === "in_stock" &&
+    Number.isInteger(rawStockQty) &&
+    rawStockQty >= 1 &&
+    rawStockQty <= 10
+      ? rawStockQty
+      : null;
   const detailHref = ROUTES.PRODUCT_DETAIL(product.slug);
+
+  const cardBadges = [
+    product.isNewArrival
+      ? { label: "New", tone: "bg-ink font-medium text-bg-primary" }
+      : null,
+    product.isBestSeller
+      ? { label: "Best Seller", tone: "bg-ink font-medium text-bg-primary" }
+      : null,
+    product.isTopRated
+      ? { label: "Top Rated", tone: "bg-gold font-semibold text-ink" }
+      : null,
+    product.isTrending
+      ? { label: "Trending", tone: "bg-ink font-medium text-bg-primary" }
+      : null,
+    discountPct > 0
+      ? { label: `${discountPct}% Off`, tone: "bg-gold font-semibold text-ink" }
+      : null,
+  ].filter(Boolean);
 
   function handleAddToCart() {
     if (isOutOfStock) return;
@@ -59,18 +85,18 @@ export default function ProductCard({ product, priority = false }) {
         ) : null}
 
         {/* Top-left GIVA-inspired clean ribbon badges */}
-        <div className="pointer-events-none absolute top-2.5 left-2.5 flex flex-col items-start gap-1.5">
-          {product.isNewArrival ? (
-            <span className="bg-ink px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-bg-primary">
-              New
-            </span>
-          ) : null}
-          {discountPct > 0 ? (
-            <span className="bg-gold px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-ink">
-              {discountPct}% Off
-            </span>
-          ) : null}
-        </div>
+        {cardBadges.length > 0 ? (
+          <div className="pointer-events-none absolute top-2.5 left-2.5 flex flex-col items-start gap-1.5">
+            {cardBadges.map((badge) => (
+              <span
+                key={badge.label}
+                className={`px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] ${badge.tone}`}
+              >
+                {badge.label}
+              </span>
+            ))}
+          </div>
+        ) : null}
       </Link>
 
       <div className="flex flex-1 flex-col justify-between p-2.5 sm:p-4">
@@ -94,6 +120,12 @@ export default function ProductCard({ product, priority = false }) {
               {product.name}
             </Link>
           </h3>
+
+          {lowStockCount !== null ? (
+            <p className="mt-1.5 text-[11px] font-medium text-error sm:text-xs">
+              Hurry, only {lowStockCount} left!
+            </p>
+          ) : null}
         </div>
 
         <button

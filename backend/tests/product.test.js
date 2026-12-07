@@ -5,14 +5,18 @@ import { createApp } from "../src/app.js";
 import { connectDatabase, disconnectDatabase } from "../src/config/database.js";
 import { Category } from "../src/models/Category.model.js";
 import { Subcategory } from "../src/models/Subcategory.model.js";
+import { Admin } from "../src/models/Admin.model.js";
+import { AdminSession } from "../src/models/AdminSession.model.js";
 import { Product } from "../src/models/Product.model.js";
 import { ProductImage } from "../src/models/ProductImage.model.js";
+import { hashPassword } from "../src/utils/password.js";
 import { safeRemoveLocalUpload } from "../src/services/upload.service.js";
 
 let server;
 let baseUrl;
 let cookiePair;
 let csrfToken;
+let testAdminId;
 const createdProductIds = [];
 const uploadedUrls = [];
 
@@ -23,14 +27,26 @@ test.before(async () => {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   baseUrl = `http://127.0.0.1:${server.address().port}`;
 
+  const testEmail = `test-product-admin-${Date.now()}@iraaitaa.local`;
+  const testPassword = "TestProductPassword!123";
+  const passwordHash = await hashPassword(testPassword);
+  const testAdmin = await Admin.create({
+    email: testEmail,
+    passwordHash,
+    isActive: true,
+    twoFactorEnabled: false,
+  });
+  testAdminId = testAdmin._id;
+
   const loginRes = await fetch(`${baseUrl}/api/admin/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      email: process.env.ADMIN_SEED_EMAIL,
-      password: process.env.ADMIN_SEED_PASSWORD,
+      email: testEmail,
+      password: testPassword,
     }),
   });
+  assert.equal(loginRes.status, 200, "Test admin login must succeed");
   cookiePair = loginRes.headers.get("set-cookie").split(";")[0];
   const body = await loginRes.json();
   csrfToken = body.data.csrfToken;
@@ -47,6 +63,10 @@ test.after(async () => {
   for (const id of createdProductIds) {
     await ProductImage.deleteMany({ productId: id }).catch(() => {});
     await Product.deleteMany({ _id: id }).catch(() => {});
+  }
+  if (testAdminId) {
+    await AdminSession.deleteMany({ adminId: testAdminId }).catch(() => {});
+    await Admin.deleteMany({ _id: testAdminId }).catch(() => {});
   }
   for (const url of uploadedUrls) {
     await safeRemoveLocalUpload(url);
@@ -102,12 +122,12 @@ test("POST /api/admin/upload rejects spoofed non-image files and accepts valid J
 });
 
 test("Product CRUD lifecycle, relationship checks, duplicate guards, and soft delete", async () => {
-  const rawCategories = await Category.find().sort({ _id: 1 });
-  assert.ok(rawCategories.length >= 2, "Need at least 2 seeded categories");
+  const rawCategories = await Category.find({ isActive: true }).sort({ _id: 1 });
+  assert.ok(rawCategories.length >= 2, "Need at least 2 active seeded categories");
   const cat1 = rawCategories[0].toJSON();
   const cat2 = rawCategories[1].toJSON();
-  const sub1Doc = await Subcategory.findOne({ categoryId: cat1.id }).sort({ _id: 1 });
-  const sub2Doc = await Subcategory.findOne({ categoryId: cat2.id }).sort({ _id: 1 });
+  const sub1Doc = await Subcategory.findOne({ categoryId: cat1.id, isActive: true }).sort({ _id: 1 });
+  const sub2Doc = await Subcategory.findOne({ categoryId: cat2.id, isActive: true }).sort({ _id: 1 });
   assert.ok(sub1Doc && sub2Doc, "Need seeded subcategories for both categories");
   const sub1 = sub1Doc.toJSON();
   const sub2 = sub2Doc.toJSON();
@@ -175,8 +195,12 @@ test("Product CRUD lifecycle, relationship checks, duplicate guards, and soft de
       weight: 3.5,
       weightUnit: "g",
       availability: "IN_STOCK",
+      stockQuantity: 4,
       isActive: true,
       isFeatured: true,
+      isBestSeller: true,
+      isTopRated: true,
+      isTrending: true,
       images: [
         {
           imageUrl: uploadedUrls[0],
@@ -193,7 +217,55 @@ test("Product CRUD lifecycle, relationship checks, duplicate guards, and soft de
   createdProductIds.push(product.id);
   assert.equal(product.price, 45500);
   assert.equal(product.images.length, 1);
+  assert.equal(product.stockQuantity, 4);
+  assert.equal(product.isBestSeller, true);
+  assert.equal(product.isTopRated, true);
+  assert.equal(product.isTrending, true);
   assert.ok(product.seoTitle.includes("Iraaitaa"));
+
+  // 3b. Public endpoints expose tags and stockQuantity
+  const publicSlugRes = await fetch(
+    `${baseUrl}/api/products/${product.slug}`
+  );
+  assert.equal(publicSlugRes.status, 200);
+  const publicSlugBody = await publicSlugRes.json();
+  assert.equal(publicSlugBody.data.availability, "in_stock");
+  assert.equal(publicSlugBody.data.stockQuantity, 4);
+  assert.equal(publicSlugBody.data.isBestSeller, true);
+  assert.equal(publicSlugBody.data.isTopRated, true);
+  assert.equal(publicSlugBody.data.isTrending, true);
+
+  const publicFilterRes = await fetch(
+    `${baseUrl}/api/products?isTopRated=true&isTrending=true&limit=20`
+  );
+  assert.equal(publicFilterRes.status, 200);
+  const publicFilterBody = await publicFilterRes.json();
+  assert.ok(
+    publicFilterBody.data.items.some((item) => item.id === product.id),
+    "Public filter should include product matching isTopRated and isTrending"
+  );
+
+  // 3c. Invalid stockQuantity outside 1..10 is rejected
+  const badStockRes = await fetch(`${baseUrl}/api/admin/products/${product.id}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: cookiePair,
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify({
+      name: product.name,
+      slug: product.slug,
+      sku: product.sku,
+      categoryId: cat1.id,
+      subcategoryId: sub1.id,
+      price: 45500,
+      description: product.description,
+      availability: "IN_STOCK",
+      stockQuantity: 11,
+    }),
+  });
+  assert.equal(badStockRes.status, 400);
 
   // 4. Duplicate SKU rejected with 409
   const dupSkuRes = await fetch(`${baseUrl}/api/admin/products`, {
@@ -233,7 +305,11 @@ test("Product CRUD lifecycle, relationship checks, duplicate guards, and soft de
       shortDescription: "Updated short summary.",
       description: "Updated full product description.",
       availability: "MADE_TO_ORDER",
+      stockQuantity: 3,
       isActive: true,
+      isBestSeller: false,
+      isTopRated: false,
+      isTrending: true,
       images: product.images.map((img) => ({
         imageUrl: img.imageUrl,
         altText: img.altText,
@@ -246,6 +322,10 @@ test("Product CRUD lifecycle, relationship checks, duplicate guards, and soft de
   const updatedBody = await updateRes.json();
   assert.equal(updatedBody.data.price, 47000);
   assert.equal(updatedBody.data.availability, "MADE_TO_ORDER");
+  assert.equal(updatedBody.data.stockQuantity, null);
+  assert.equal(updatedBody.data.isBestSeller, false);
+  assert.equal(updatedBody.data.isTopRated, false);
+  assert.equal(updatedBody.data.isTrending, true);
 
   // 6. Toggle status to inactive
   const statusRes = await fetch(

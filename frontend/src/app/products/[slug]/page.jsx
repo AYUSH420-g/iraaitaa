@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
 import Container from "@/components/ui/Container";
+import Badge from "@/components/ui/Badge";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import ProductGallery from "@/components/products/ProductGallery";
 import ProductActions from "@/components/products/ProductActions";
@@ -89,6 +90,20 @@ async function ProductDetailContent({ product }) {
   );
   const availability =
     AVAILABILITY_META[product.availability] || AVAILABILITY_META.in_stock;
+  const rawStockQty = Number(product.stockQuantity);
+  const lowStockCount =
+    product.availability === "in_stock" &&
+    Number.isInteger(rawStockQty) &&
+    rawStockQty >= 1 &&
+    rawStockQty <= 10
+      ? rawStockQty
+      : null;
+  const productTags = [
+    product.isNewArrival ? { label: "New Arrival", variant: "dark" } : null,
+    product.isBestSeller ? { label: "Best Seller", variant: "dark" } : null,
+    product.isTopRated ? { label: "Top Rated", variant: "gold" } : null,
+    product.isTrending ? { label: "Trending", variant: "dark" } : null,
+  ].filter(Boolean);
 
   const breadcrumbItems = [];
   if (product.category) {
@@ -186,6 +201,16 @@ async function ProductDetailContent({ product }) {
                 ) : null}
               </div>
 
+              {productTags.length > 0 ? (
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {productTags.map((tag) => (
+                    <Badge key={tag.label} variant={tag.variant}>
+                      {tag.label}
+                    </Badge>
+                  ))}
+                </div>
+              ) : null}
+
               <h1 className="mt-3 font-serif text-3xl font-normal leading-tight text-ink sm:text-4xl">
                 {product.name}
               </h1>
@@ -211,9 +236,17 @@ async function ProductDetailContent({ product }) {
                 ) : null}
               </div>
 
-              <p className={`mt-4 text-xs font-medium uppercase tracking-[0.14em] ${availability.tone}`}>
-                {availability.label}
-              </p>
+              {lowStockCount !== null ? (
+                <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-error">
+                  Hurry, only {lowStockCount} left! — Ready to Dispatch
+                </p>
+              ) : (
+                <p
+                  className={`mt-4 text-xs font-medium uppercase tracking-[0.14em] ${availability.tone}`}
+                >
+                  {availability.label}
+                </p>
+              )}
 
               <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
                 {product.description}

@@ -19,6 +19,11 @@ const optionalNullableNumber = z.preprocess(
   z.number().nonnegative().nullable().optional()
 );
 
+const optionalStockQuantity = z.preprocess(
+  (val) => (val === "" || val === undefined || val === null ? null : Number(val)),
+  z.number().int().min(1).max(10).nullable().optional()
+);
+
 const optionalTrimmedString = (max) =>
   z.preprocess(
     (val) => (typeof val === "string" ? val.trim() || null : val ?? null),
@@ -77,10 +82,13 @@ const baseProductFields = {
   availability: z
     .enum(["IN_STOCK", "MADE_TO_ORDER", "OUT_OF_STOCK"])
     .default("IN_STOCK"),
+  stockQuantity: optionalStockQuantity,
   isActive: z.boolean().default(true),
   isFeatured: z.boolean().default(false),
   isNewArrival: z.boolean().default(false),
   isBestSeller: z.boolean().default(false),
+  isTopRated: z.boolean().default(false),
+  isTrending: z.boolean().default(false),
   displayOrder: z.coerce.number().int().min(0).default(0),
   seoTitle: optionalTrimmedString(255),
   metaDescription: optionalTrimmedString(500),

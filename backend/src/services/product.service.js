@@ -41,10 +41,18 @@ function serializeProduct(product, images = []) {
     gemstone: product.gemstone ?? null,
     careInstructions: product.careInstructions ?? null,
     availability: product.availability,
+    stockQuantity:
+      product.availability === "IN_STOCK" &&
+      product.stockQuantity !== null &&
+      product.stockQuantity !== undefined
+        ? Number(product.stockQuantity)
+        : null,
     isActive: product.isActive,
     isFeatured: product.isFeatured,
     isNewArrival: product.isNewArrival,
     isBestSeller: product.isBestSeller,
+    isTopRated: Boolean(product.isTopRated),
+    isTrending: Boolean(product.isTrending),
     displayOrder: product.displayOrder,
     seoTitle: product.seoTitle ?? null,
     metaDescription: product.metaDescription ?? null,
@@ -249,10 +257,14 @@ export async function createAdminProduct(data, adminId) {
     gemstone: data.gemstone ?? null,
     careInstructions: data.careInstructions ?? null,
     availability: data.availability,
+    stockQuantity:
+      data.availability === "IN_STOCK" ? data.stockQuantity ?? null : null,
     isActive: data.isActive,
     isFeatured: data.isFeatured,
     isNewArrival: data.isNewArrival,
     isBestSeller: data.isBestSeller,
+    isTopRated: Boolean(data.isTopRated),
+    isTrending: Boolean(data.isTrending),
     displayOrder: data.displayOrder,
     seoTitle,
     metaDescription,
@@ -321,10 +333,14 @@ export async function updateAdminProduct(id, data, adminId) {
   existing.gemstone = data.gemstone ?? null;
   existing.careInstructions = data.careInstructions ?? null;
   existing.availability = data.availability;
+  existing.stockQuantity =
+    data.availability === "IN_STOCK" ? data.stockQuantity ?? null : null;
   existing.isActive = data.isActive;
   existing.isFeatured = data.isFeatured;
   existing.isNewArrival = data.isNewArrival;
   existing.isBestSeller = data.isBestSeller;
+  existing.isTopRated = Boolean(data.isTopRated);
+  existing.isTrending = Boolean(data.isTrending);
   existing.displayOrder = data.displayOrder;
   existing.seoTitle = seoTitle;
   existing.metaDescription = metaDescription;

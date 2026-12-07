@@ -54,9 +54,17 @@ function formatPublicProduct(product, images = []) {
     careInstructions: product.careInstructions,
     availability:
       AVAILABILITY_TO_FRONTEND[product.availability] || "in_stock",
+    stockQuantity:
+      product.availability === "IN_STOCK" &&
+      product.stockQuantity !== null &&
+      product.stockQuantity !== undefined
+        ? Number(product.stockQuantity)
+        : null,
     isFeatured: product.isFeatured,
     isNewArrival: product.isNewArrival,
     isBestSeller: product.isBestSeller,
+    isTopRated: Boolean(product.isTopRated),
+    isTrending: Boolean(product.isTrending),
     isActive: product.isActive,
     seoTitle: product.seoTitle,
     metaDescription: product.metaDescription,
@@ -245,6 +253,12 @@ export async function getPublicProducts(query = {}) {
   }
   if (query.isBestSeller === "true" || query.isBestSeller === true) {
     filter.isBestSeller = true;
+  }
+  if (query.isTopRated === "true" || query.isTopRated === true) {
+    filter.isTopRated = true;
+  }
+  if (query.isTrending === "true" || query.isTrending === true) {
+    filter.isTrending = true;
   }
 
   if (query.q && String(query.q).trim()) {
