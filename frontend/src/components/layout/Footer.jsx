@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ChevronDown, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import Container from "@/components/ui/Container";
-import CurrentYear from "@/components/layout/CurrentYear";
 import { buildWhatsAppEnquiryUrl, siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
 import { getCategories } from "@/services/categoryService";
@@ -179,15 +178,6 @@ export default async function Footer() {
           </div>
         </div>
       </Container>
-
-      <div className="border-t border-border-strong/60 bg-bg-primary/60">
-        <Container className="flex flex-col items-center justify-between gap-2 py-5 text-xs text-muted sm:flex-row">
-          <p>
-            &copy; <CurrentYear /> {siteConfig.brand.name}. All rights reserved.
-          </p>
-          <p>{siteConfig.contact.hours}</p>
-        </Container>
-      </div>
     </footer>
   );
 }
