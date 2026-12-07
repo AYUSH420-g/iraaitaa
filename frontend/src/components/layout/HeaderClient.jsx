@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import {
   ChevronDown,
   ChevronRight,
+  Gem,
   Search,
   ShoppingBag,
   X,
@@ -368,15 +369,22 @@ export default function HeaderClient({ categories = [] }) {
                           className="flex w-full items-center justify-between px-4 py-3.5 text-left transition-colors hover:bg-bg-primary/60"
                         >
                           <div className="flex items-center gap-3">
-                            <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-border-subtle bg-bg-secondary">
-                              <Image
-                                src={cat.image}
-                                alt={cat.name}
-                                fill
-                                sizes="36px"
-                                unoptimized={cat.image?.startsWith("/uploads/")}
-                                className="object-cover"
-                              />
+                            <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border-subtle bg-bg-secondary">
+                              {cat.image ? (
+                                <Image
+                                  src={cat.image}
+                                  alt={cat.name}
+                                  fill
+                                  sizes="36px"
+                                  unoptimized={cat.image?.startsWith("/uploads/")}
+                                  className="object-cover"
+                                />
+                              ) : (
+                                <Gem
+                                  className="h-4 w-4 text-gold-text"
+                                  aria-hidden="true"
+                                />
+                              )}
                             </div>
                             <span className="text-sm font-medium text-ink">
                               {cat.name}
@@ -433,15 +441,22 @@ export default function HeaderClient({ categories = [] }) {
                         className="flex items-center justify-between px-4 py-3.5 transition-colors hover:bg-bg-primary/60"
                       >
                         <div className="flex items-center gap-3">
-                          <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-border-subtle bg-bg-secondary">
-                            <Image
-                              src={cat.image}
-                              alt={cat.name}
-                              fill
-                              sizes="36px"
-                              unoptimized={cat.image?.startsWith("/uploads/")}
-                              className="object-cover"
-                            />
+                          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border-subtle bg-bg-secondary">
+                            {cat.image ? (
+                              <Image
+                                src={cat.image}
+                                alt={cat.name}
+                                fill
+                                sizes="36px"
+                                unoptimized={cat.image?.startsWith("/uploads/")}
+                                className="object-cover"
+                              />
+                            ) : (
+                              <Gem
+                                className="h-4 w-4 text-gold-text"
+                                aria-hidden="true"
+                              />
+                            )}
                           </div>
                           <span className="text-sm font-medium text-ink">
                             {cat.name}

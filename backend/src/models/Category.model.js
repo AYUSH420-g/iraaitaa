@@ -19,7 +19,7 @@ const categorySchema = new mongoose.Schema(
     },
     image: {
       type: String,
-      required: true,
+      default: null,
       trim: true,
       maxlength: 500,
     },

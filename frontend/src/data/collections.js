@@ -23,7 +23,7 @@ export const featuredCollectionsData = [
     subtitle: "Hand-engraved kadas, temple-inspired chokers, and luminous pearl drops.",
     tag: "Atelier Craft",
     image: "/images/cat-sets.jpg",
-    href: ROUTES.CATEGORY("jewellery-sets"),
+    href: ROUTES.CATEGORY("neckpiece"),
   },
 ];
 
@@ -33,21 +33,21 @@ export const occasionsData = [
     title: "Wedding & Bridal",
     description: "Heirloom 22K suites and statement chokers.",
     image: "/images/occasion-bridal.jpg",
-    href: ROUTES.CATEGORY("jewellery-sets"),
+    href: ROUTES.CATEGORY("neckpiece"),
   },
   {
     id: "occ-everyday",
     title: "Everyday Elegance",
     description: "Minimalist pendants, fine bands, and light hoops.",
     image: "/images/cat-pendants.jpg",
-    href: ROUTES.CATEGORY("pendants"),
+    href: ROUTES.CATEGORY("earrings"),
   },
   {
     id: "occ-festive",
     title: "Festive Celebrations",
     description: "Sculptural bangles, jhumkas, and layered necklaces.",
     image: "/images/cat-bangles.jpg",
-    href: ROUTES.CATEGORY("bangles"),
+    href: ROUTES.CATEGORY("kada"),
   },
   {
     id: "occ-gifting",
@@ -123,20 +123,20 @@ export const galleryFeedData = [
     image: "/images/occasion-bridal.jpg",
     alt: "Bride's hands wearing delicate gold rings and sleek gold kadas against ivory silk",
     caption: "The Bridal Kada Edit",
-    href: ROUTES.CATEGORY("bangles"),
+    href: ROUTES.CATEGORY("kada"),
   },
   {
     id: "gal-5",
     image: "/images/cat-pendants.jpg",
     alt: "Emerald-cut diamond pendant necklace on warm veined alabaster",
     caption: "Minimalist Solitaire Pendants",
-    href: ROUTES.CATEGORY("pendants"),
+    href: ROUTES.CATEGORY("neckpiece"),
   },
   {
     id: "gal-6",
     image: "/images/cat-sets.jpg",
     alt: "22K gold bridal choker and matching jhumka earrings on beige velvet",
     caption: "Heirloom Bridal Suite",
-    href: ROUTES.CATEGORY("jewellery-sets"),
+    href: ROUTES.CATEGORY("neckpiece"),
   },
 ];

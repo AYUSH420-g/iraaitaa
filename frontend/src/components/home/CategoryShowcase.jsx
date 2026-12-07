@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Gem } from "lucide-react";
 import Container from "@/components/ui/Container";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { ROUTES } from "@/config/routes";
@@ -27,7 +28,7 @@ export default function CategoryShowcase({ categories = [] }) {
         {/* GIVA-inspired horizontal category rail on mobile, clean grid on tablet/desktop */}
         <div
           id="shop-by-category-title"
-          className="no-scrollbar mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:mt-8 md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:pb-0 lg:grid-cols-7"
+          className="no-scrollbar mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:mt-8 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:pb-0 lg:grid-cols-5"
         >
           {categories.map((category) => (
             <Link
@@ -36,14 +37,20 @@ export default function CategoryShowcase({ categories = [] }) {
               className="group flex w-[84px] shrink-0 snap-start flex-col items-center text-center md:w-auto md:border md:border-border-subtle md:bg-surface md:p-2.5 md:transition-colors md:hover:border-ink"
             >
               <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-border-subtle bg-bg-secondary md:rounded-none md:border-0">
-                <Image
-                  src={category.image}
-                  alt={category.name}
-                  fill
-                  sizes="(max-width: 768px) 96px, (max-width: 1024px) 22vw, 14vw"
-                  unoptimized={category.image?.startsWith("/uploads/")}
-                  className="object-cover transition-transform duration-300 group-hover:scale-105"
-                />
+                {category.image ? (
+                  <Image
+                    src={category.image}
+                    alt={category.name}
+                    fill
+                    sizes="(max-width: 768px) 96px, (max-width: 1024px) 22vw, 20vw"
+                    unoptimized={category.image?.startsWith("/uploads/")}
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-gold-text transition-transform duration-300 group-hover:scale-105">
+                    <Gem className="h-6 w-6" aria-hidden="true" />
+                  </div>
+                )}
               </div>
               <span className="mt-2 line-clamp-2 text-xs font-medium tracking-[0.04em] text-ink group-hover:text-gold-text sm:mt-2.5 sm:text-sm">
                 {category.name}

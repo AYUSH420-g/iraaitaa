@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
+  Gem,
   GripVertical,
   Pencil,
   Plus,
@@ -130,8 +131,8 @@ export default function AdminCategoriesManager({ initialCategories = [] }) {
     event.preventDefault();
     setModalError("");
 
-    if (!form.name.trim() || !form.image.trim()) {
-      setModalError("Category name and image are required.");
+    if (!form.name.trim()) {
+      setModalError("Category name is required.");
       return;
     }
 
@@ -140,7 +141,7 @@ export default function AdminCategoriesManager({ initialCategories = [] }) {
       const payload = {
         name: form.name.trim(),
         slug: form.slug.trim() || toSlug(form.name),
-        image: form.image.trim(),
+        image: form.image.trim() || null,
         imageAlt: form.imageAlt.trim() || null,
         description: form.description.trim() || null,
         displayOrder: Number(form.displayOrder) || 0,
@@ -380,7 +381,7 @@ export default function AdminCategoriesManager({ initialCategories = [] }) {
                   </td>
 
                   <td className="px-3 py-2.5">
-                    <div className="h-10 w-10 overflow-hidden border border-gray-200 bg-gray-100">
+                    <div className="flex h-10 w-10 items-center justify-center overflow-hidden border border-gray-200 bg-gray-100">
                       {cat.image ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -389,7 +390,9 @@ export default function AdminCategoriesManager({ initialCategories = [] }) {
                           loading="lazy"
                           className="h-full w-full object-cover"
                         />
-                      ) : null}
+                      ) : (
+                        <Gem className="h-4 w-4 text-gray-400" aria-hidden="true" />
+                      )}
                     </div>
                   </td>
 
@@ -578,13 +581,12 @@ export default function AdminCategoriesManager({ initialCategories = [] }) {
                     htmlFor="cat-image"
                     className="block text-xs font-medium text-gray-700"
                   >
-                    Category Image URL *
+                    Category Image URL (optional)
                   </label>
                   <div className="mt-1 flex gap-2">
                     <input
                       id="cat-image"
                       type="text"
-                      required
                       value={form.image}
                       onChange={(e) =>
                         setForm((prev) => ({ ...prev, image: e.target.value }))

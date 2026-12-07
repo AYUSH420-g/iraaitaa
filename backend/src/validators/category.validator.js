@@ -36,11 +36,7 @@ export const createCategorySchema = z.object({
     .min(2, "Category name must be at least 2 characters")
     .max(120),
   slug: slugField,
-  image: z
-    .string({ required_error: "Category image is required" })
-    .trim()
-    .min(1, "Category image is required")
-    .max(500),
+  image: optionalTrimmedString(500),
   imageAlt: optionalTrimmedString(255),
   description: optionalTrimmedString(5000),
   displayOrder: z.coerce.number().int().min(0).default(0),
@@ -51,7 +47,7 @@ export const createCategorySchema = z.object({
 
 export const updateCategorySchema = createCategorySchema.partial().extend({
   name: createCategorySchema.shape.name.optional(),
-  image: createCategorySchema.shape.image.optional(),
+  image: optionalTrimmedString(500),
 });
 
 export const createSubcategorySchema = z.object({
