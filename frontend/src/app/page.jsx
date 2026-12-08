@@ -30,6 +30,7 @@ const GallerySection = dynamic(() =>
 );
 import { getCategories } from "@/services/categoryService";
 import { getProductsSafe } from "@/services/productService";
+import { getSiteSettings } from "@/services/siteService";
 import {
   brandBenefitsData,
   featuredCollectionsData,
@@ -102,11 +103,13 @@ function HomeCatalogFallback() {
   );
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const siteSettings = await getSiteSettings();
+
   return (
     <main className="flex-1">
-      {/* 3. Premium full-width hero section with CTA */}
-      <HeroSection />
+      {/* 3. Premium full-width hero section with 3-image auto-swipe slider */}
+      <HeroSection heroImages={siteSettings.heroImages} />
 
       {/* 4-7. Dynamic Categories & Product Showcases */}
       <Suspense fallback={<HomeCatalogFallback />}>

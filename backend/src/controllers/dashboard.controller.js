@@ -1,9 +1,13 @@
 import {
   getAdminSiteSettings,
   getDashboardSummary,
+  updateHeroImages,
   updateSiteStatus,
 } from "../services/dashboard.service.js";
-import { updateSiteStatusSchema } from "../validators/settings.validator.js";
+import {
+  updateHeroImagesSchema,
+  updateSiteStatusSchema,
+} from "../validators/settings.validator.js";
 
 export async function getDashboard(_req, res, next) {
   try {
@@ -35,6 +39,21 @@ export async function patchSiteStatus(req, res, next) {
     const updated = await updateSiteStatus(parsed, {
       admin: req.admin,
       adminSession: req.adminSession,
+    });
+    return res.status(200).json({
+      success: true,
+      data: updated,
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function patchHeroImages(req, res, next) {
+  try {
+    const parsed = updateHeroImagesSchema.parse(req.body);
+    const updated = await updateHeroImages(parsed, {
+      admin: req.admin,
     });
     return res.status(200).json({
       success: true,

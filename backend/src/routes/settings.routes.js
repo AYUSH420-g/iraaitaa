@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   getSettings,
+  patchHeroImages,
   patchSiteStatus,
 } from "../controllers/dashboard.controller.js";
 import { requireAdminAuth } from "../middleware/auth.middleware.js";
@@ -12,5 +13,6 @@ router.use(requireAdminAuth);
 
 router.get("/", getSettings);
 router.patch("/site-status", requireCsrfProtection, patchSiteStatus);
+router.patch("/hero-images", requireCsrfProtection, patchHeroImages);
 
 export default router;

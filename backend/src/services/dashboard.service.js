@@ -3,8 +3,13 @@ import { AdminSession } from "../models/AdminSession.model.js";
 import { Category } from "../models/Category.model.js";
 import { Subcategory } from "../models/Subcategory.model.js";
 import { Product } from "../models/Product.model.js";
+import { ProductImage } from "../models/ProductImage.model.js";
 import { Event } from "../models/Event.model.js";
-import { SiteSettings } from "../models/SiteSettings.model.js";
+import {
+  normalizeHeroImages,
+  SiteSettings,
+} from "../models/SiteSettings.model.js";
+import { safeRemoveLocalUpload } from "./upload.service.js";
 import { env } from "../config/env.js";
 import { verifyPassword } from "../utils/password.js";
 import { recordAuditLog } from "../utils/audit.js";
@@ -67,6 +72,7 @@ export async function getAdminSiteSettings() {
       isSiteOnline: true,
       maintenanceMessage:
         "Our storefront is currently undergoing scheduled maintenance. Please check back shortly.",
+      heroImages: normalizeHeroImages(),
       updatedBy: null,
       updatedByAdmin: null,
       updatedAt: null,
@@ -77,6 +83,7 @@ export async function getAdminSiteSettings() {
     id: String(settings._id),
     isSiteOnline: settings.isSiteOnline,
     maintenanceMessage: settings.maintenanceMessage,
+    heroImages: normalizeHeroImages(settings.heroImages),
     updatedBy: settings.updatedBy ? String(settings.updatedBy._id) : null,
     updatedByAdmin: settings.updatedBy
       ? { id: String(settings.updatedBy._id), email: settings.updatedBy.email }
@@ -154,6 +161,64 @@ export async function updateSiteStatus(
     id: String(updated._id),
     isSiteOnline: updated.isSiteOnline,
     maintenanceMessage: updated.maintenanceMessage,
+    heroImages: normalizeHeroImages(updated.heroImages),
+    updatedBy: updated.updatedBy ? String(updated.updatedBy._id) : null,
+    updatedByAdmin: updated.updatedBy
+      ? { id: String(updated.updatedBy._id), email: updated.updatedBy.email }
+      : null,
+    updatedAt: updated.updatedAt,
+  };
+}
+
+/**
+ * Updates the 3 homepage hero slider images in SiteSettings.
+ */
+export async function updateHeroImages({ heroImages }, { admin }) {
+  const existing = await SiteSettings.findOne({ key: "global" }).lean();
+  const previousUrls = normalizeHeroImages(existing?.heroImages).map(
+    (img) => img.imageUrl
+  );
+  const nextHeroImages = normalizeHeroImages(heroImages);
+  const nextUrls = new Set(nextHeroImages.map((img) => img.imageUrl));
+
+  const updated = await SiteSettings.findOneAndUpdate(
+    { key: "global" },
+    {
+      $set: {
+        heroImages: nextHeroImages,
+        updatedBy: admin.id,
+      },
+    },
+    { new: true, upsert: true, setDefaultsOnInsert: true }
+  ).populate({
+    path: "updatedBy",
+    select: "email",
+  });
+
+  // Clean up replaced local upload files not referenced by any hero slot or product
+  const removedUrls = previousUrls.filter(
+    (url) => url.startsWith("/uploads/") && !nextUrls.has(url)
+  );
+  for (const removedUrl of removedUrls) {
+    const usedByProduct = await ProductImage.exists({ imageUrl: removedUrl });
+    if (!usedByProduct) {
+      await safeRemoveLocalUpload(removedUrl);
+    }
+  }
+
+  await recordAuditLog({
+    adminId: admin.id,
+    action: "HERO_IMAGES_UPDATED",
+    entityType: "SiteSettings",
+    entityId: String(updated._id),
+    details: { heroImages: nextHeroImages },
+  });
+
+  return {
+    id: String(updated._id),
+    isSiteOnline: updated.isSiteOnline,
+    maintenanceMessage: updated.maintenanceMessage,
+    heroImages: normalizeHeroImages(updated.heroImages),
     updatedBy: updated.updatedBy ? String(updated.updatedBy._id) : null,
     updatedByAdmin: updated.updatedBy
       ? { id: String(updated.updatedBy._id), email: updated.updatedBy.email }

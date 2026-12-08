@@ -2,7 +2,10 @@ import { Category } from "../models/Category.model.js";
 import { Subcategory } from "../models/Subcategory.model.js";
 import { Product } from "../models/Product.model.js";
 import { ProductImage } from "../models/ProductImage.model.js";
-import { SiteSettings } from "../models/SiteSettings.model.js";
+import {
+  normalizeHeroImages,
+  SiteSettings,
+} from "../models/SiteSettings.model.js";
 import { escapeRegex, isValidObjectId } from "../models/helpers.js";
 import { NotFoundError } from "../utils/errors.js";
 
@@ -81,7 +84,7 @@ function formatPublicProduct(product, images = []) {
 
 export async function getPublicSiteSettings() {
   const settings = await SiteSettings.findOne({ key: "global" })
-    .select("isSiteOnline maintenanceMessage updatedAt")
+    .select("isSiteOnline maintenanceMessage heroImages updatedAt")
     .lean();
 
   return {
@@ -89,6 +92,7 @@ export async function getPublicSiteSettings() {
     maintenanceMessage:
       settings?.maintenanceMessage ||
       "Our storefront is currently undergoing scheduled maintenance. Please check back shortly.",
+    heroImages: normalizeHeroImages(settings?.heroImages),
     updatedAt: settings?.updatedAt || null,
   };
 }

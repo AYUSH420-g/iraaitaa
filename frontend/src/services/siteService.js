@@ -1,5 +1,6 @@
 import { siteConfig } from "@/config/site";
 import { API_ENDPOINTS } from "@/config/routes";
+import { normalizeHeroImages } from "@/config/heroDefaults";
 import { apiRequest } from "@/services/apiClient";
 import {
   brandBenefitsData,
@@ -16,12 +17,16 @@ export async function getSiteSettings({ signal } = {}) {
   let remoteStatus = {
     isSiteOnline: true,
     maintenanceMessage: "",
+    heroImages: normalizeHeroImages(),
   };
 
   try {
     const payload = await apiRequest(API_ENDPOINTS.SITE_SETTINGS, { signal });
     if (payload?.data) {
-      remoteStatus = payload.data;
+      remoteStatus = {
+        ...payload.data,
+        heroImages: normalizeHeroImages(payload.data.heroImages),
+      };
     }
   } catch {
     // Fall back gracefully if backend is unreachable during static build
@@ -37,6 +42,7 @@ export async function getSiteSettings({ signal } = {}) {
     priceEdits: priceEditsData,
     benefits: brandBenefitsData,
     gallery: galleryFeedData,
+    heroImages: remoteStatus.heroImages,
     siteStatus: remoteStatus,
   };
 }
