@@ -1,4 +1,19 @@
-const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const defaultProdUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "https://iraaitaa.com";
+
+const rawSiteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.NODE_ENV === "production"
+    ? defaultProdUrl
+    : "http://localhost:3000");
+
+const allowIndexing =
+  process.env.NEXT_PUBLIC_ALLOW_INDEXING === "false"
+    ? false
+    : process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true" ||
+      (process.env.NODE_ENV === "production" &&
+        process.env.VERCEL_ENV !== "preview");
 
 export const siteConfig = {
   brand: {
@@ -7,7 +22,7 @@ export const siteConfig = {
       process.env.NEXT_PUBLIC_BRAND_TAGLINE ||
       "Elevate Your Style with Elegance",
     description:
-      "Handcrafted fine jewellery designed with timeless proportions, quiet elegance, and enduring craftsmanship.",
+      "Timeless, high-quality, anti-tarnish fine jewellery crafted for everyday luxury — rings, earrings, necklaces, bracelets, bangles, pendants, and bridal sets.",
     copyrightStartYear: 2026,
   },
   urls: {
@@ -15,11 +30,44 @@ export const siteConfig = {
     apiBaseUrl: (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/+$/, ""),
   },
   seo: {
-    allowIndexing: process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true",
-    defaultTitle: "Iraaitaa — Elevate Your Style with Elegance",
+    allowIndexing,
+    defaultTitle:
+      "Iraaitaa — Anti-Tarnish Fine Jewellery | Everyday Luxury in Gold & Silver",
     titleTemplate: "%s | Iraaitaa",
     defaultDescription:
-      "Explore handcrafted rings, earrings, necklaces, bracelets, bangles, pendants, and curated fine jewellery collections.",
+      "Shop Iraaitaa for timeless, high-quality, anti-tarnish everyday luxury jewellery — handcrafted rings, earrings, necklaces, bracelets, bangles, pendants, and bridal sets in 18K/22K gold and 925 sterling silver.",
+    defaultOgImage: "/images/hero-main.jpg",
+    keywords: [
+      "Iraaitaa",
+      "Iraaitaa jewellery",
+      "Iraaitaa jewelry",
+      "anti-tarnish jewelry",
+      "anti-tarnish jewellery",
+      "tarnish-free jewelry",
+      "waterproof jewelry",
+      "everyday luxury jewelry",
+      "affordable luxury jewellery",
+      "daily wear jewellery",
+      "hypoallergenic jewellery",
+      "handcrafted fine jewellery",
+      "18K gold jewellery",
+      "22K gold jewellery",
+      "925 sterling silver jewellery",
+      "gold rings",
+      "solitaire rings",
+      "earrings",
+      "drop earrings",
+      "necklaces",
+      "layered necklaces",
+      "pendants",
+      "bracelets",
+      "bangles",
+      "bridal jewellery sets",
+      "minimalist jewellery India",
+      "gift jewellery India",
+      "jewellery store Ahmedabad",
+      "Navrangpura Ahmedabad jewellery",
+    ],
   },
   contact: {
     email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "iraaitaa2024@gmail.com",

@@ -20,6 +20,7 @@ import {
 } from "@/services/productService";
 import { siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
+import { buildPageMetadata, toAbsoluteUrl } from "@/utils/seo";
 import {
   calculateDiscountPercentage,
   formatPriceINR,
@@ -64,17 +65,23 @@ export async function generateMetadata({ params }) {
   const description =
     product.metaDescription || product.shortDescription || product.description;
 
-  return {
+  const productKeywords = [
+    product.name,
+    product.category?.name,
+    product.subcategory?.name,
+    product.metalType,
+    product.purity,
+    product.gemstone,
+    `${product.name} ${siteConfig.brand.name}`,
+  ].filter(Boolean);
+
+  return buildPageMetadata({
     title,
     description,
-    alternates: { canonical },
-    openGraph: {
-      title: rawTitle,
-      description,
-      url: canonical,
-      images: primaryImage ? [{ url: primaryImage.url, alt: primaryImage.alt }] : [],
-    },
-  };
+    canonical,
+    keywords: productKeywords,
+    images: primaryImage ? [{ url: primaryImage.url, alt: primaryImage.alt }] : undefined,
+  });
 }
 
 async function ProductDetailContent({ product }) {
@@ -137,9 +144,9 @@ async function ProductDetailContent({ product }) {
     name: product.name,
     sku: product.sku,
     description: product.description,
-    image: (product.images || []).map(
-      (img) => `${siteConfig.urls.siteUrl}${img.url}`
-    ),
+    ...(product.category?.name ? { category: product.category.name } : {}),
+    ...(product.metalType ? { material: product.metalType } : {}),
+    image: (product.images || []).map((img) => toAbsoluteUrl(img.url)),
     brand: {
       "@type": "Brand",
       name: siteConfig.brand.name,
@@ -149,7 +156,11 @@ async function ProductDetailContent({ product }) {
       priceCurrency: siteConfig.currency.code,
       price: product.price,
       availability: availability.schema,
-      url: `${siteConfig.urls.siteUrl}${ROUTES.PRODUCT_DETAIL(product.slug)}`,
+      url: toAbsoluteUrl(ROUTES.PRODUCT_DETAIL(product.slug)),
+      seller: {
+        "@type": "Organization",
+        name: siteConfig.brand.name,
+      },
     },
   };
 

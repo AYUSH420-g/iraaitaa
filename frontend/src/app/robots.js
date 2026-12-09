@@ -12,6 +12,7 @@ export default function robots() {
         },
       ],
       sitemap: `${baseUrl}/sitemap.xml`,
+      host: baseUrl,
     };
   }
 
@@ -19,10 +20,35 @@ export default function robots() {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
-        disallow: ["/admin", "/maintenance"],
+        allow: [
+          "/",
+          "/products",
+          "/collections",
+          "/events",
+          "/about",
+          "/contact",
+          "/images/",
+          "/uploads/",
+        ],
+        disallow: ["/admin", "/admin/", "/api/", "/maintenance", "/search"],
+      },
+      {
+        userAgent: "Googlebot",
+        allow: ["/", "/images/", "/uploads/"],
+        disallow: ["/admin", "/admin/", "/api/", "/maintenance", "/search"],
+      },
+      {
+        userAgent: "Googlebot-Image",
+        allow: ["/images/", "/uploads/"],
+        disallow: ["/admin", "/api/"],
+      },
+      {
+        userAgent: "Bingbot",
+        allow: ["/"],
+        disallow: ["/admin", "/admin/", "/api/", "/maintenance", "/search"],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
+    host: baseUrl,
   };
 }

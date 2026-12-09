@@ -4,12 +4,18 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { buildWhatsAppEnquiryUrl, siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
 import { EXTERNAL_LINK_PROPS } from "@/utils/sanitize";
+import { buildPageMetadata } from "@/utils/seo";
 
-export const metadata = {
+export const metadata = buildPageMetadata({
   title: "Contact Us",
-  description: `Reach ${siteConfig.brand.name} concierge via WhatsApp, phone, or email for jewellery enquiries and atelier appointments.`,
-  alternates: { canonical: ROUTES.CONTACT },
-};
+  description: `Reach ${siteConfig.brand.name} concierge via WhatsApp, phone, or email for anti-tarnish fine jewellery enquiries and atelier appointments.`,
+  canonical: ROUTES.CONTACT,
+  keywords: [
+    "Contact Iraaitaa",
+    "Iraaitaa WhatsApp concierge",
+    "jewellery boutique Navrangpura Ahmedabad",
+  ],
+});
 
 export default function ContactPage() {
   return (

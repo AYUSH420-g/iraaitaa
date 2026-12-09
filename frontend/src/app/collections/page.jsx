@@ -9,13 +9,19 @@ import Skeleton from "@/components/ui/Skeleton";
 import { getNavigationCategories } from "@/services/categoryService";
 import { featuredCollectionsData } from "@/data/collections";
 import { ROUTES } from "@/config/routes";
+import { buildPageMetadata } from "@/utils/seo";
 
-export const metadata = {
+export const metadata = buildPageMetadata({
   title: "Collections",
   description:
-    "Explore Iraaitaa fine jewellery categories and curated collections across rings, earrings, necklaces, bracelets, bangles, pendants, and bridal sets.",
-  alternates: { canonical: ROUTES.COLLECTIONS },
-};
+    "Explore Iraaitaa anti-tarnish fine jewellery categories and curated collections across rings, earrings, necklaces, bracelets, bangles, pendants, and bridal sets.",
+  canonical: ROUTES.COLLECTIONS,
+  keywords: [
+    "Iraaitaa jewellery collections",
+    "anti-tarnish rings earrings necklaces",
+    "everyday luxury collections India",
+  ],
+});
 
 async function CollectionsCategoriesGrid() {
   const categories = await getNavigationCategories();

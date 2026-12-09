@@ -8,12 +8,18 @@ import { getUpcomingEventsSafe } from "@/services/eventService";
 import { buildWhatsAppEnquiryUrl, siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
 import { EXTERNAL_LINK_PROPS } from "@/utils/sanitize";
+import { buildPageMetadata } from "@/utils/seo";
 
-export const metadata = {
+export const metadata = buildPageMetadata({
   title: "Upcoming Events",
-  description: `Discover upcoming ${siteConfig.brand.name} fine jewellery exhibitions, trunk shows, and private pop-up showcases.`,
-  alternates: { canonical: ROUTES.EVENTS },
-};
+  description: `Discover upcoming ${siteConfig.brand.name} anti-tarnish fine jewellery exhibitions, trunk shows, and private pop-up showcases.`,
+  canonical: ROUTES.EVENTS,
+  keywords: [
+    "Iraaitaa events",
+    "jewellery exhibition Ahmedabad",
+    "trunk show Iraaitaa",
+  ],
+});
 
 function formatEventDate(dateStr) {
   if (!dateStr) return "";

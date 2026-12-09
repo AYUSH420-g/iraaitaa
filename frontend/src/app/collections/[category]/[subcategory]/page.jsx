@@ -3,11 +3,13 @@ import { notFound } from "next/navigation";
 import Container from "@/components/ui/Container";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import ProductCatalogClient from "@/components/products/ProductCatalogClient";
+import JsonLd from "@/components/seo/JsonLd";
 import Skeleton from "@/components/ui/Skeleton";
 import { getSubcategoryBySlug } from "@/services/categoryService";
 import { getProductsSafe } from "@/services/productService";
 import { siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
+import { buildPageMetadata, toAbsoluteUrl } from "@/utils/seo";
 
 export async function generateMetadata({ params }) {
   const { category: categorySlug, subcategory: subcategorySlug } = await params;
@@ -32,13 +34,19 @@ export async function generateMetadata({ params }) {
     ? { absolute: rawTitle }
     : rawTitle;
 
-  return {
+  return buildPageMetadata({
     title,
     description:
       match.subcategory.metaDescription ||
       `Shop ${match.subcategory.name.toLowerCase()} in our ${match.category.name.toLowerCase()} collection at ${siteConfig.brand.name}.`,
-    alternates: { canonical },
-  };
+    canonical,
+    keywords: [
+      match.subcategory.name,
+      match.category.name,
+      `${match.subcategory.name} ${match.category.name}`,
+      `anti-tarnish ${match.subcategory.name.toLowerCase()}`,
+    ],
+  });
 }
 
 async function SubcategoryPageContent({ category, subcategory, sp }) {
@@ -71,8 +79,36 @@ async function SubcategoryPageContent({ category, subcategory, sp }) {
     limit: siteConfig.pagination.pageSize,
   });
 
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.urls.siteUrl },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Collections",
+        item: toAbsoluteUrl(ROUTES.COLLECTIONS),
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: category.name,
+        item: toAbsoluteUrl(ROUTES.CATEGORY(category.slug)),
+      },
+      {
+        "@type": "ListItem",
+        position: 4,
+        name: subcategory.name,
+        item: toAbsoluteUrl(ROUTES.SUBCATEGORY(category.slug, subcategory.slug)),
+      },
+    ],
+  };
+
   return (
-    <main className="flex-1 pb-16">
+    <>
+      <JsonLd data={breadcrumbSchema} />
+      <main className="flex-1 pb-16">
       <Container>
         <Breadcrumbs
           items={[
@@ -104,6 +140,7 @@ async function SubcategoryPageContent({ category, subcategory, sp }) {
         </div>
       </Container>
     </main>
+    </>
   );
 }
 

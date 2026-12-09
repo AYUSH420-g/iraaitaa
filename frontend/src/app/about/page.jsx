@@ -4,12 +4,25 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
 import { siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
+import { buildPageMetadata } from "@/utils/seo";
 
-export const metadata = {
-  title: "About Us",
+export const metadata = buildPageMetadata({
+  title: "About Us — Our Story",
   description: `Our Story — Two Friends, One Dream. ${siteConfig.brand.name} was born from a beautiful friendship, a shared passion for jewelry, and a dream to make everyday luxury accessible to everyone.`,
-  alternates: { canonical: ROUTES.ABOUT },
-};
+  canonical: ROUTES.ABOUT,
+  images: [
+    {
+      url: "/images/brand-story-atelier.jpg",
+      alt: "Iraaitaa founders' craftsmanship and fine jewellery atelier",
+    },
+  ],
+  keywords: [
+    "About Iraaitaa",
+    "Two Friends One Dream Iraaitaa",
+    "anti-tarnish jewelry brand India",
+    "everyday luxury jewelry story",
+  ],
+});
 
 export default function AboutPage() {
   return (

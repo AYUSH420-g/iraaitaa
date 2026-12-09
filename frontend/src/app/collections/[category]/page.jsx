@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Container from "@/components/ui/Container";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import ProductCatalogClient from "@/components/products/ProductCatalogClient";
+import JsonLd from "@/components/seo/JsonLd";
 import Skeleton from "@/components/ui/Skeleton";
 import {
   getCategoryBySlug,
@@ -11,6 +12,7 @@ import {
 import { getProductsSafe } from "@/services/productService";
 import { siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
+import { buildPageMetadata, toAbsoluteUrl } from "@/utils/seo";
 
 export async function generateMetadata({ params, searchParams }) {
   const { category: categorySlug } = await params;
@@ -34,17 +36,20 @@ export async function generateMetadata({ params, searchParams }) {
     : rawTitle;
   const description = category.metaDescription || category.description;
 
-  return {
+  return buildPageMetadata({
     title: page > 1 ? `${cleanTitle} — Page ${page}` : cleanTitle,
     description,
-    alternates: { canonical },
-    openGraph: {
-      title: `${cleanTitle} | ${siteConfig.brand.name}`,
-      description,
-      url: canonical,
-      images: category.image ? [{ url: category.image, alt: category.name }] : [],
-    },
-  };
+    canonical,
+    keywords: [
+      category.name,
+      `${category.name} jewellery`,
+      `anti-tarnish ${category.name.toLowerCase()}`,
+      `${siteConfig.brand.name} ${category.name}`,
+    ],
+    images: category.image
+      ? [{ url: category.image, alt: category.name }]
+      : undefined,
+  });
 }
 
 async function CategoryPageContent({ category, sp }) {
@@ -78,8 +83,30 @@ async function CategoryPageContent({ category, sp }) {
     limit: siteConfig.pagination.pageSize,
   });
 
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.urls.siteUrl },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Collections",
+        item: toAbsoluteUrl(ROUTES.COLLECTIONS),
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: category.name,
+        item: toAbsoluteUrl(ROUTES.CATEGORY(category.slug)),
+      },
+    ],
+  };
+
   return (
-    <main className="flex-1 pb-16">
+    <>
+      <JsonLd data={breadcrumbSchema} />
+      <main className="flex-1 pb-16">
       <Container>
         <Breadcrumbs
           items={[
@@ -110,6 +137,7 @@ async function CategoryPageContent({ category, sp }) {
         </div>
       </Container>
     </main>
+    </>
   );
 }
 

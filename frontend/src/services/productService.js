@@ -147,14 +147,25 @@ export async function getRelatedProducts(productId, categoryId, limit = 4) {
 }
 
 /**
- * Returns active product slugs and timestamps for sitemap generation.
+ * Returns active product slugs, timestamps, and images for sitemap generation.
  */
 export async function getAllActiveProductsMeta() {
   try {
-    const result = await getProducts({ limit: 500, page: 1, sort: "newest" });
-    return (result.items || []).map((p) => ({
+    const firstPage = await getProducts({ limit: 500, page: 1, sort: "newest" });
+    const items = [...(firstPage.items || [])];
+    const totalPages = firstPage.pagination?.totalPages || 1;
+
+    for (let page = 2; page <= totalPages; page += 1) {
+      const nextPage = await getProducts({ limit: 500, page, sort: "newest" });
+      if (nextPage.items?.length) {
+        items.push(...nextPage.items);
+      }
+    }
+
+    return items.map((p) => ({
       slug: p.slug,
       updatedAt: p.updatedAt,
+      images: (p.images || []).map((img) => img.url).filter(Boolean),
     }));
   } catch {
     return [];

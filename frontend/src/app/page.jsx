@@ -40,12 +40,21 @@ import {
 } from "@/data/collections";
 import { ROUTES } from "@/config/routes";
 import { siteConfig } from "@/config/site";
+import { buildPageMetadata } from "@/utils/seo";
 
-export const metadata = {
-  title: `${siteConfig.brand.name} — ${siteConfig.brand.tagline} | 18K & 22K Gold, Sterling Silver`,
+export const metadata = buildPageMetadata({
+  title: {
+    absolute: `${siteConfig.brand.name} — ${siteConfig.brand.tagline} | Anti-Tarnish Fine Jewellery`,
+  },
   description:
-    "Discover handcrafted rings, earrings, necklaces, bracelets, bangles, pendants, and bridal jewellery sets in 18K/22K gold and 925 sterling silver.",
-};
+    "Discover Iraaitaa timeless, high-quality, anti-tarnish everyday luxury jewellery — handcrafted rings, earrings, necklaces, bracelets, bangles, pendants, and bridal sets in 18K/22K gold and 925 sterling silver.",
+  canonical: ROUTES.HOME,
+  keywords: [
+    "anti-tarnish everyday luxury jewellery",
+    "Iraaitaa fine jewellery",
+    "affordable luxury jewelry India",
+  ],
+});
 
 async function HomeDynamicSections() {
   const [categories, newArrivalsRes, bestSellersRes] = await Promise.all([

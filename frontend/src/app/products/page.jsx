@@ -7,6 +7,7 @@ import { getCategories, getSubcategories } from "@/services/categoryService";
 import { getProductsSafe } from "@/services/productService";
 import { siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
+import { buildPageMetadata } from "@/utils/seo";
 
 export async function generateMetadata({ searchParams }) {
   const sp = await searchParams;
@@ -25,19 +26,22 @@ export async function generateMetadata({ searchParams }) {
   const canonicalPath =
     page > 1 ? `${ROUTES.PRODUCTS}?page=${page}` : ROUTES.PRODUCTS;
 
-  return {
+  return buildPageMetadata({
     title: page > 1 ? `All Jewellery — Page ${page}` : "All Jewellery",
     description:
-      "Browse our complete fine jewellery catalogue including rings, earrings, necklaces, bracelets, bangles, pendants, and bridal sets.",
-    alternates: {
-      canonical: canonicalPath,
-    },
+      "Browse Iraaitaa's complete anti-tarnish fine jewellery catalogue including rings, earrings, necklaces, bracelets, bangles, pendants, and bridal sets.",
+    canonical: canonicalPath,
+    keywords: [
+      "buy anti-tarnish jewellery online",
+      "everyday luxury jewellery catalogue",
+      "gold and silver jewellery India",
+    ],
     robots: hasFilterParams
       ? { index: false, follow: true }
       : siteConfig.seo.allowIndexing
       ? { index: true, follow: true }
       : { index: false, follow: false },
-  };
+  });
 }
 
 async function ProductsCatalogLoader({ searchParams }) {
