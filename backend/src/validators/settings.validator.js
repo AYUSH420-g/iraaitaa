@@ -45,3 +45,5 @@ export const addCustomTagSchema = z.object({
     .min(1, "Tag name is required")
     .max(40, "Tag name must be at most 40 characters"),
 });
+
+export const deleteCustomTagSchema = addCustomTagSchema;

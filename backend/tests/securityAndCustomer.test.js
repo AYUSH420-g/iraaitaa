@@ -224,7 +224,7 @@ test("Customer module: public catalog, category, product detail, events, and sit
     );
   }
 
-  // Test admin custom tag creation endpoint
+  // Test admin custom tag creation and deletion endpoints
   const tagRes = await fetch(`${baseUrl}/api/admin/settings/custom-tags`, {
     method: "POST",
     headers: {
@@ -237,6 +237,23 @@ test("Customer module: public catalog, category, product detail, events, and sit
   assert.equal(tagRes.status, 201);
   const tagBody = await tagRes.json();
   assert.ok(tagBody.data.customProductTags.includes("Waterproof"));
+
+  const delTagRes = await fetch(`${baseUrl}/api/admin/settings/custom-tags`, {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: cookiePair,
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify({ tag: "Gift Pick" }),
+  });
+  assert.equal(delTagRes.status, 200);
+  const delTagBody = await delTagRes.json();
+  assert.ok(!delTagBody.data.customProductTags.includes("Gift Pick"));
+
+  const afterDelSlugRes = await fetch(`${baseUrl}/api/products/${activeProduct.slug}`);
+  const afterDelSlugBody = await afterDelSlugRes.json();
+  assert.deepEqual(afterDelSlugBody.data.customTags, ["Anti-Tarnish"]);
 
   const settingsBody = await settingsRes.json();
   assert.equal(typeof settingsBody.data.isSiteOnline, "boolean");

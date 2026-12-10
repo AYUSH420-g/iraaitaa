@@ -1,5 +1,6 @@
 import {
   addCustomProductTag,
+  deleteCustomProductTag,
   getAdminSiteSettings,
   getDashboardSummary,
   updateHeroImages,
@@ -7,6 +8,7 @@ import {
 } from "../services/dashboard.service.js";
 import {
   addCustomTagSchema,
+  deleteCustomTagSchema,
   updateHeroImagesSchema,
   updateSiteStatusSchema,
 } from "../validators/settings.validator.js";
@@ -73,6 +75,21 @@ export async function postCustomTag(req, res, next) {
       admin: req.admin,
     });
     return res.status(201).json({
+      success: true,
+      data: updated,
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function removeCustomTag(req, res, next) {
+  try {
+    const parsed = deleteCustomTagSchema.parse(req.body);
+    const updated = await deleteCustomProductTag(parsed, {
+      admin: req.admin,
+    });
+    return res.status(200).json({
       success: true,
       data: updated,
     });

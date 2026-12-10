@@ -113,6 +113,7 @@ export default function ProductForm({
   const [showCustomTagInput, setShowCustomTagInput] = useState(false);
   const [newTagName, setNewTagName] = useState("");
   const [isAddingTag, setIsAddingTag] = useState(false);
+  const [deletingTag, setDeletingTag] = useState(null);
   const [tagError, setTagError] = useState("");
 
   // Images
@@ -183,6 +184,28 @@ export default function ProductForm({
       setTagError(err.message || "Failed to create custom tag.");
     } finally {
       setIsAddingTag(false);
+    }
+  }
+
+  async function handleDeleteCustomTag(tagLabel) {
+    setDeletingTag(tagLabel);
+    setTagError("");
+    try {
+      const res = await adminRequest("/api/admin/settings/custom-tags", {
+        method: "DELETE",
+        body: JSON.stringify({ tag: tagLabel }),
+      });
+
+      const savedList = res.data?.customProductTags || [];
+      setTagOptions(mergeTagLists(savedList));
+      setCustomTags((prev) =>
+        prev.filter((t) => t.toLowerCase() !== tagLabel.toLowerCase())
+      );
+      await revalidateStorefrontPaths();
+    } catch (err) {
+      setTagError(err.message || "Failed to delete custom tag.");
+    } finally {
+      setDeletingTag(null);
     }
   }
 
@@ -827,19 +850,38 @@ export default function ProductForm({
               const checked = customTags.some(
                 (t) => t.toLowerCase() === tagLabel.toLowerCase()
               );
+              const isDeletingThis = deletingTag === tagLabel;
               return (
-                <label key={tagLabel} className="inline-flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => handleToggleCustomTag(tagLabel)}
-                    className="h-4 w-4 accent-gray-900"
-                  />
-                  <span>{tagLabel}</span>
-                </label>
+                <span
+                  key={tagLabel}
+                  className="inline-flex items-center gap-1.5 border border-gray-200 bg-gray-50 px-2.5 py-1"
+                >
+                  <label className="inline-flex cursor-pointer items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => handleToggleCustomTag(tagLabel)}
+                      className="h-4 w-4 accent-gray-900"
+                    />
+                    <span>{tagLabel}</span>
+                  </label>
+                  <button
+                    type="button"
+                    disabled={isDeletingThis}
+                    onClick={() => handleDeleteCustomTag(tagLabel)}
+                    aria-label={`Delete tag ${tagLabel}`}
+                    title={`Delete "${tagLabel}"`}
+                    className="ml-1 inline-flex h-5 w-5 items-center justify-center text-gray-400 transition-colors hover:text-red-600 disabled:opacity-40"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </span>
               );
             })}
           </div>
+          {!showCustomTagInput && tagError ? (
+            <p className="mt-2 text-xs text-red-600">{tagError}</p>
+          ) : null}
         </div>
       </section>
 

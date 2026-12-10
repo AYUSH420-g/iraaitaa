@@ -28,13 +28,12 @@ const EMPTY_SUB_FORM = {
   id: null,
   categoryId: "",
   name: "",
-  slug: "",
+  originalName: "",
+  originalSlug: "",
   image: "",
   description: "",
   displayOrder: 0,
   isActive: true,
-  seoTitle: "",
-  metaDescription: "",
 };
 
 export default function AdminSubcategoriesManager({
@@ -49,7 +48,6 @@ export default function AdminSubcategoriesManager({
 
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_SUB_FORM);
-  const [slugTouched, setSlugTouched] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -89,7 +87,6 @@ export default function AdminSubcategoriesManager({
       categoryId: filterCategoryId || (categories[0]?.id ? String(categories[0].id) : ""),
       displayOrder: visibleSubcategories.length + 1,
     });
-    setSlugTouched(false);
     setModalError("");
     setModalOpen(true);
   }
@@ -99,15 +96,13 @@ export default function AdminSubcategoriesManager({
       id: sub.id,
       categoryId: String(sub.categoryId),
       name: sub.name || "",
-      slug: sub.slug || "",
+      originalName: sub.name || "",
+      originalSlug: sub.slug || "",
       image: sub.image || "",
       description: sub.description || "",
       displayOrder: sub.displayOrder ?? 0,
       isActive: Boolean(sub.isActive),
-      seoTitle: sub.seoTitle || "",
-      metaDescription: sub.metaDescription || "",
     });
-    setSlugTouched(true);
     setModalError("");
     setModalOpen(true);
   }
@@ -148,16 +143,19 @@ export default function AdminSubcategoriesManager({
 
     setIsSaving(true);
     try {
+      const resolvedSlug =
+        form.id && form.name.trim() === form.originalName && form.originalSlug
+          ? form.originalSlug
+          : toSlug(form.name);
+
       const payload = {
         categoryId: String(form.categoryId),
         name: form.name.trim(),
-        slug: form.slug.trim() || toSlug(form.name),
+        slug: resolvedSlug,
         image: form.image.trim() || null,
         description: form.description.trim() || null,
         displayOrder: Number(form.displayOrder) || 0,
         isActive: Boolean(form.isActive),
-        seoTitle: form.seoTitle.trim() || null,
-        metaDescription: form.metaDescription.trim() || null,
       };
 
       if (form.id) {
@@ -373,7 +371,6 @@ export default function AdminSubcategoriesManager({
             <tr>
               <th className="px-3 py-3">Rank</th>
               <th className="px-3 py-3">Name</th>
-              <th className="px-3 py-3">Slug</th>
               <th className="px-3 py-3">Parent Category</th>
               <th className="px-3 py-3">Products</th>
               <th className="px-3 py-3">Status</th>
@@ -383,7 +380,7 @@ export default function AdminSubcategoriesManager({
           <tbody className="divide-y divide-gray-200">
             {visibleSubcategories.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-3 py-10 text-center text-gray-500">
+                <td colSpan={6} className="px-3 py-10 text-center text-gray-500">
                   No subcategories found.
                 </td>
               </tr>
@@ -440,10 +437,6 @@ export default function AdminSubcategoriesManager({
 
                   <td className="px-3 py-2.5 font-medium text-gray-900">
                     {sub.name}
-                  </td>
-
-                  <td className="px-3 py-2.5 font-mono text-xs text-gray-600">
-                    {sub.slug}
                   </td>
 
                   <td className="px-3 py-2.5 text-gray-700">
@@ -597,49 +590,27 @@ export default function AdminSubcategoriesManager({
                 </select>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="sub-name"
-                    className="block text-xs font-medium text-gray-700"
-                  >
-                    Subcategory Name *
-                  </label>
-                  <input
-                    id="sub-name"
-                    type="text"
-                    required
-                    value={form.name}
-                    onChange={(e) => {
-                      const nextName = e.target.value;
-                      setForm((prev) => ({
-                        ...prev,
-                        name: nextName,
-                        slug: slugTouched ? prev.slug : toSlug(nextName),
-                      }));
-                    }}
-                    className="mt-1 h-9 w-full border border-gray-300 px-3 text-sm text-gray-900 focus:border-gray-900 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="sub-slug"
-                    className="block text-xs font-medium text-gray-700"
-                  >
-                    Subcategory Slug *
-                  </label>
-                  <input
-                    id="sub-slug"
-                    type="text"
-                    value={form.slug}
-                    onChange={(e) => {
-                      setSlugTouched(true);
-                      setForm((prev) => ({ ...prev, slug: e.target.value }));
-                    }}
-                    className="mt-1 h-9 w-full border border-gray-300 px-3 font-mono text-xs text-gray-900 focus:border-gray-900 focus:outline-none"
-                  />
-                </div>
+              <div>
+                <label
+                  htmlFor="sub-name"
+                  className="block text-xs font-medium text-gray-700"
+                >
+                  Subcategory Name *
+                </label>
+                <input
+                  id="sub-name"
+                  type="text"
+                  required
+                  value={form.name}
+                  onChange={(e) => {
+                    const nextName = e.target.value;
+                    setForm((prev) => ({
+                      ...prev,
+                      name: nextName,
+                    }));
+                  }}
+                  className="mt-1 h-9 w-full border border-gray-300 px-3 text-sm text-gray-900 focus:border-gray-900 focus:outline-none"
+                />
               </div>
 
               <div>
@@ -733,47 +704,6 @@ export default function AdminSubcategoriesManager({
                     />
                     <span>Active</span>
                   </label>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="sub-seo-title"
-                    className="block text-xs font-medium text-gray-700"
-                  >
-                    SEO Title
-                  </label>
-                  <input
-                    id="sub-seo-title"
-                    type="text"
-                    value={form.seoTitle}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, seoTitle: e.target.value }))
-                    }
-                    className="mt-1 h-9 w-full border border-gray-300 px-3 text-sm text-gray-900 focus:border-gray-900 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="sub-meta-desc"
-                    className="block text-xs font-medium text-gray-700"
-                  >
-                    Meta Description
-                  </label>
-                  <input
-                    id="sub-meta-desc"
-                    type="text"
-                    value={form.metaDescription}
-                    onChange={(e) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        metaDescription: e.target.value,
-                      }))
-                    }
-                    className="mt-1 h-9 w-full border border-gray-300 px-3 text-sm text-gray-900 focus:border-gray-900 focus:outline-none"
-                  />
                 </div>
               </div>
 

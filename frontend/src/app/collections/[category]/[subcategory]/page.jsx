@@ -26,18 +26,12 @@ export async function generateMetadata({ params }) {
     match.category.slug,
     match.subcategory.slug
   );
-  const rawTitle =
-    match.subcategory.seoTitle ||
-    `${match.subcategory.name} — ${match.category.name}`;
-  const brandSuffix = `| ${siteConfig.brand.name}`;
-  const title = rawTitle.endsWith(brandSuffix)
-    ? { absolute: rawTitle }
-    : rawTitle;
+  const title = `${match.subcategory.name} — ${match.category.name}`;
 
   return buildPageMetadata({
     title,
     description:
-      match.subcategory.metaDescription ||
+      match.subcategory.description ||
       `Shop ${match.subcategory.name.toLowerCase()} in our ${match.category.name.toLowerCase()} collection at ${siteConfig.brand.name}.`,
     canonical,
     keywords: [

@@ -29,12 +29,8 @@ export async function generateMetadata({ params, searchParams }) {
   const page = Number(sp?.page) > 1 ? Number(sp.page) : 1;
   const basePath = ROUTES.CATEGORY(category.slug);
   const canonical = page > 1 ? `${basePath}?page=${page}` : basePath;
-  const rawTitle = category.seoTitle || category.name;
-  const brandSuffix = `| ${siteConfig.brand.name}`;
-  const cleanTitle = rawTitle.endsWith(brandSuffix)
-    ? rawTitle.slice(0, -brandSuffix.length).trim()
-    : rawTitle;
-  const description = category.metaDescription || category.description;
+  const cleanTitle = category.name;
+  const description = category.description;
 
   return buildPageMetadata({
     title: page > 1 ? `${cleanTitle} — Page ${page}` : cleanTitle,

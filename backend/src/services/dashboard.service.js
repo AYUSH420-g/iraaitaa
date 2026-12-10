@@ -263,3 +263,63 @@ export async function addCustomProductTag({ tag }, { admin }) {
     customProductTags: normalizeTagList(updated.customProductTags),
   };
 }
+
+/**
+ * Deletes a custom product card tag from SiteSettings and removes it from all products.
+ */
+export async function deleteCustomProductTag({ tag }, { admin }) {
+  const targetLower = tag.trim().toLowerCase();
+  const existing = await SiteSettings.findOne({ key: "global" }).lean();
+  const currentTags = normalizeTagList(existing?.customProductTags);
+  const nextTags = currentTags.filter(
+    (item) => item.toLowerCase() !== targetLower
+  );
+
+  const updated = await SiteSettings.findOneAndUpdate(
+    { key: "global" },
+    {
+      $set: {
+        customProductTags: nextTags,
+        updatedBy: admin.id,
+      },
+    },
+    { new: true, upsert: true, setDefaultsOnInsert: true }
+  );
+
+  // Pull matching tag strings (case-insensitively) from all products
+  const productsWithTags = await Product.find({
+    customTags: { $exists: true, $ne: [] },
+  })
+    .select("_id customTags")
+    .lean();
+
+  const bulkOps = [];
+  for (const prod of productsWithTags) {
+    const filtered = (prod.customTags || []).filter(
+      (t) => String(t).trim().toLowerCase() !== targetLower
+    );
+    if (filtered.length !== (prod.customTags || []).length) {
+      bulkOps.push({
+        updateOne: {
+          filter: { _id: prod._id },
+          update: { $set: { customTags: filtered } },
+        },
+      });
+    }
+  }
+  if (bulkOps.length) {
+    await Product.bulkWrite(bulkOps);
+  }
+
+  await recordAuditLog({
+    adminId: admin.id,
+    action: "CUSTOM_TAG_DELETED",
+    entityType: "SiteSettings",
+    entityId: String(updated._id),
+    details: { tag },
+  });
+
+  return {
+    customProductTags: normalizeTagList(updated.customProductTags),
+  };
+}
