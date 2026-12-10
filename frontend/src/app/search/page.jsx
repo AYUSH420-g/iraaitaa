@@ -86,10 +86,10 @@ export default function SearchPage({ searchParams }) {
         <Suspense
           fallback={
             <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-              <Skeleton className="aspect-[2/3] w-full" />
-              <Skeleton className="aspect-[2/3] w-full" />
-              <Skeleton className="aspect-[2/3] w-full" />
-              <Skeleton className="aspect-[2/3] w-full" />
+              <Skeleton className="aspect-[5/3] w-full" />
+              <Skeleton className="aspect-[5/3] w-full" />
+              <Skeleton className="aspect-[5/3] w-full" />
+              <Skeleton className="aspect-[5/3] w-full" />
             </div>
           }
         >

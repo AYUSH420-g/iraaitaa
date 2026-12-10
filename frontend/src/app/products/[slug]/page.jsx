@@ -329,7 +329,7 @@ export default async function ProductDetailPage({ params }) {
       fallback={
         <Container className="py-16">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-            <Skeleton className="aspect-[2/3] w-full lg:col-span-6" />
+            <Skeleton className="aspect-[5/3] w-full lg:col-span-6" />
             <Skeleton className="h-96 w-full lg:col-span-6" />
           </div>
         </Container>

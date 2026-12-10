@@ -95,7 +95,7 @@ function CatalogFallback() {
   return (
     <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
       {Array.from({ length: 8 }).map((_, idx) => (
-        <Skeleton key={idx} className="aspect-[2/3] w-full" />
+        <Skeleton key={idx} className="aspect-[5/3] w-full" />
       ))}
     </div>
   );

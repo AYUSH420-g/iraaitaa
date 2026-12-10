@@ -7,7 +7,7 @@ export function ProductCardSkeleton() {
       aria-hidden="true"
       className="flex h-full flex-col border border-border-subtle bg-surface"
     >
-      <Skeleton className="aspect-[2/3] w-full" />
+      <Skeleton className="aspect-[5/3] w-full" />
       <div className="flex flex-1 flex-col justify-between p-2.5 sm:p-4">
         <div>
           <div className="flex items-center gap-2">
@@ -188,7 +188,7 @@ export function ProductDetailSkeleton() {
 
         <div className="grid grid-cols-1 gap-8 pt-2 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-6">
-            <Skeleton className="aspect-[2/3] w-full" />
+            <Skeleton className="aspect-[5/3] w-full" />
             <div className="mt-3 grid grid-cols-4 gap-3">
               {Array.from({ length: 4 }).map((_, idx) => (
                 <Skeleton key={idx} className="aspect-square w-full" />

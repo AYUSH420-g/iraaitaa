@@ -71,7 +71,7 @@ export default function ProductCard({ product, priority = false }) {
     <article className="group flex h-full flex-col border border-border-subtle bg-surface transition-colors duration-200 hover:border-border-strong">
       <Link
         href={detailHref}
-        className="relative block aspect-[2/3] w-full overflow-hidden bg-bg-secondary"
+        className="relative block aspect-[5/3] w-full overflow-hidden bg-bg-secondary"
       >
         <ProductImage
           src={primaryImage?.url}
