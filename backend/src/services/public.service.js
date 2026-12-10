@@ -5,6 +5,7 @@ import { ProductImage } from "../models/ProductImage.model.js";
 import {
   normalizeHeroImages,
   normalizeTagList,
+  normalizeWelcomePopup,
   SiteSettings,
 } from "../models/SiteSettings.model.js";
 import { escapeRegex, isValidObjectId } from "../models/helpers.js";
@@ -73,7 +74,7 @@ function formatPublicProduct(product, images = []) {
 
 export async function getPublicSiteSettings() {
   const settings = await SiteSettings.findOne({ key: "global" })
-    .select("isSiteOnline maintenanceMessage heroImages updatedAt")
+    .select("isSiteOnline maintenanceMessage heroImages welcomePopup updatedAt")
     .lean();
 
   return {
@@ -82,6 +83,7 @@ export async function getPublicSiteSettings() {
       settings?.maintenanceMessage ||
       "Our storefront is currently undergoing scheduled maintenance. Please check back shortly.",
     heroImages: normalizeHeroImages(settings?.heroImages),
+    welcomePopup: normalizeWelcomePopup(settings?.welcomePopup),
     updatedAt: settings?.updatedAt || null,
   };
 }

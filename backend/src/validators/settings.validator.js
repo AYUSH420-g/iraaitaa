@@ -47,3 +47,22 @@ export const addCustomTagSchema = z.object({
 });
 
 export const deleteCustomTagSchema = addCustomTagSchema;
+
+export const updateWelcomePopupSchema = z
+  .object({
+    isEnabled: z.boolean().default(true),
+    imageUrl: z.preprocess(
+      (val) => (typeof val === "string" ? val.trim() : ""),
+      z.string().max(1000, "Image URL must be at most 1000 characters")
+    ),
+  })
+  .superRefine((data, ctx) => {
+    if (data.imageUrl && !isValidSafeImageUrl(data.imageUrl)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["imageUrl"],
+        message:
+          "Image URL must be an uploaded image (/uploads/...), site image (/images/...), or valid http(s) URL",
+      });
+    }
+  });

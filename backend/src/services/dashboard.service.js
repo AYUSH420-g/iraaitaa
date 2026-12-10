@@ -8,6 +8,7 @@ import { Event } from "../models/Event.model.js";
 import {
   normalizeHeroImages,
   normalizeTagList,
+  normalizeWelcomePopup,
   SiteSettings,
 } from "../models/SiteSettings.model.js";
 import { safeRemoveLocalUpload } from "./upload.service.js";
@@ -75,6 +76,7 @@ export async function getAdminSiteSettings() {
         "Our storefront is currently undergoing scheduled maintenance. Please check back shortly.",
       heroImages: normalizeHeroImages(),
       customProductTags: [],
+      welcomePopup: normalizeWelcomePopup(),
       updatedBy: null,
       updatedByAdmin: null,
       updatedAt: null,
@@ -87,6 +89,7 @@ export async function getAdminSiteSettings() {
     maintenanceMessage: settings.maintenanceMessage,
     heroImages: normalizeHeroImages(settings.heroImages),
     customProductTags: normalizeTagList(settings.customProductTags),
+    welcomePopup: normalizeWelcomePopup(settings.welcomePopup),
     updatedBy: settings.updatedBy ? String(settings.updatedBy._id) : null,
     updatedByAdmin: settings.updatedBy
       ? { id: String(settings.updatedBy._id), email: settings.updatedBy.email }
@@ -321,5 +324,51 @@ export async function deleteCustomProductTag({ tag }, { admin }) {
 
   return {
     customProductTags: normalizeTagList(updated.customProductTags),
+  };
+}
+
+/**
+ * Updates the storefront welcome popup image URL and enabled state.
+ */
+export async function updateWelcomePopup({ isEnabled, imageUrl }, { admin }) {
+  const existing = await SiteSettings.findOne({ key: "global" }).lean();
+  const previousUrl = existing?.welcomePopup?.imageUrl || "";
+  const nextPopup = normalizeWelcomePopup({ isEnabled, imageUrl });
+
+  const updated = await SiteSettings.findOneAndUpdate(
+    { key: "global" },
+    {
+      $set: {
+        welcomePopup: nextPopup,
+        updatedBy: admin.id,
+      },
+    },
+    { new: true, upsert: true, setDefaultsOnInsert: true }
+  );
+
+  if (
+    previousUrl &&
+    previousUrl.startsWith("/uploads/") &&
+    previousUrl !== nextPopup.imageUrl
+  ) {
+    const heroUses = normalizeHeroImages(existing?.heroImages).some(
+      (img) => img.imageUrl === previousUrl
+    );
+    const usedByProduct = await ProductImage.exists({ imageUrl: previousUrl });
+    if (!heroUses && !usedByProduct) {
+      await safeRemoveLocalUpload(previousUrl);
+    }
+  }
+
+  await recordAuditLog({
+    adminId: admin.id,
+    action: "WELCOME_POPUP_UPDATED",
+    entityType: "SiteSettings",
+    entityId: String(updated._id),
+    details: nextPopup,
+  });
+
+  return {
+    welcomePopup: normalizeWelcomePopup(updated.welcomePopup),
   };
 }

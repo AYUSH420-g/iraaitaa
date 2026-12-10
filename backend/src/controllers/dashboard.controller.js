@@ -5,12 +5,14 @@ import {
   getDashboardSummary,
   updateHeroImages,
   updateSiteStatus,
+  updateWelcomePopup,
 } from "../services/dashboard.service.js";
 import {
   addCustomTagSchema,
   deleteCustomTagSchema,
   updateHeroImagesSchema,
   updateSiteStatusSchema,
+  updateWelcomePopupSchema,
 } from "../validators/settings.validator.js";
 
 export async function getDashboard(_req, res, next) {
@@ -87,6 +89,21 @@ export async function removeCustomTag(req, res, next) {
   try {
     const parsed = deleteCustomTagSchema.parse(req.body);
     const updated = await deleteCustomProductTag(parsed, {
+      admin: req.admin,
+    });
+    return res.status(200).json({
+      success: true,
+      data: updated,
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function patchWelcomePopup(req, res, next) {
+  try {
+    const parsed = updateWelcomePopupSchema.parse(req.body);
+    const updated = await updateWelcomePopup(parsed, {
       admin: req.admin,
     });
     return res.status(200).json({

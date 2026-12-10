@@ -18,6 +18,7 @@ export async function getSiteSettings({ signal } = {}) {
     isSiteOnline: true,
     maintenanceMessage: "",
     heroImages: normalizeHeroImages(),
+    welcomePopup: { isEnabled: false, imageUrl: "" },
   };
 
   try {
@@ -43,6 +44,7 @@ export async function getSiteSettings({ signal } = {}) {
     benefits: brandBenefitsData,
     gallery: galleryFeedData,
     heroImages: remoteStatus.heroImages,
+    welcomePopup: remoteStatus.welcomePopup || { isEnabled: false, imageUrl: "" },
     siteStatus: remoteStatus,
   };
 }

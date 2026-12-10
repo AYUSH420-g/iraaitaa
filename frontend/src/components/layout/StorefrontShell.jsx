@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { CartProvider } from "@/context/CartContext";
 import LazyCartDrawer from "@/components/cart/LazyCartDrawer";
+import WelcomePopup from "@/components/layout/WelcomePopup";
 
 export default function StorefrontShell({ header, footer, children }) {
   const pathname = usePathname();
@@ -27,6 +28,7 @@ export default function StorefrontShell({ header, footer, children }) {
       </div>
       {footer}
       <LazyCartDrawer />
+      <WelcomePopup />
     </CartProvider>
   );
 }

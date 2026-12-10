@@ -36,6 +36,13 @@ export function normalizeHeroImages(heroImages) {
   });
 }
 
+export function normalizeWelcomePopup(popup) {
+  const imageUrl =
+    typeof popup?.imageUrl === "string" ? popup.imageUrl.trim() : "";
+  const isEnabled = Boolean(popup?.isEnabled) && Boolean(imageUrl);
+  return { isEnabled, imageUrl };
+}
+
 export function normalizeTagList(tags) {
   if (!Array.isArray(tags)) return [];
   const seen = new Set();
@@ -92,6 +99,17 @@ const siteSettingsSchema = new mongoose.Schema(
     customProductTags: {
       type: [String],
       default: [],
+    },
+    welcomePopup: {
+      isEnabled: {
+        type: Boolean,
+        default: false,
+      },
+      imageUrl: {
+        type: String,
+        default: "",
+        trim: true,
+      },
     },
     updatedBy: {
       type: mongoose.Schema.Types.ObjectId,

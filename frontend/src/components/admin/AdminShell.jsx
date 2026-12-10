@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   Layers,
   LogOut,
+  Megaphone,
   Menu,
   Package,
   Power,
@@ -26,6 +27,7 @@ const NAV_ITEMS = [
   { label: "Categories", href: "/admin/categories", icon: FolderTree },
   { label: "Subcategories", href: "/admin/subcategories", icon: Layers },
   { label: "Events", href: "/admin/events", icon: Calendar },
+  { label: "Popup", href: "/admin/popup", icon: Megaphone },
   { label: "Home Banners", href: "/admin/home-banners", icon: Images },
   { label: "Website Settings", href: "/admin/settings", icon: Settings },
 ];

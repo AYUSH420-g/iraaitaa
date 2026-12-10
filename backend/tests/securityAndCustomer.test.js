@@ -25,11 +25,16 @@ let testSubcategoryId;
 let activeProduct;
 let inactiveProduct;
 let originalCustomTags = [];
+let originalWelcomePopup = null;
 
 test.before(async () => {
   await connectDatabase();
   const existingSettings = await SiteSettings.findOne({ key: "global" }).lean();
   originalCustomTags = existingSettings?.customProductTags || [];
+  originalWelcomePopup = existingSettings?.welcomePopup || {
+    isEnabled: false,
+    imageUrl: "",
+  };
   const app = createApp();
   server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -171,7 +176,12 @@ test.after(async () => {
   }
   await SiteSettings.findOneAndUpdate(
     { key: "global" },
-    { $set: { customProductTags: originalCustomTags } }
+    {
+      $set: {
+        customProductTags: originalCustomTags,
+        welcomePopup: originalWelcomePopup,
+      },
+    }
   ).catch(() => {});
 
   if (server) {
@@ -254,6 +264,58 @@ test("Customer module: public catalog, category, product detail, events, and sit
   const afterDelSlugRes = await fetch(`${baseUrl}/api/products/${activeProduct.slug}`);
   const afterDelSlugBody = await afterDelSlugRes.json();
   assert.deepEqual(afterDelSlugBody.data.customTags, ["Anti-Tarnish"]);
+
+  // Test welcome popup update, unsafe URL rejection, public exposure, and clear
+  const badPopupRes = await fetch(`${baseUrl}/api/admin/settings/popup`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: cookiePair,
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify({ isEnabled: true, imageUrl: "javascript:alert(1)" }),
+  });
+  assert.equal(badPopupRes.status, 400);
+
+  const okPopupRes = await fetch(`${baseUrl}/api/admin/settings/popup`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: cookiePair,
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify({
+      isEnabled: true,
+      imageUrl: "/images/hero-main.jpg",
+    }),
+  });
+  assert.equal(okPopupRes.status, 200);
+  const okPopupBody = await okPopupRes.json();
+  assert.deepEqual(okPopupBody.data.welcomePopup, {
+    isEnabled: true,
+    imageUrl: "/images/hero-main.jpg",
+  });
+
+  const pubWithPopup = await (await fetch(`${baseUrl}/api/site-settings`)).json();
+  assert.deepEqual(pubWithPopup.data.welcomePopup, {
+    isEnabled: true,
+    imageUrl: "/images/hero-main.jpg",
+  });
+
+  const clearPopupRes = await fetch(`${baseUrl}/api/admin/settings/popup`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: cookiePair,
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify({ isEnabled: false, imageUrl: "" }),
+  });
+  assert.equal(clearPopupRes.status, 200);
+  assert.deepEqual((await clearPopupRes.json()).data.welcomePopup, {
+    isEnabled: false,
+    imageUrl: "",
+  });
 
   const settingsBody = await settingsRes.json();
   assert.equal(typeof settingsBody.data.isSiteOnline, "boolean");
