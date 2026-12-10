@@ -584,7 +584,7 @@ export default function ProductForm({
                 key={`${img.imageUrl}-${index}`}
                 className="flex flex-col gap-3 border border-gray-200 p-3"
               >
-                <div className="relative aspect-[5/3] w-full overflow-hidden border border-gray-200 bg-gray-100">
+                <div className="relative aspect-[4/5] w-full overflow-hidden border border-gray-200 bg-gray-100 lg:aspect-[9/10]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={img.imageUrl}

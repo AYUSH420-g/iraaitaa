@@ -184,15 +184,15 @@ async function ProductDetailContent({ product }) {
         <Container className="pb-16">
           <Breadcrumbs items={breadcrumbItems} />
 
-          <div className="mt-4 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
-            <div className="lg:col-span-6">
+          <div className="mx-auto mt-4 grid w-full max-w-[1030px] grid-cols-1 gap-6 md:grid-cols-[minmax(0,588fr)_minmax(0,660fr)] md:items-start md:gap-[clamp(24px,5vw,72px)]">
+            <div>
               <ProductGallery
                 images={product.images}
                 productName={product.name}
               />
             </div>
 
-            <div className="lg:col-span-6">
+            <div>
               <div className="flex flex-wrap items-center gap-2">
                 {product.category ? (
                   <span className="text-xs font-medium uppercase tracking-[0.18em] text-gold-text">
@@ -299,7 +299,7 @@ async function ProductDetailContent({ product }) {
               >
                 You May Also Like
               </h2>
-              <div className="mt-8 grid grid-cols-2 gap-3.5 sm:gap-5 md:grid-cols-4">
+              <div className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-x-3 lg:gap-y-6">
                 {relatedProducts.map((rel) => (
                   <ProductCard key={rel.id} product={rel} />
                 ))}
@@ -328,9 +328,9 @@ export default async function ProductDetailPage({ params }) {
     <Suspense
       fallback={
         <Container className="py-16">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-            <Skeleton className="aspect-[5/3] w-full lg:col-span-6" />
-            <Skeleton className="h-96 w-full lg:col-span-6" />
+          <div className="mx-auto grid w-full max-w-[1030px] grid-cols-1 gap-6 md:grid-cols-[minmax(0,588fr)_minmax(0,660fr)] md:items-start md:gap-[clamp(24px,5vw,72px)]">
+            <Skeleton className="aspect-square w-full" />
+            <Skeleton className="h-96 w-full" />
           </div>
         </Container>
       }

@@ -55,7 +55,7 @@ async function SearchResultsContent({ searchParams }) {
           </Button>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-2 gap-3.5 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-x-3 lg:gap-y-6">
           {results.items.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
@@ -85,11 +85,11 @@ export default function SearchPage({ searchParams }) {
 
         <Suspense
           fallback={
-            <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-              <Skeleton className="aspect-[5/3] w-full" />
-              <Skeleton className="aspect-[5/3] w-full" />
-              <Skeleton className="aspect-[5/3] w-full" />
-              <Skeleton className="aspect-[5/3] w-full" />
+            <div className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-x-3 lg:gap-y-6">
+              <Skeleton className="aspect-[4/5] w-full lg:aspect-[9/10]" />
+              <Skeleton className="aspect-[4/5] w-full lg:aspect-[9/10]" />
+              <Skeleton className="aspect-[4/5] w-full lg:aspect-[9/10]" />
+              <Skeleton className="aspect-[4/5] w-full lg:aspect-[9/10]" />
             </div>
           }
         >

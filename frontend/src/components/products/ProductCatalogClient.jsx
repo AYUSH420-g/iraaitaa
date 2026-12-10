@@ -353,13 +353,13 @@ export default function ProductCatalogClient({
 
         {/* Product Grid */}
         {isLoading ? (
-          <div className="mt-6 grid grid-cols-2 gap-3.5 sm:gap-5 md:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, idx) => (
+          <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 xl:gap-x-3 xl:gap-y-6">
+            {Array.from({ length: 8 }).map((_, idx) => (
               <div
                 key={idx}
                 className="border border-border-subtle bg-surface p-3"
               >
-                <Skeleton className="aspect-[5/3] w-full" />
+                <Skeleton className="aspect-[4/5] w-full lg:aspect-[9/10]" />
                 <Skeleton className="mt-3 h-4 w-20" />
                 <Skeleton className="mt-2 h-4 w-full" />
               </div>
@@ -386,7 +386,7 @@ export default function ProductCatalogClient({
             ) : null}
           </div>
         ) : (
-          <div className="mt-6 grid grid-cols-2 gap-3.5 sm:gap-5 md:grid-cols-3">
+          <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 xl:gap-x-3 xl:gap-y-6">
             {items.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
@@ -395,13 +395,13 @@ export default function ProductCatalogClient({
 
         {/* Loading More Skeletons */}
         {isLoadingMore ? (
-          <div className="mt-5 grid grid-cols-2 gap-3.5 sm:gap-5 md:grid-cols-3">
-            {Array.from({ length: 3 }).map((_, idx) => (
+          <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 xl:gap-x-3 xl:gap-y-6">
+            {Array.from({ length: 4 }).map((_, idx) => (
               <div
                 key={idx}
                 className="border border-border-subtle bg-surface p-3"
               >
-                <Skeleton className="aspect-[5/3] w-full" />
+                <Skeleton className="aspect-[4/5] w-full lg:aspect-[9/10]" />
                 <Skeleton className="mt-3 h-4 w-24" />
               </div>
             ))}

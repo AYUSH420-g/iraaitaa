@@ -93,9 +93,9 @@ async function ProductsCatalogLoader({ searchParams }) {
 
 function CatalogFallback() {
   return (
-    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 xl:gap-x-3 xl:gap-y-6">
       {Array.from({ length: 8 }).map((_, idx) => (
-        <Skeleton key={idx} className="aspect-[5/3] w-full" />
+        <Skeleton key={idx} className="aspect-[4/5] w-full lg:aspect-[9/10]" />
       ))}
     </div>
   );

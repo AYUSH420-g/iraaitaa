@@ -71,12 +71,12 @@ export default function ProductCard({ product, priority = false }) {
     <article className="group flex h-full flex-col border border-border-subtle bg-surface transition-colors duration-200 hover:border-border-strong">
       <Link
         href={detailHref}
-        className="relative block aspect-[5/3] w-full overflow-hidden bg-bg-secondary"
+        className="relative block aspect-[4/5] w-full overflow-hidden bg-bg-secondary lg:aspect-[9/10]"
       >
         <ProductImage
           src={primaryImage?.url}
           alt={primaryImage?.alt || product.name}
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+          sizes="(max-width: 639px) calc(50vw - 20px), (max-width: 1279px) calc(33vw - 24px), 260px"
           priority={priority}
           className={`transition-all duration-500 ${
             secondaryImage
@@ -89,7 +89,7 @@ export default function ProductCard({ product, priority = false }) {
           <ProductImage
             src={secondaryImage.url}
             alt={secondaryImage.alt || `${product.name} alternate view`}
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            sizes="(max-width: 639px) calc(50vw - 20px), (max-width: 1279px) calc(33vw - 24px), 260px"
             className="opacity-0 transition-all duration-500 group-hover:scale-[1.03] group-hover:opacity-100"
           />
         ) : null}

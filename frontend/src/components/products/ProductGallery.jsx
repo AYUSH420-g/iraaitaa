@@ -35,12 +35,12 @@ export default function ProductGallery({ images = [], productName }) {
   }, [zoomOpen, safeImages.length]);
 
   return (
-    <div className="space-y-4">
-      <div className="relative aspect-[5/3] w-full overflow-hidden border border-border-subtle bg-bg-secondary">
+    <div className="space-y-3 sm:space-y-4">
+      <div className="relative aspect-square w-full overflow-hidden border border-border-subtle bg-bg-secondary">
         <ProductImage
           src={activeImage.url}
           alt={activeImage.alt || productName}
-          sizes="(max-width: 1024px) 100vw, 50vw"
+          sizes="(max-width: 767px) 100vw, (max-width: 1279px) 45vw, 480px"
           priority
         />
 
@@ -70,7 +70,7 @@ export default function ProductGallery({ images = [], productName }) {
                 onClick={() => setSelectedIndex(index)}
                 aria-label={`View image ${index + 1} of ${safeImages.length}`}
                 aria-pressed={isSelected}
-                className={`relative aspect-[5/3] overflow-hidden border transition-colors ${
+                className={`relative aspect-square overflow-hidden border transition-colors ${
                   isSelected
                     ? "border-ink ring-1 ring-ink"
                     : "border-border-subtle opacity-75 hover:opacity-100"

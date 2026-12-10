@@ -49,12 +49,12 @@ export default function ProductActions({ product }) {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <button
           type="button"
           onClick={handleAddToCart}
           disabled={isOutOfStock}
-          className={`inline-flex min-h-12 flex-1 items-center justify-center gap-2 border px-6 text-xs font-medium uppercase tracking-[0.14em] transition-colors ${
+          className={`inline-flex min-h-12 min-w-[190px] flex-1 items-center justify-center gap-2 whitespace-nowrap border px-6 text-xs font-medium uppercase tracking-[0.14em] transition-colors ${
             isOutOfStock
               ? "cursor-not-allowed border-border-subtle bg-bg-secondary text-muted"
               : "border-ink bg-ink text-bg-primary hover:border-gold hover:bg-gold hover:text-ink"
