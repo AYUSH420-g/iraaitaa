@@ -120,7 +120,7 @@ export default function AdminPopupClient({ initialPopup }) {
 
       <form
         onSubmit={handleSubmit}
-        className="max-w-2xl space-y-5 border border-gray-200 bg-white p-6"
+        className="max-w-2xl space-y-5 border border-gray-200 bg-white p-4 sm:p-6"
       >
         <div>
           <label
@@ -129,7 +129,7 @@ export default function AdminPopupClient({ initialPopup }) {
           >
             Popup Image URL
           </label>
-          <div className="mt-1.5 flex flex-wrap gap-2">
+          <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
             <input
               id="popup-image-url"
               type="text"
@@ -141,10 +141,10 @@ export default function AdminPopupClient({ initialPopup }) {
                 setError("");
               }}
               placeholder="https://... or /uploads/..."
-              className="h-10 min-w-[220px] flex-1 border border-gray-300 px-3 text-sm text-gray-900 focus:border-gray-900 focus:outline-none"
+              className="h-10 w-full flex-1 border border-gray-300 px-3 text-sm text-gray-900 focus:border-gray-900 focus:outline-none"
             />
             <label
-              className={`inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 border border-gray-300 bg-white px-3.5 text-xs font-medium text-gray-800 hover:border-gray-900 ${
+              className={`inline-flex h-10 w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 border border-gray-300 bg-white px-3.5 text-xs font-medium text-gray-800 hover:border-gray-900 sm:w-auto ${
                 isUploading || isSaving ? "pointer-events-none opacity-50" : ""
               }`}
             >
@@ -197,12 +197,12 @@ export default function AdminPopupClient({ initialPopup }) {
           </div>
         ) : null}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 pt-4">
+        <div className="flex flex-col-reverse gap-3 border-t border-gray-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
           <button
             type="button"
             disabled={isSaving || isUploading || !imageUrl.trim()}
             onClick={handleClear}
-            className="inline-flex h-10 items-center gap-1.5 border border-red-200 bg-white px-4 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-40"
+            className="inline-flex h-10 w-full items-center justify-center gap-1.5 border border-red-200 bg-white px-4 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-40 sm:w-auto"
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
             <span>Remove Popup</span>
@@ -211,7 +211,7 @@ export default function AdminPopupClient({ initialPopup }) {
           <button
             type="submit"
             disabled={isSaving || isUploading}
-            className="inline-flex h-10 items-center gap-2 bg-gray-900 px-5 text-xs font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+            className="inline-flex h-10 w-full items-center justify-center gap-2 bg-gray-900 px-5 text-xs font-medium text-white hover:bg-gray-800 disabled:opacity-50 sm:w-auto"
           >
             <Save className="h-4 w-4" aria-hidden="true" />
             <span>{isSaving ? "Saving..." : "Save Popup"}</span>

@@ -94,13 +94,13 @@ export default function ProductCard({ product, priority = false }) {
           />
         ) : null}
 
-        {/* Top-left GIVA-inspired clean ribbon badges */}
+        {/* Top-left clean ribbon badges */}
         {cardBadges.length > 0 ? (
-          <div className="pointer-events-none absolute top-2.5 left-2.5 flex flex-col items-start gap-1.5">
+          <div className="pointer-events-none absolute top-2 left-2 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1 sm:top-2.5 sm:left-2.5 sm:gap-1.5">
             {cardBadges.map((badge) => (
               <span
                 key={badge.label}
-                className={`px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] ${badge.tone}`}
+                className={`max-w-full truncate px-1.5 py-0.5 text-[9px] uppercase tracking-[0.1em] sm:px-2 sm:text-[10px] sm:tracking-[0.12em] ${badge.tone}`}
               >
                 {badge.label}
               </span>

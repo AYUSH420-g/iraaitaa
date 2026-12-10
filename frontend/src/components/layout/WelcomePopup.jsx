@@ -110,7 +110,7 @@ export default function WelcomePopup({ initialPopup = null }) {
           type="button"
           onClick={handleDismiss}
           aria-label="Close popup"
-          className="absolute top-2.5 right-2.5 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-900 shadow-lg transition-colors hover:bg-gray-100"
+          className="absolute top-2 right-2 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-900 shadow-lg transition-colors hover:bg-gray-100 sm:top-2.5 sm:right-2.5"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

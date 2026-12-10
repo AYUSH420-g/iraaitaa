@@ -779,8 +779,8 @@ export default function ProductForm({
           </div>
 
           {showCustomTagInput ? (
-            <div className="mt-3 flex flex-wrap items-start gap-2 border border-gray-200 bg-gray-50 p-3">
-              <div className="min-w-[200px] flex-1">
+            <div className="mt-3 flex flex-col gap-2 border border-gray-200 bg-gray-50 p-3 sm:flex-row sm:items-start">
+              <div className="w-full sm:flex-1">
                 <label htmlFor="custom-tag-input" className="sr-only">
                   New custom tag name
                 </label>
@@ -810,7 +810,7 @@ export default function ProductForm({
                 type="button"
                 onClick={handleCreateCustomTag}
                 disabled={isAddingTag}
-                className="inline-flex h-9 items-center bg-gray-900 px-3.5 text-xs font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+                className="inline-flex h-9 w-full items-center justify-center bg-gray-900 px-3.5 text-xs font-medium text-white hover:bg-gray-800 disabled:opacity-50 sm:w-auto"
               >
                 {isAddingTag ? "Creating..." : "Create Tag"}
               </button>

@@ -10,10 +10,10 @@ export default function HeroSection({ heroImages }) {
       aria-label="Featured jewellery campaign"
       className="relative overflow-hidden border-b border-border-subtle bg-bg-secondary"
     >
-      <div className="relative min-h-[290px] w-full sm:min-h-[480px] lg:min-h-[600px]">
+      <div className="relative min-h-[320px] w-full sm:min-h-[480px] lg:min-h-[600px]">
         <HeroSlider images={heroImages} />
 
-        <Container className="pointer-events-none relative z-10 flex min-h-[290px] items-center py-8 sm:min-h-[480px] sm:py-14 lg:min-h-[600px]">
+        <Container className="pointer-events-none relative z-10 flex min-h-[320px] items-center pt-8 pb-12 sm:min-h-[480px] sm:py-14 lg:min-h-[600px]">
           <div className="pointer-events-auto max-w-xl text-surface">
             <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-bg-secondary sm:text-xs sm:tracking-[0.24em]">
               {siteConfig.brand.tagline}
