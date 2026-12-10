@@ -49,8 +49,6 @@ export default function ProductCatalogClient({
     subcategory: initialFilters.subcategory || "",
     minPrice: initialFilters.minPrice || "",
     maxPrice: initialFilters.maxPrice || "",
-    metal: initialFilters.metal || "",
-    purity: initialFilters.purity || "",
     availability: initialFilters.availability || "",
     sort: initialFilters.sort || "featured",
     query: initialFilters.query || "",
@@ -65,9 +63,6 @@ export default function ProductCatalogClient({
       totalPages: 1,
       hasMore: false,
     }
-  );
-  const [facets, setFacets] = useState(
-    initialData.facets || { metals: [], purities: [] }
   );
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -94,8 +89,6 @@ export default function ProductCatalogClient({
     }
     if (nextFilters.minPrice) params.set("minPrice", nextFilters.minPrice);
     if (nextFilters.maxPrice) params.set("maxPrice", nextFilters.maxPrice);
-    if (nextFilters.metal) params.set("metal", nextFilters.metal);
-    if (nextFilters.purity) params.set("purity", nextFilters.purity);
     if (nextFilters.availability) {
       params.set("availability", nextFilters.availability);
     }
@@ -136,8 +129,6 @@ export default function ProductCatalogClient({
         subcategory: nextFilters.subcategory || undefined,
         minPrice: Number.isFinite(parsedMin) ? parsedMin : undefined,
         maxPrice: Number.isFinite(parsedMax) ? parsedMax : undefined,
-        metal: nextFilters.metal || undefined,
-        purity: nextFilters.purity || undefined,
         availability: nextFilters.availability || undefined,
         query: nextFilters.query || undefined,
         sort: nextFilters.sort || "featured",
@@ -159,9 +150,6 @@ export default function ProductCatalogClient({
       }
 
       setPagination(data.pagination);
-      if (data.facets) {
-        setFacets(data.facets);
-      }
     } catch (err) {
       if (err?.name === "AbortError") return;
       if (reqId !== requestCounterRef.current) return;
@@ -194,8 +182,6 @@ export default function ProductCatalogClient({
       subcategory: lockedSubcategory ? filters.subcategory : "",
       minPrice: "",
       maxPrice: "",
-      metal: "",
-      purity: "",
       availability: "",
       sort: "featured",
       query: filters.query || "",
@@ -252,20 +238,6 @@ export default function ProductCatalogClient({
       patch: { maxPrice: "" },
     });
   }
-  if (filters.metal) {
-    activeChips.push({
-      key: "metal",
-      label: filters.metal,
-      patch: { metal: "" },
-    });
-  }
-  if (filters.purity) {
-    activeChips.push({
-      key: "purity",
-      label: `Purity: ${filters.purity}`,
-      patch: { purity: "" },
-    });
-  }
   if (filters.availability) {
     activeChips.push({
       key: "availability",
@@ -286,7 +258,6 @@ export default function ProductCatalogClient({
             filters={filters}
             categories={categories}
             subcategories={visibleSubcategories}
-            facets={facets}
             lockedCategory={lockedCategory}
             lockedSubcategory={lockedSubcategory}
             onChange={updateFilters}
@@ -514,7 +485,6 @@ export default function ProductCatalogClient({
               filters={filters}
               categories={categories}
               subcategories={visibleSubcategories}
-              facets={facets}
               lockedCategory={lockedCategory}
               lockedSubcategory={lockedSubcategory}
               onChange={updateFilters}

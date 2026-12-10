@@ -32,7 +32,7 @@ export default function ProductActions({ product }) {
       if (navigator.share) {
         await navigator.share({
           title: product.name,
-          text: product.shortDescription || product.name,
+          text: product.name,
           url: shareUrl,
         });
         setShareStatus("Shared");

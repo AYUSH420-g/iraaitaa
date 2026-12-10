@@ -98,6 +98,11 @@ const baseProductFields = {
   isBestSeller: z.boolean().default(false),
   isTopRated: z.boolean().default(false),
   isTrending: z.boolean().default(false),
+  customTags: z
+    .array(z.string().trim().min(1).max(40))
+    .max(20)
+    .optional()
+    .default([]),
   displayOrder: z.coerce.number().int().min(0).default(0),
   seoTitle: optionalTrimmedString(255),
   metaDescription: optionalTrimmedString(500),

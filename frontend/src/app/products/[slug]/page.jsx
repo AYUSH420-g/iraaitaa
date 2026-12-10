@@ -57,26 +57,18 @@ export async function generateMetadata({ params }) {
 
   const canonical = ROUTES.PRODUCT_DETAIL(product.slug);
   const primaryImage = product.images?.[0];
-  const rawTitle = product.seoTitle || product.name;
-  const brandSuffix = `| ${siteConfig.brand.name}`;
-  const title = rawTitle.endsWith(brandSuffix)
-    ? { absolute: rawTitle }
-    : rawTitle;
-  const description =
-    product.metaDescription || product.shortDescription || product.description;
+  const rawTitle = product.name;
+  const description = product.description;
 
   const productKeywords = [
     product.name,
     product.category?.name,
     product.subcategory?.name,
-    product.metalType,
-    product.purity,
-    product.gemstone,
     `${product.name} ${siteConfig.brand.name}`,
   ].filter(Boolean);
 
   return buildPageMetadata({
-    title,
+    title: rawTitle,
     description,
     canonical,
     keywords: productKeywords,
@@ -105,11 +97,18 @@ async function ProductDetailContent({ product }) {
     rawStockQty <= 10
       ? rawStockQty
       : null;
+  const customProductTags = Array.isArray(product.customTags)
+    ? product.customTags
+        .filter((tag) => typeof tag === "string" && tag.trim())
+        .map((tag) => ({ label: tag.trim(), variant: "dark" }))
+    : [];
+
   const productTags = [
     product.isNewArrival ? { label: "New Arrival", variant: "dark" } : null,
     product.isBestSeller ? { label: "Best Seller", variant: "dark" } : null,
     product.isTopRated ? { label: "Top Rated", variant: "gold" } : null,
     product.isTrending ? { label: "Trending", variant: "dark" } : null,
+    ...customProductTags,
   ].filter(Boolean);
 
   const breadcrumbItems = [];
@@ -127,17 +126,6 @@ async function ProductDetailContent({ product }) {
   }
   breadcrumbItems.push({ label: product.name });
 
-  const specifications = [
-    { label: "SKU", value: product.sku },
-    { label: "Category", value: product.category?.name },
-    { label: "Subcategory", value: product.subcategory?.name },
-    { label: "Metal Type", value: product.metalType },
-    { label: "Purity", value: product.purity },
-    { label: "Approx. Weight", value: product.weight },
-    { label: "Dimensions / Size", value: product.size },
-    { label: "Gemstone", value: product.gemstone },
-  ].filter((spec) => Boolean(spec.value));
-
   const productSchema = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -145,7 +133,6 @@ async function ProductDetailContent({ product }) {
     sku: product.sku,
     description: product.description,
     ...(product.category?.name ? { category: product.category.name } : {}),
-    ...(product.metalType ? { material: product.metalType } : {}),
     image: (product.images || []).map((img) => toAbsoluteUrl(img.url)),
     brand: {
       "@type": "Brand",
@@ -267,28 +254,6 @@ async function ProductDetailContent({ product }) {
                 <ProductActions product={product} />
               </div>
 
-              <section className="mt-10" aria-labelledby="specs-heading">
-                <h2
-                  id="specs-heading"
-                  className="font-serif text-xl font-normal text-ink"
-                >
-                  Piece Specifications
-                </h2>
-                <dl className="mt-4 divide-y divide-border-subtle border-y border-border-subtle">
-                  {specifications.map((spec) => (
-                    <div
-                      key={spec.label}
-                      className="flex items-center justify-between gap-4 py-3 text-sm"
-                    >
-                      <dt className="text-muted">{spec.label}</dt>
-                      <dd className="text-right font-medium text-ink">
-                        {spec.value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-
               <section
                 className="mt-8 border border-border-subtle bg-bg-secondary/55 p-5 sm:p-6"
                 aria-labelledby="care-heading"
@@ -299,26 +264,20 @@ async function ProductDetailContent({ product }) {
                 >
                   Jewellery Care Guide
                 </h2>
-                {product.careInstructions ? (
-                  <p className="mt-3 text-xs leading-relaxed text-muted sm:text-sm">
-                    {product.careInstructions}
-                  </p>
-                ) : (
-                  <ul className="mt-3 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-muted sm:text-sm">
-                    <li>
-                      Store individually in your lined Iraaitaa keepsake pouch
-                      away from direct moisture and heat.
-                    </li>
-                    <li>
-                      Apply perfumes, lotions, and hairspray before putting on
-                      fine gold, silver, or pearl jewellery.
-                    </li>
-                    <li>
-                      Gently wipe with a soft dry microfibre cloth after wear to
-                      preserve surface lustre.
-                    </li>
-                  </ul>
-                )}
+                <ul className="mt-3 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-muted sm:text-sm">
+                  <li>
+                    Store individually in your lined Iraaitaa keepsake pouch
+                    away from direct moisture and heat.
+                  </li>
+                  <li>
+                    Apply perfumes, lotions, and hairspray before putting on
+                    fine gold, silver, or pearl jewellery.
+                  </li>
+                  <li>
+                    Gently wipe with a soft dry microfibre cloth after wear to
+                    preserve surface lustre.
+                  </li>
+                </ul>
               </section>
             </div>
           </div>

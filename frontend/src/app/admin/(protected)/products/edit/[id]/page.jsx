@@ -15,10 +15,11 @@ export const metadata = {
 export default async function AdminEditProductPage({ params }) {
   const { id } = await params;
 
-  const [product, categories, subcategories] = await Promise.all([
+  const [product, categories, subcategories, settings] = await Promise.all([
     fetchAdminBackendServer(`/api/admin/products/${encodeURIComponent(id)}`),
     fetchAdminBackendServer("/api/admin/categories"),
     fetchAdminBackendServer("/api/admin/subcategories"),
+    fetchAdminBackendServer("/api/admin/settings"),
   ]);
 
   if (!product) {
@@ -31,6 +32,7 @@ export default async function AdminEditProductPage({ params }) {
       initialProduct={product}
       categories={categories || []}
       subcategories={subcategories || []}
+      availableCustomTags={settings?.customProductTags || []}
     />
   );
 }

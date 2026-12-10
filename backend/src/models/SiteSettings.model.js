@@ -36,6 +36,23 @@ export function normalizeHeroImages(heroImages) {
   });
 }
 
+export function normalizeTagList(tags) {
+  if (!Array.isArray(tags)) return [];
+  const seen = new Set();
+  const result = [];
+  for (const raw of tags) {
+    if (typeof raw !== "string") continue;
+    const cleaned = raw.replace(/\s+/g, " ").trim().slice(0, 40);
+    if (!cleaned) continue;
+    const key = cleaned.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(cleaned);
+    if (result.length >= 50) break;
+  }
+  return result;
+}
+
 const heroImageSchema = new mongoose.Schema(
   {
     imageUrl: {
@@ -71,6 +88,10 @@ const siteSettingsSchema = new mongoose.Schema(
     heroImages: {
       type: [heroImageSchema],
       default: () => DEFAULT_HERO_IMAGES.map((item) => ({ ...item })),
+    },
+    customProductTags: {
+      type: [String],
+      default: [],
     },
     updatedBy: {
       type: mongoose.Schema.Types.ObjectId,

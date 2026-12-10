@@ -3,6 +3,7 @@ import {
   getSettings,
   patchHeroImages,
   patchSiteStatus,
+  postCustomTag,
 } from "../controllers/dashboard.controller.js";
 import { requireAdminAuth } from "../middleware/auth.middleware.js";
 import { requireCsrfProtection } from "../middleware/csrf.middleware.js";
@@ -14,5 +15,6 @@ router.use(requireAdminAuth);
 router.get("/", getSettings);
 router.patch("/site-status", requireCsrfProtection, patchSiteStatus);
 router.patch("/hero-images", requireCsrfProtection, patchHeroImages);
+router.post("/custom-tags", requireCsrfProtection, postCustomTag);
 
 export default router;

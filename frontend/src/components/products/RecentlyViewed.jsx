@@ -58,13 +58,15 @@ export default function RecentlyViewed({ currentProduct }) {
         price: currentProduct.price,
         originalPrice: currentProduct.originalPrice,
         images: currentProduct.images?.slice(0, 2) || [],
-        metalType: currentProduct.metalType,
         availability: currentProduct.availability,
         stockQuantity: currentProduct.stockQuantity ?? null,
         isNewArrival: currentProduct.isNewArrival,
         isBestSeller: Boolean(currentProduct.isBestSeller),
         isTopRated: Boolean(currentProduct.isTopRated),
         isTrending: Boolean(currentProduct.isTrending),
+        customTags: Array.isArray(currentProduct.customTags)
+          ? currentProduct.customTags
+          : [],
         category: currentProduct.category,
       };
 

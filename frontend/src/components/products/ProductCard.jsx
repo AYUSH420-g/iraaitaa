@@ -32,6 +32,15 @@ export default function ProductCard({ product, priority = false }) {
       : null;
   const detailHref = ROUTES.PRODUCT_DETAIL(product.slug);
 
+  const customTagBadges = Array.isArray(product.customTags)
+    ? product.customTags
+        .filter((tag) => typeof tag === "string" && tag.trim())
+        .map((tag) => ({
+          label: tag.trim(),
+          tone: "bg-ink font-medium text-bg-primary",
+        }))
+    : [];
+
   const cardBadges = [
     product.isNewArrival
       ? { label: "New", tone: "bg-ink font-medium text-bg-primary" }
@@ -45,6 +54,7 @@ export default function ProductCard({ product, priority = false }) {
     product.isTrending
       ? { label: "Trending", tone: "bg-ink font-medium text-bg-primary" }
       : null,
+    ...customTagBadges,
     discountPct > 0
       ? { label: `${discountPct}% Off`, tone: "bg-gold font-semibold text-ink" }
       : null,

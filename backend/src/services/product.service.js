@@ -2,6 +2,10 @@ import { Category } from "../models/Category.model.js";
 import { Subcategory } from "../models/Subcategory.model.js";
 import { Product } from "../models/Product.model.js";
 import { ProductImage } from "../models/ProductImage.model.js";
+import {
+  normalizeTagList,
+  SiteSettings,
+} from "../models/SiteSettings.model.js";
 import { escapeRegex, isValidObjectId } from "../models/helpers.js";
 import { slugify } from "../utils/slug.js";
 import { recordAuditLog } from "../utils/audit.js";
@@ -53,6 +57,7 @@ function serializeProduct(product, images = []) {
     isBestSeller: product.isBestSeller,
     isTopRated: Boolean(product.isTopRated),
     isTrending: Boolean(product.isTrending),
+    customTags: normalizeTagList(product.customTags),
     displayOrder: product.displayOrder,
     seoTitle: product.seoTitle ?? null,
     metaDescription: product.metaDescription ?? null,
@@ -223,6 +228,20 @@ export async function getAdminProductById(id) {
   return serializeProduct(product, images);
 }
 
+async function syncCustomProductTags(tags, adminId) {
+  if (!tags?.length) return;
+  const existing = await SiteSettings.findOne({ key: "global" }).lean();
+  const merged = normalizeTagList([
+    ...(existing?.customProductTags || []),
+    ...tags,
+  ]);
+  await SiteSettings.findOneAndUpdate(
+    { key: "global" },
+    { $set: { customProductTags: merged, updatedBy: adminId } },
+    { upsert: true, setDefaultsOnInsert: true }
+  );
+}
+
 export async function createAdminProduct(data, adminId) {
   const resolvedSlug = data.slug ? slugify(data.slug) : slugify(data.name);
   if (!resolvedSlug) {
@@ -238,6 +257,7 @@ export async function createAdminProduct(data, adminId) {
 
   const { seoTitle, metaDescription } = resolveDefaultSeo(data);
   const images = normalizeImages(data.images, data.name);
+  const customTags = normalizeTagList(data.customTags);
 
   const created = await Product.create({
     categoryId: data.categoryId,
@@ -265,6 +285,7 @@ export async function createAdminProduct(data, adminId) {
     isBestSeller: data.isBestSeller,
     isTopRated: Boolean(data.isTopRated),
     isTrending: Boolean(data.isTrending),
+    customTags,
     displayOrder: data.displayOrder,
     seoTitle,
     metaDescription,
@@ -275,6 +296,8 @@ export async function createAdminProduct(data, adminId) {
       images.map((img) => ({ ...img, productId: created._id }))
     );
   }
+
+  await syncCustomProductTags(customTags, adminId);
 
   await recordAuditLog({
     adminId,
@@ -309,6 +332,7 @@ export async function updateAdminProduct(id, data, adminId) {
 
   const { seoTitle, metaDescription } = resolveDefaultSeo(data);
   const nextImages = normalizeImages(data.images, data.name);
+  const customTags = normalizeTagList(data.customTags);
 
   const oldImages = await ProductImage.find({ productId: id }).lean();
   const nextImageUrls = new Set(nextImages.map((img) => img.imageUrl));
@@ -341,11 +365,13 @@ export async function updateAdminProduct(id, data, adminId) {
   existing.isBestSeller = data.isBestSeller;
   existing.isTopRated = Boolean(data.isTopRated);
   existing.isTrending = Boolean(data.isTrending);
+  existing.customTags = customTags;
   existing.displayOrder = data.displayOrder;
   existing.seoTitle = seoTitle;
   existing.metaDescription = metaDescription;
 
   await existing.save();
+  await syncCustomProductTags(customTags, adminId);
 
   await ProductImage.deleteMany({ productId: id });
   if (nextImages.length) {

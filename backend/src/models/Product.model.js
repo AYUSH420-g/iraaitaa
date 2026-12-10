@@ -121,6 +121,10 @@ const productSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    customTags: {
+      type: [String],
+      default: [],
+    },
     displayOrder: {
       type: Number,
       default: 0,

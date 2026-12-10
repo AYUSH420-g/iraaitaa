@@ -116,8 +116,8 @@ export default function ProductsPage({ searchParams }) {
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
             Explore handcrafted 18K and 22K gold pieces alongside luminous 925
-            sterling silver silhouettes. Filter by metal, purity, price, or
-            category.
+            sterling silver silhouettes. Filter by category, availability, or
+            price.
           </p>
         </header>
 

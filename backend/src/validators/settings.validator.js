@@ -37,3 +37,11 @@ export const updateHeroImagesSchema = z.object({
     .array(heroImageItemSchema)
     .length(3, "Exactly 3 homepage slider images are required"),
 });
+
+export const addCustomTagSchema = z.object({
+  tag: z
+    .string({ required_error: "Tag name is required" })
+    .trim()
+    .min(1, "Tag name is required")
+    .max(40, "Tag name must be at most 40 characters"),
+});

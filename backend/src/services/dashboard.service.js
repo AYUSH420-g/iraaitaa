@@ -7,6 +7,7 @@ import { ProductImage } from "../models/ProductImage.model.js";
 import { Event } from "../models/Event.model.js";
 import {
   normalizeHeroImages,
+  normalizeTagList,
   SiteSettings,
 } from "../models/SiteSettings.model.js";
 import { safeRemoveLocalUpload } from "./upload.service.js";
@@ -73,6 +74,7 @@ export async function getAdminSiteSettings() {
       maintenanceMessage:
         "Our storefront is currently undergoing scheduled maintenance. Please check back shortly.",
       heroImages: normalizeHeroImages(),
+      customProductTags: [],
       updatedBy: null,
       updatedByAdmin: null,
       updatedAt: null,
@@ -84,6 +86,7 @@ export async function getAdminSiteSettings() {
     isSiteOnline: settings.isSiteOnline,
     maintenanceMessage: settings.maintenanceMessage,
     heroImages: normalizeHeroImages(settings.heroImages),
+    customProductTags: normalizeTagList(settings.customProductTags),
     updatedBy: settings.updatedBy ? String(settings.updatedBy._id) : null,
     updatedByAdmin: settings.updatedBy
       ? { id: String(settings.updatedBy._id), email: settings.updatedBy.email }
@@ -162,6 +165,7 @@ export async function updateSiteStatus(
     isSiteOnline: updated.isSiteOnline,
     maintenanceMessage: updated.maintenanceMessage,
     heroImages: normalizeHeroImages(updated.heroImages),
+    customProductTags: normalizeTagList(updated.customProductTags),
     updatedBy: updated.updatedBy ? String(updated.updatedBy._id) : null,
     updatedByAdmin: updated.updatedBy
       ? { id: String(updated.updatedBy._id), email: updated.updatedBy.email }
@@ -219,10 +223,43 @@ export async function updateHeroImages({ heroImages }, { admin }) {
     isSiteOnline: updated.isSiteOnline,
     maintenanceMessage: updated.maintenanceMessage,
     heroImages: normalizeHeroImages(updated.heroImages),
+    customProductTags: normalizeTagList(updated.customProductTags),
     updatedBy: updated.updatedBy ? String(updated.updatedBy._id) : null,
     updatedByAdmin: updated.updatedBy
       ? { id: String(updated.updatedBy._id), email: updated.updatedBy.email }
       : null,
     updatedAt: updated.updatedAt,
+  };
+}
+
+/**
+ * Adds a custom product card tag to SiteSettings.customProductTags.
+ */
+export async function addCustomProductTag({ tag }, { admin }) {
+  const existing = await SiteSettings.findOne({ key: "global" }).lean();
+  const currentTags = normalizeTagList(existing?.customProductTags);
+  const nextTags = normalizeTagList([...currentTags, tag]);
+
+  const updated = await SiteSettings.findOneAndUpdate(
+    { key: "global" },
+    {
+      $set: {
+        customProductTags: nextTags,
+        updatedBy: admin.id,
+      },
+    },
+    { new: true, upsert: true, setDefaultsOnInsert: true }
+  );
+
+  await recordAuditLog({
+    adminId: admin.id,
+    action: "CUSTOM_TAG_ADDED",
+    entityType: "SiteSettings",
+    entityId: String(updated._id),
+    details: { tag },
+  });
+
+  return {
+    customProductTags: normalizeTagList(updated.customProductTags),
   };
 }

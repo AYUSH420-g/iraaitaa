@@ -1,10 +1,12 @@
 import {
+  addCustomProductTag,
   getAdminSiteSettings,
   getDashboardSummary,
   updateHeroImages,
   updateSiteStatus,
 } from "../services/dashboard.service.js";
 import {
+  addCustomTagSchema,
   updateHeroImagesSchema,
   updateSiteStatusSchema,
 } from "../validators/settings.validator.js";
@@ -56,6 +58,21 @@ export async function patchHeroImages(req, res, next) {
       admin: req.admin,
     });
     return res.status(200).json({
+      success: true,
+      data: updated,
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function postCustomTag(req, res, next) {
+  try {
+    const parsed = addCustomTagSchema.parse(req.body);
+    const updated = await addCustomProductTag(parsed, {
+      admin: req.admin,
+    });
+    return res.status(201).json({
       success: true,
       data: updated,
     });

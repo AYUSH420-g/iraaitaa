@@ -13,7 +13,6 @@ export default function ProductFilters({
   filters,
   categories = [],
   subcategories = [],
-  facets = { metals: [], purities: [] },
   lockedCategory = false,
   lockedSubcategory = false,
   onChange,
@@ -127,56 +126,6 @@ export default function ProductFilters({
           </div>
         </div>
       </div>
-
-      {/* Metal Type */}
-      {facets.metals?.length ? (
-        <div>
-          <label
-            htmlFor={`${baseId}-metal`}
-            className="block text-xs font-semibold uppercase tracking-[0.14em] text-ink"
-          >
-            Metal Type
-          </label>
-          <select
-            id={`${baseId}-metal`}
-            value={filters.metal || ""}
-            onChange={(e) => onChange({ metal: e.target.value })}
-            className="mt-2 h-10 w-full border border-border-strong bg-surface px-3 text-sm text-ink focus:border-ink focus:outline-none"
-          >
-            <option value="">All Metals</option>
-            {facets.metals.map((metal) => (
-              <option key={metal} value={metal}>
-                {metal}
-              </option>
-            ))}
-          </select>
-        </div>
-      ) : null}
-
-      {/* Purity */}
-      {facets.purities?.length ? (
-        <div>
-          <label
-            htmlFor={`${baseId}-purity`}
-            className="block text-xs font-semibold uppercase tracking-[0.14em] text-ink"
-          >
-            Purity
-          </label>
-          <select
-            id={`${baseId}-purity`}
-            value={filters.purity || ""}
-            onChange={(e) => onChange({ purity: e.target.value })}
-            className="mt-2 h-10 w-full border border-border-strong bg-surface px-3 text-sm text-ink focus:border-ink focus:outline-none"
-          >
-            <option value="">All Purities</option>
-            {facets.purities.map((purity) => (
-              <option key={purity} value={purity}>
-                {purity}
-              </option>
-            ))}
-          </select>
-        </div>
-      ) : null}
 
       {/* Availability */}
       <div>

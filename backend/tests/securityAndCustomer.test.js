@@ -9,7 +9,10 @@ import { Category } from "../src/models/Category.model.js";
 import { Subcategory } from "../src/models/Subcategory.model.js";
 import { Product } from "../src/models/Product.model.js";
 import { ProductImage } from "../src/models/ProductImage.model.js";
-import { DEFAULT_HERO_IMAGES } from "../src/models/SiteSettings.model.js";
+import {
+  DEFAULT_HERO_IMAGES,
+  SiteSettings,
+} from "../src/models/SiteSettings.model.js";
 import { hashPassword } from "../src/utils/password.js";
 
 let server;
@@ -21,9 +24,12 @@ let testCategoryId;
 let testSubcategoryId;
 let activeProduct;
 let inactiveProduct;
+let originalCustomTags = [];
 
 test.before(async () => {
   await connectDatabase();
+  const existingSettings = await SiteSettings.findOne({ key: "global" }).lean();
+  originalCustomTags = existingSettings?.customProductTags || [];
   const app = createApp();
   server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -101,11 +107,10 @@ test.before(async () => {
       categoryId: testCategoryId,
       subcategoryId: testSubcategoryId,
       price: 5500,
-      metalType: "18K Gold Plated",
-      purity: "Anti-Tarnish",
       description: "Active ring for customer API verification.",
       isActive: true,
       isFeatured: true,
+      customTags: ["Anti-Tarnish", "Gift Pick"],
       images: [
         {
           imageUrl: "/images/cat-rings.jpg",
@@ -164,6 +169,10 @@ test.after(async () => {
     await AdminSession.deleteMany({ adminId: testAdminId }).catch(() => {});
     await Admin.deleteMany({ _id: testAdminId }).catch(() => {});
   }
+  await SiteSettings.findOneAndUpdate(
+    { key: "global" },
+    { $set: { customProductTags: originalCustomTags } }
+  ).catch(() => {});
 
   if (server) {
     await new Promise((resolve) => server.close(resolve));
@@ -194,6 +203,40 @@ test("Customer module: public catalog, category, product detail, events, and sit
   const prodsBody = await prodsRes.json();
   assert.ok(prodsBody.data.items.some((p) => p.id === activeProduct.id));
   assert.ok(!prodsBody.data.items.some((p) => p.id === inactiveProduct.id));
+
+  const publicItem = await activeSlugRes.json();
+  assert.deepEqual(publicItem.data.customTags, ["Anti-Tarnish", "Gift Pick"]);
+  for (const removedField of [
+    "shortDescription",
+    "metalType",
+    "purity",
+    "weight",
+    "size",
+    "gemstone",
+    "careInstructions",
+    "seoTitle",
+    "metaDescription",
+  ]) {
+    assert.equal(
+      publicItem.data[removedField],
+      undefined,
+      `Public product must not expose removed field ${removedField}`
+    );
+  }
+
+  // Test admin custom tag creation endpoint
+  const tagRes = await fetch(`${baseUrl}/api/admin/settings/custom-tags`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: cookiePair,
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify({ tag: "Waterproof" }),
+  });
+  assert.equal(tagRes.status, 201);
+  const tagBody = await tagRes.json();
+  assert.ok(tagBody.data.customProductTags.includes("Waterproof"));
 
   const settingsBody = await settingsRes.json();
   assert.equal(typeof settingsBody.data.isSiteOnline, "boolean");

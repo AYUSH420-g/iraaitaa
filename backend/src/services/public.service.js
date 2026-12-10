@@ -4,6 +4,7 @@ import { Product } from "../models/Product.model.js";
 import { ProductImage } from "../models/ProductImage.model.js";
 import {
   normalizeHeroImages,
+  normalizeTagList,
   SiteSettings,
 } from "../models/SiteSettings.model.js";
 import { escapeRegex, isValidObjectId } from "../models/helpers.js";
@@ -24,10 +25,6 @@ const AVAILABILITY_FROM_FRONTEND = {
 function formatPublicProduct(product, images = []) {
   const cat = product.categoryId;
   const sub = product.subcategoryId;
-  const formattedWeight =
-    product.weight !== null && product.weight !== undefined
-      ? `${Number(product.weight)} ${product.weightUnit || "g"}`
-      : null;
 
   return {
     id: String(product._id),
@@ -41,7 +38,6 @@ function formatPublicProduct(product, images = []) {
       product.originalPrice !== null && product.originalPrice !== undefined
         ? Number(product.originalPrice)
         : null,
-    shortDescription: product.shortDescription,
     description: product.description,
     images: images.map((img) => ({
       id: String(img._id),
@@ -49,12 +45,6 @@ function formatPublicProduct(product, images = []) {
       alt: img.altText || product.name,
       isPrimary: img.isPrimary,
     })),
-    metalType: product.metalType,
-    purity: product.purity,
-    weight: formattedWeight,
-    size: product.size,
-    gemstone: product.gemstone,
-    careInstructions: product.careInstructions,
     availability:
       AVAILABILITY_TO_FRONTEND[product.availability] || "in_stock",
     stockQuantity:
@@ -68,9 +58,8 @@ function formatPublicProduct(product, images = []) {
     isBestSeller: product.isBestSeller,
     isTopRated: Boolean(product.isTopRated),
     isTrending: Boolean(product.isTrending),
+    customTags: normalizeTagList(product.customTags),
     isActive: product.isActive,
-    seoTitle: product.seoTitle,
-    metaDescription: product.metaDescription,
     createdAt: product.createdAt,
     updatedAt: product.updatedAt,
     category: cat?._id
@@ -296,12 +285,7 @@ export async function getPublicProducts(query = {}) {
       .filter((s) => regex.test(s.name))
       .map((s) => s._id);
 
-    const orClauses = [
-      { name: regex },
-      { sku: regex },
-      { shortDescription: regex },
-      { metalType: regex },
-    ];
+    const orClauses = [{ name: regex }, { sku: regex }];
     if (matchingCatIds.length) {
       orClauses.push({ categoryId: { $in: matchingCatIds } });
     }

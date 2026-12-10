@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, Trash2, Upload } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, Trash2, Upload, X } from "lucide-react";
 import { adminRequest } from "@/services/adminApi";
 import { revalidateStorefrontPaths } from "@/app/admin/actions";
 
@@ -17,11 +17,27 @@ function toSlug(value) {
     .replace(/^-|-$/g, "");
 }
 
+function mergeTagLists(listA = [], listB = []) {
+  const seen = new Set();
+  const result = [];
+  for (const raw of [...listA, ...listB]) {
+    if (typeof raw !== "string") continue;
+    const cleaned = raw.replace(/\s+/g, " ").trim().slice(0, 40);
+    if (!cleaned) continue;
+    const key = cleaned.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(cleaned);
+  }
+  return result;
+}
+
 export default function ProductForm({
   mode = "create",
   initialProduct = null,
   categories = [],
   subcategories = [],
+  availableCustomTags = [],
 }) {
   const router = useRouter();
   const isEdit = mode === "edit" && initialProduct;
@@ -35,8 +51,6 @@ export default function ProductForm({
     initialProduct?.subcategoryId || initialFilteredSubs[0]?.id || "";
 
   const [name, setName] = useState(initialProduct?.name || "");
-  const [slug, setSlug] = useState(initialProduct?.slug || "");
-  const [slugTouched, setSlugTouched] = useState(Boolean(isEdit));
   const [sku, setSku] = useState(initialProduct?.sku || "");
   const [categoryId, setCategoryId] = useState(
     defaultCategoryId ? String(defaultCategoryId) : ""
@@ -53,28 +67,8 @@ export default function ProductForm({
       ? String(initialProduct.originalPrice)
       : ""
   );
-  const [shortDescription, setShortDescription] = useState(
-    initialProduct?.shortDescription || ""
-  );
   const [description, setDescription] = useState(
     initialProduct?.description || ""
-  );
-
-  // Jewellery specifications
-  const [metalType, setMetalType] = useState(initialProduct?.metalType || "");
-  const [purity, setPurity] = useState(initialProduct?.purity || "");
-  const [weight, setWeight] = useState(
-    initialProduct?.weight !== null && initialProduct?.weight !== undefined
-      ? String(initialProduct.weight)
-      : ""
-  );
-  const [weightUnit, setWeightUnit] = useState(
-    initialProduct?.weightUnit || "g"
-  );
-  const [size, setSize] = useState(initialProduct?.size || "");
-  const [gemstone, setGemstone] = useState(initialProduct?.gemstone || "");
-  const [careInstructions, setCareInstructions] = useState(
-    initialProduct?.careInstructions || ""
   );
 
   // Product settings
@@ -109,11 +103,17 @@ export default function ProductForm({
       : "0"
   );
 
-  // SEO fields
-  const [seoTitle, setSeoTitle] = useState(initialProduct?.seoTitle || "");
-  const [metaDescription, setMetaDescription] = useState(
-    initialProduct?.metaDescription || ""
+  // Custom Product Card Tags
+  const [tagOptions, setTagOptions] = useState(() =>
+    mergeTagLists(availableCustomTags, initialProduct?.customTags || [])
   );
+  const [customTags, setCustomTags] = useState(() =>
+    mergeTagLists(initialProduct?.customTags || [])
+  );
+  const [showCustomTagInput, setShowCustomTagInput] = useState(false);
+  const [newTagName, setNewTagName] = useState("");
+  const [isAddingTag, setIsAddingTag] = useState(false);
+  const [tagError, setTagError] = useState("");
 
   // Images
   const [images, setImages] = useState(
@@ -135,19 +135,55 @@ export default function ProductForm({
     (s) => String(s.categoryId) === String(categoryId)
   );
 
-  function handleNameChange(value) {
-    setName(value);
-    if (!slugTouched) {
-      setSlug(toSlug(value));
-    }
-  }
-
   function handleCategoryChange(nextCatId) {
     setCategoryId(nextCatId);
     const matchingSubs = subcategories.filter(
       (s) => String(s.categoryId) === String(nextCatId)
     );
     setSubcategoryId(matchingSubs[0] ? String(matchingSubs[0].id) : "");
+  }
+
+  function handleToggleCustomTag(tagLabel) {
+    setCustomTags((prev) => {
+      const exists = prev.some(
+        (t) => t.toLowerCase() === tagLabel.toLowerCase()
+      );
+      if (exists) {
+        return prev.filter((t) => t.toLowerCase() !== tagLabel.toLowerCase());
+      }
+      return [...prev, tagLabel];
+    });
+  }
+
+  async function handleCreateCustomTag() {
+    const trimmed = newTagName.replace(/\s+/g, " ").trim().slice(0, 40);
+    if (!trimmed) {
+      setTagError("Please enter a tag name.");
+      return;
+    }
+
+    setIsAddingTag(true);
+    setTagError("");
+    try {
+      const res = await adminRequest("/api/admin/settings/custom-tags", {
+        method: "POST",
+        body: JSON.stringify({ tag: trimmed }),
+      });
+
+      const savedList = res.data?.customProductTags || [];
+      setTagOptions((prev) => mergeTagLists(prev, [...savedList, trimmed]));
+
+      const matchedTag =
+        savedList.find((t) => t.toLowerCase() === trimmed.toLowerCase()) ||
+        trimmed;
+      setCustomTags((prev) => mergeTagLists(prev, [matchedTag]));
+      setNewTagName("");
+      setShowCustomTagInput(false);
+    } catch (err) {
+      setTagError(err.message || "Failed to create custom tag.");
+    } finally {
+      setIsAddingTag(false);
+    }
   }
 
   async function handleFileUpload(event) {
@@ -255,23 +291,20 @@ export default function ProductForm({
       const resolvedAvailability = isLimitedStock ? "IN_STOCK" : stockOption;
       const resolvedStockQuantity = isLimitedStock ? numericStock : null;
 
+      const resolvedSlug =
+        isEdit && name.trim() === initialProduct.name && initialProduct.slug
+          ? initialProduct.slug
+          : toSlug(name);
+
       const payload = {
         name: name.trim(),
-        slug: slug.trim() || toSlug(name),
+        slug: resolvedSlug,
         sku: sku.trim().toUpperCase(),
         categoryId: String(categoryId),
         subcategoryId: String(subcategoryId),
         price: numericPrice,
         originalPrice: numericOriginal,
-        shortDescription: shortDescription.trim() || null,
         description: description.trim(),
-        metalType: metalType.trim() || null,
-        purity: purity.trim() || null,
-        weight: weight ? Number(weight) : null,
-        weightUnit: weightUnit || "g",
-        size: size.trim() || null,
-        gemstone: gemstone.trim() || null,
-        careInstructions: careInstructions.trim() || null,
         availability: resolvedAvailability,
         stockQuantity: resolvedStockQuantity,
         isActive,
@@ -280,9 +313,8 @@ export default function ProductForm({
         isBestSeller,
         isTopRated,
         isTrending,
+        customTags,
         displayOrder: Number(displayOrder) || 0,
-        seoTitle: seoTitle.trim() || null,
-        metaDescription: metaDescription.trim() || null,
         images: images.map((img, idx) => ({
           imageUrl: img.imageUrl,
           altText: img.altText.trim() || null,
@@ -320,7 +352,7 @@ export default function ProductForm({
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-sans text-lg font-semibold text-gray-900">
-          {isEdit ? `Edit Product` : "Add Product"}
+          {isEdit ? "Edit Product" : "Add Product"}
         </h2>
         <div className="flex items-center gap-2.5">
           <Link
@@ -353,7 +385,7 @@ export default function ProductForm({
       ) : null}
 
       {/* 1. Basic Information */}
-      <section className="border border-gray-200 bg-white p-5 space-y-4">
+      <section className="space-y-4 border border-gray-200 bg-white p-5">
         <h3 className="border-b border-gray-200 pb-2.5 font-sans text-sm font-semibold text-gray-900">
           Basic Information
         </h3>
@@ -371,7 +403,7 @@ export default function ProductForm({
               type="text"
               required
               value={name}
-              onChange={(e) => handleNameChange(e.target.value)}
+              onChange={(e) => setName(e.target.value)}
               className="mt-1 h-10 w-full border border-gray-300 px-3 text-sm text-gray-900 focus:border-gray-900 focus:outline-none"
             />
           </div>
@@ -480,23 +512,6 @@ export default function ProductForm({
 
         <div>
           <label
-            htmlFor="prod-short-desc"
-            className="block text-xs font-medium text-gray-700"
-          >
-            Short Description
-          </label>
-          <input
-            id="prod-short-desc"
-            type="text"
-            maxLength={500}
-            value={shortDescription}
-            onChange={(e) => setShortDescription(e.target.value)}
-            className="mt-1 h-10 w-full border border-gray-300 px-3 text-sm text-gray-900 focus:border-gray-900 focus:outline-none"
-          />
-        </div>
-
-        <div>
-          <label
             htmlFor="prod-description"
             className="block text-xs font-medium text-gray-700"
           >
@@ -513,139 +528,8 @@ export default function ProductForm({
         </div>
       </section>
 
-      {/* 2. Jewellery Specifications */}
-      <section className="border border-gray-200 bg-white p-5 space-y-4">
-        <h3 className="border-b border-gray-200 pb-2.5 font-sans text-sm font-semibold text-gray-900">
-          Jewellery Specifications
-        </h3>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div>
-            <label
-              htmlFor="prod-metal"
-              className="block text-xs font-medium text-gray-700"
-            >
-              Metal Type
-            </label>
-            <input
-              id="prod-metal"
-              type="text"
-              value={metalType}
-              onChange={(e) => setMetalType(e.target.value)}
-              placeholder="e.g. 18K Yellow Gold"
-              className="mt-1 h-10 w-full border border-gray-300 px-3 text-sm text-gray-900 focus:border-gray-900 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="prod-purity"
-              className="block text-xs font-medium text-gray-700"
-            >
-              Purity
-            </label>
-            <input
-              id="prod-purity"
-              type="text"
-              value={purity}
-              onChange={(e) => setPurity(e.target.value)}
-              placeholder="e.g. 18K (750)"
-              className="mt-1 h-10 w-full border border-gray-300 px-3 text-sm text-gray-900 focus:border-gray-900 focus:outline-none"
-            />
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            <div className="col-span-2">
-              <label
-                htmlFor="prod-weight"
-                className="block text-xs font-medium text-gray-700"
-              >
-                Weight
-              </label>
-              <input
-                id="prod-weight"
-                type="number"
-                min="0"
-                step="0.01"
-                value={weight}
-                onChange={(e) => setWeight(e.target.value)}
-                className="mt-1 h-10 w-full border border-gray-300 px-3 text-sm text-gray-900 focus:border-gray-900 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="prod-weight-unit"
-                className="block text-xs font-medium text-gray-700"
-              >
-                Unit
-              </label>
-              <select
-                id="prod-weight-unit"
-                value={weightUnit}
-                onChange={(e) => setWeightUnit(e.target.value)}
-                className="mt-1 h-10 w-full border border-gray-300 bg-white px-2 text-sm text-gray-900 focus:border-gray-900 focus:outline-none"
-              >
-                <option value="g">g</option>
-                <option value="mg">mg</option>
-                <option value="ct">ct</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label
-              htmlFor="prod-size"
-              className="block text-xs font-medium text-gray-700"
-            >
-              Size
-            </label>
-            <input
-              id="prod-size"
-              type="text"
-              value={size}
-              onChange={(e) => setSize(e.target.value)}
-              placeholder="e.g. US 6 / IN 12"
-              className="mt-1 h-10 w-full border border-gray-300 px-3 text-sm text-gray-900 focus:border-gray-900 focus:outline-none"
-            />
-          </div>
-
-          <div className="md:col-span-2">
-            <label
-              htmlFor="prod-gemstone"
-              className="block text-xs font-medium text-gray-700"
-            >
-              Gemstone
-            </label>
-            <input
-              id="prod-gemstone"
-              type="text"
-              value={gemstone}
-              onChange={(e) => setGemstone(e.target.value)}
-              placeholder="e.g. Natural Diamond (0.45 ct)"
-              className="mt-1 h-10 w-full border border-gray-300 px-3 text-sm text-gray-900 focus:border-gray-900 focus:outline-none"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label
-            htmlFor="prod-care"
-            className="block text-xs font-medium text-gray-700"
-          >
-            Jewellery Care Instructions
-          </label>
-          <textarea
-            id="prod-care"
-            rows={2}
-            value={careInstructions}
-            onChange={(e) => setCareInstructions(e.target.value)}
-            className="mt-1 w-full border border-gray-300 p-3 text-sm text-gray-900 focus:border-gray-900 focus:outline-none"
-          />
-        </div>
-      </section>
-
-      {/* 3. Product Images */}
-      <section className="border border-gray-200 bg-white p-5 space-y-4">
+      {/* 2. Product Images */}
+      <section className="space-y-4 border border-gray-200 bg-white p-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-2.5">
           <h3 className="font-sans text-sm font-semibold text-gray-900">
             Product Images
@@ -753,8 +637,8 @@ export default function ProductForm({
         )}
       </section>
 
-      {/* 4. Product Settings */}
-      <section className="border border-gray-200 bg-white p-5 space-y-4">
+      {/* 3. Product Settings */}
+      <section className="space-y-4 border border-gray-200 bg-white p-5">
         <h3 className="border-b border-gray-200 pb-2.5 font-sans text-sm font-semibold text-gray-900">
           Product Settings
         </h3>
@@ -841,13 +725,76 @@ export default function ProductForm({
         </div>
 
         <div className="border-t border-gray-100 pt-3">
-          <p className="text-xs font-medium text-gray-700">
-            Product Card Tags{" "}
-            <span className="font-normal text-gray-500">
-              (Selected tags display on customer product cards)
-            </span>
-          </p>
-          <div className="mt-2.5 flex flex-wrap gap-6 text-sm text-gray-800">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-medium text-gray-700">
+              Product Card Tags{" "}
+              <span className="font-normal text-gray-500">
+                (Selected tags display on customer product cards)
+              </span>
+            </p>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowCustomTagInput((prev) => !prev);
+                setTagError("");
+              }}
+              className="inline-flex h-7 items-center gap-1 border border-gray-300 bg-white px-2.5 text-xs font-medium text-gray-800 hover:border-gray-900"
+            >
+              {showCustomTagInput ? (
+                <>
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Close</span>
+                </>
+              ) : (
+                <>
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Custom Tag</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          {showCustomTagInput ? (
+            <div className="mt-3 flex flex-wrap items-start gap-2 border border-gray-200 bg-gray-50 p-3">
+              <div className="min-w-[200px] flex-1">
+                <label htmlFor="custom-tag-input" className="sr-only">
+                  New custom tag name
+                </label>
+                <input
+                  id="custom-tag-input"
+                  type="text"
+                  maxLength={40}
+                  value={newTagName}
+                  onChange={(e) => {
+                    setNewTagName(e.target.value);
+                    setTagError("");
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleCreateCustomTag();
+                    }
+                  }}
+                  placeholder="Enter new tag (e.g. Anti-Tarnish, Gift Pick)"
+                  className="h-9 w-full border border-gray-300 bg-white px-3 text-xs text-gray-900 focus:border-gray-900 focus:outline-none"
+                />
+                {tagError ? (
+                  <p className="mt-1 text-xs text-red-600">{tagError}</p>
+                ) : null}
+              </div>
+              <button
+                type="button"
+                onClick={handleCreateCustomTag}
+                disabled={isAddingTag}
+                className="inline-flex h-9 items-center bg-gray-900 px-3.5 text-xs font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+              >
+                {isAddingTag ? "Creating..." : "Create Tag"}
+              </button>
+            </div>
+          ) : null}
+
+          <div className="mt-2.5 flex flex-wrap gap-x-6 gap-y-2.5 text-sm text-gray-800">
             <label className="inline-flex items-center gap-2">
               <input
                 type="checkbox"
@@ -875,72 +822,24 @@ export default function ProductForm({
               />
               <span>Trending</span>
             </label>
+
+            {tagOptions.map((tagLabel) => {
+              const checked = customTags.some(
+                (t) => t.toLowerCase() === tagLabel.toLowerCase()
+              );
+              return (
+                <label key={tagLabel} className="inline-flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => handleToggleCustomTag(tagLabel)}
+                    className="h-4 w-4 accent-gray-900"
+                  />
+                  <span>{tagLabel}</span>
+                </label>
+              );
+            })}
           </div>
-        </div>
-      </section>
-
-      {/* 5. SEO Information */}
-      <section className="border border-gray-200 bg-white p-5 space-y-4">
-        <h3 className="border-b border-gray-200 pb-2.5 font-sans text-sm font-semibold text-gray-900">
-          SEO Information
-        </h3>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div>
-            <label
-              htmlFor="prod-slug"
-              className="block text-xs font-medium text-gray-700"
-            >
-              Product URL Slug
-            </label>
-            <input
-              id="prod-slug"
-              type="text"
-              value={slug}
-              onChange={(e) => {
-                setSlugTouched(true);
-                setSlug(e.target.value);
-              }}
-              placeholder="auto-generated-from-name"
-              className="mt-1 h-10 w-full border border-gray-300 px-3 font-mono text-xs text-gray-900 focus:border-gray-900 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="prod-seo-title"
-              className="block text-xs font-medium text-gray-700"
-            >
-              SEO Title (optional)
-            </label>
-            <input
-              id="prod-seo-title"
-              type="text"
-              maxLength={255}
-              value={seoTitle}
-              onChange={(e) => setSeoTitle(e.target.value)}
-              placeholder={name ? `${name} | Iraaitaa` : "Auto-generated if blank"}
-              className="mt-1 h-10 w-full border border-gray-300 px-3 text-sm text-gray-900 focus:border-gray-900 focus:outline-none"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label
-            htmlFor="prod-meta-desc"
-            className="block text-xs font-medium text-gray-700"
-          >
-            Meta Description (optional)
-          </label>
-          <textarea
-            id="prod-meta-desc"
-            rows={2}
-            maxLength={500}
-            value={metaDescription}
-            onChange={(e) => setMetaDescription(e.target.value)}
-            placeholder="Defaults to short description if left blank"
-            className="mt-1 w-full border border-gray-300 p-3 text-sm text-gray-900 focus:border-gray-900 focus:outline-none"
-          />
         </div>
       </section>
 
