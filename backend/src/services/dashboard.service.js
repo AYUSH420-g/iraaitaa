@@ -333,7 +333,11 @@ export async function deleteCustomProductTag({ tag }, { admin }) {
 export async function updateWelcomePopup({ isEnabled, imageUrl }, { admin }) {
   const existing = await SiteSettings.findOne({ key: "global" }).lean();
   const previousUrl = existing?.welcomePopup?.imageUrl || "";
-  const nextPopup = normalizeWelcomePopup({ isEnabled, imageUrl });
+  const nextPopup = normalizeWelcomePopup({
+    isEnabled,
+    imageUrl,
+    updatedAt: new Date().toISOString(),
+  });
 
   const updated = await SiteSettings.findOneAndUpdate(
     { key: "global" },

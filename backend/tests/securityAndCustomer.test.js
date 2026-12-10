@@ -291,16 +291,13 @@ test("Customer module: public catalog, category, product detail, events, and sit
   });
   assert.equal(okPopupRes.status, 200);
   const okPopupBody = await okPopupRes.json();
-  assert.deepEqual(okPopupBody.data.welcomePopup, {
-    isEnabled: true,
-    imageUrl: "/images/hero-main.jpg",
-  });
+  assert.equal(okPopupBody.data.welcomePopup.isEnabled, true);
+  assert.equal(okPopupBody.data.welcomePopup.imageUrl, "/images/hero-main.jpg");
+  assert.ok(okPopupBody.data.welcomePopup.updatedAt);
 
   const pubWithPopup = await (await fetch(`${baseUrl}/api/site-settings`)).json();
-  assert.deepEqual(pubWithPopup.data.welcomePopup, {
-    isEnabled: true,
-    imageUrl: "/images/hero-main.jpg",
-  });
+  assert.equal(pubWithPopup.data.welcomePopup.isEnabled, true);
+  assert.equal(pubWithPopup.data.welcomePopup.imageUrl, "/images/hero-main.jpg");
 
   const clearPopupRes = await fetch(`${baseUrl}/api/admin/settings/popup`, {
     method: "PATCH",
@@ -312,10 +309,9 @@ test("Customer module: public catalog, category, product detail, events, and sit
     body: JSON.stringify({ isEnabled: false, imageUrl: "" }),
   });
   assert.equal(clearPopupRes.status, 200);
-  assert.deepEqual((await clearPopupRes.json()).data.welcomePopup, {
-    isEnabled: false,
-    imageUrl: "",
-  });
+  const clearBody = await clearPopupRes.json();
+  assert.equal(clearBody.data.welcomePopup.isEnabled, false);
+  assert.equal(clearBody.data.welcomePopup.imageUrl, "");
 
   const settingsBody = await settingsRes.json();
   assert.equal(typeof settingsBody.data.isSiteOnline, "boolean");

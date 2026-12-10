@@ -159,6 +159,10 @@ export default function AdminPopupClient({ initialPopup }) {
               />
             </label>
           </div>
+          <p className="mt-1.5 text-xs text-gray-500">
+            Paste a direct image URL (recommended on cloud hosting) or upload an
+            image file.
+          </p>
         </div>
 
         <label className="inline-flex items-center gap-2 text-sm text-gray-800">

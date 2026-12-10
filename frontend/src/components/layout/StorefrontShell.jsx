@@ -5,7 +5,12 @@ import { CartProvider } from "@/context/CartContext";
 import LazyCartDrawer from "@/components/cart/LazyCartDrawer";
 import WelcomePopup from "@/components/layout/WelcomePopup";
 
-export default function StorefrontShell({ header, footer, children }) {
+export default function StorefrontShell({
+  header,
+  footer,
+  initialPopup = null,
+  children,
+}) {
   const pathname = usePathname();
   const isAdminRoute =
     pathname === "/admin" || pathname.startsWith("/admin/");
@@ -28,7 +33,7 @@ export default function StorefrontShell({ header, footer, children }) {
       </div>
       {footer}
       <LazyCartDrawer />
-      <WelcomePopup />
+      <WelcomePopup initialPopup={initialPopup} />
     </CartProvider>
   );
 }

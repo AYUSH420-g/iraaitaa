@@ -5,25 +5,52 @@ import { X } from "lucide-react";
 
 const STORAGE_KEY = "iraaitaa_welcome_popup_seen";
 
-export default function WelcomePopup() {
-  const [imageUrl, setImageUrl] = useState("");
+function getPopupToken(popup) {
+  if (!popup?.isEnabled || !popup?.imageUrl) return "";
+  return `${popup.imageUrl}::${popup.updatedAt || ""}`;
+}
+
+function hasSeenPopup(token) {
+  if (!token) return true;
+  try {
+    return (window.localStorage.getItem(STORAGE_KEY) || "") === token;
+  } catch {
+    return false;
+  }
+}
+
+export default function WelcomePopup({ initialPopup = null }) {
+  const [popup, setPopup] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
 
   const handleDismiss = useCallback(() => {
     setIsOpen(false);
+    const token = getPopupToken(popup);
+    if (!token) return;
     try {
-      if (imageUrl) {
-        window.localStorage.setItem(STORAGE_KEY, imageUrl);
-      }
+      window.localStorage.setItem(STORAGE_KEY, token);
     } catch {
       // Ignore storage failures in private browsing
     }
-  }, [imageUrl]);
+  }, [popup]);
+
+  // If image fails to load, hide temporarily without marking it permanently seen
+  const handleImageError = useCallback(() => {
+    setIsOpen(false);
+  }, []);
 
   useEffect(() => {
     let active = true;
 
-    async function loadPopup() {
+    async function loadAndSyncPopup() {
+      const initialToken = getPopupToken(initialPopup);
+      if (initialToken && !hasSeenPopup(initialToken)) {
+        await Promise.resolve();
+        if (!active) return;
+        setPopup(initialPopup);
+        setIsOpen(true);
+      }
+
       try {
         const res = await fetch("/api/site-settings", {
           method: "GET",
@@ -31,30 +58,26 @@ export default function WelcomePopup() {
         });
         if (!res.ok) return;
         const payload = await res.json();
-        const popup = payload?.data?.welcomePopup;
-        if (!active || !popup?.isEnabled || !popup?.imageUrl) return;
+        const remotePopup = payload?.data?.welcomePopup;
+        if (!active) return;
 
-        let seenUrl = "";
-        try {
-          seenUrl = window.localStorage.getItem(STORAGE_KEY) || "";
-        } catch {
-          seenUrl = "";
+        const remoteToken = getPopupToken(remotePopup);
+        if (!remoteToken || hasSeenPopup(remoteToken)) {
+          return;
         }
 
-        if (seenUrl === popup.imageUrl) return;
-
-        setImageUrl(popup.imageUrl);
+        setPopup(remotePopup);
         setIsOpen(true);
       } catch {
-        // Ignore network errors cleanly
+        // Ignore network errors cleanly; initialPopup fallback remains intact
       }
     }
 
-    loadPopup();
+    loadAndSyncPopup();
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialPopup]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -69,7 +92,7 @@ export default function WelcomePopup() {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, handleDismiss]);
 
-  if (!isOpen || !imageUrl) return null;
+  if (!isOpen || !popup?.imageUrl) return null;
 
   return (
     <div
@@ -77,7 +100,7 @@ export default function WelcomePopup() {
       aria-modal="true"
       aria-label="Welcome promotion"
       onClick={handleDismiss}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -87,16 +110,16 @@ export default function WelcomePopup() {
           type="button"
           onClick={handleDismiss}
           aria-label="Close popup"
-          className="absolute top-2.5 right-2.5 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-gray-900 shadow-md transition-colors hover:bg-white"
+          className="absolute top-2.5 right-2.5 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-900 shadow-lg transition-colors hover:bg-gray-100"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
 
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={imageUrl}
+          src={popup.imageUrl}
           alt="Welcome to Iraaitaa"
-          onError={handleDismiss}
+          onError={handleImageError}
           className="block max-h-[85vh] w-auto max-w-full object-contain"
         />
       </div>

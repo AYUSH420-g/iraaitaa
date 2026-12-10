@@ -6,6 +6,7 @@ import Footer from "@/components/layout/Footer";
 import StorefrontShell from "@/components/layout/StorefrontShell";
 import JsonLd from "@/components/seo/JsonLd";
 import { siteConfig } from "@/config/site";
+import { getSiteSettings } from "@/services/siteService";
 import { toAbsoluteUrl } from "@/utils/seo";
 import "./globals.css";
 
@@ -85,7 +86,8 @@ export const viewport = {
   themeColor: "#FAF9F6",
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const siteSettings = await getSiteSettings();
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "JewelryStore",
@@ -127,6 +129,7 @@ export default function RootLayout({ children }) {
         <JsonLd data={organizationSchema} />
         <JsonLd data={websiteSchema} />
         <StorefrontShell
+          initialPopup={siteSettings.welcomePopup}
           header={
             <Suspense
               fallback={

@@ -40,7 +40,9 @@ export function normalizeWelcomePopup(popup) {
   const imageUrl =
     typeof popup?.imageUrl === "string" ? popup.imageUrl.trim() : "";
   const isEnabled = Boolean(popup?.isEnabled) && Boolean(imageUrl);
-  return { isEnabled, imageUrl };
+  const updatedAt =
+    typeof popup?.updatedAt === "string" ? popup.updatedAt.trim() : "";
+  return { isEnabled, imageUrl, updatedAt };
 }
 
 export function normalizeTagList(tags) {
@@ -109,6 +111,10 @@ const siteSettingsSchema = new mongoose.Schema(
         type: String,
         default: "",
         trim: true,
+      },
+      updatedAt: {
+        type: String,
+        default: "",
       },
     },
     updatedBy: {
