@@ -86,9 +86,6 @@ async function ProductDetailContent({ product }) {
   const hasDiscount =
     typeof product.originalPrice === "number" &&
     product.originalPrice > product.price;
-  const discountAmount = hasDiscount
-    ? product.originalPrice - product.price
-    : 0;
   const discountPct = calculateDiscountPercentage(
     product.price,
     product.originalPrice
@@ -231,9 +228,6 @@ async function ProductDetailContent({ product }) {
                   <>
                     <span className="text-base text-muted line-through">
                       {formatPriceINR(product.originalPrice)}
-                    </span>
-                    <span className="text-sm font-medium text-ink sm:text-base">
-                      Save {formatPriceINR(discountAmount)}
                     </span>
                     {discountPct > 0 ? (
                       <span className="text-sm font-semibold text-green-700 sm:text-base">

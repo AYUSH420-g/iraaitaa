@@ -20,9 +20,6 @@ export default function ProductCard({ product, priority = false }) {
   const hasDiscount =
     typeof product.originalPrice === "number" &&
     product.originalPrice > product.price;
-  const discountAmount = hasDiscount
-    ? product.originalPrice - product.price
-    : 0;
   const discountPct = calculateDiscountPercentage(
     product.price,
     product.originalPrice
@@ -61,9 +58,6 @@ export default function ProductCard({ product, priority = false }) {
       ? { label: "Trending", tone: "bg-ink font-medium text-bg-primary" }
       : null,
     ...customTagBadges,
-    discountPct > 0
-      ? { label: `${discountPct}% Off`, tone: "bg-gold font-semibold text-ink" }
-      : null,
   ].filter(Boolean);
 
   function handleAddToCart() {
@@ -125,9 +119,6 @@ export default function ProductCard({ product, priority = false }) {
               <>
                 <span className="text-[11px] text-muted line-through sm:text-xs">
                   {formatPriceINR(product.originalPrice)}
-                </span>
-                <span className="text-[11px] font-medium text-ink sm:text-xs">
-                  Save {formatPriceINR(discountAmount)}
                 </span>
                 {discountPct > 0 ? (
                   <span className="text-[11px] font-semibold text-green-700 sm:text-xs">
