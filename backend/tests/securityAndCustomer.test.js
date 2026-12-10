@@ -499,6 +499,55 @@ test("DDoS & Brute-Force Rate Limiting: blocks excessive failed logins (429) and
       assert.equal(res.status, 200);
     }
     assert.equal(gotSearch429, true, "Search flood must trigger 429");
+
+    // 3. 2FA flood protection: >15 requests in 15 minutes returns 429
+    let gotTwoFactor429 = false;
+    for (let i = 0; i < 18; i += 1) {
+      const res = await fetch(`${rlBaseUrl}/api/admin/auth/2fa/setup`, {
+        method: "POST",
+      });
+      if (res.status === 429) {
+        gotTwoFactor429 = true;
+        const body = await res.json();
+        assert.equal(body.error.code, "TOO_MANY_REQUESTS");
+        break;
+      }
+      assert.equal(res.status, 401);
+    }
+    assert.equal(gotTwoFactor429, true, "2FA flood must trigger 429");
+
+    // 4. Upload flood protection: >30 upload requests in 10 minutes returns 429
+    let gotUpload429 = false;
+    for (let i = 0; i < 33; i += 1) {
+      const res = await fetch(`${rlBaseUrl}/api/admin/upload`, {
+        method: "POST",
+      });
+      if (res.status === 429) {
+        gotUpload429 = true;
+        const body = await res.json();
+        assert.equal(body.error.code, "TOO_MANY_REQUESTS");
+        break;
+      }
+      assert.equal(res.status, 401);
+    }
+    assert.equal(gotUpload429, true, "Upload flood must trigger 429");
+
+    // 5. Global /api DDoS protection: >300 requests in 5 minutes returns 429 with RateLimit headers
+    let gotGlobalApi429 = false;
+    for (let i = 0; i < 310; i += 1) {
+      const res = await fetch(`${rlBaseUrl}/api/admin/auth/me`);
+      if (i === 0) {
+        assert.equal(res.headers.get("ratelimit-limit"), "300");
+      }
+      if (res.status === 429) {
+        gotGlobalApi429 = true;
+        const body = await res.json();
+        assert.equal(body.error.code, "TOO_MANY_REQUESTS");
+        break;
+      }
+      assert.equal(res.status, 401);
+    }
+    assert.equal(gotGlobalApi429, true, "Global /api DDoS flood must trigger 429");
   } finally {
     await new Promise((resolve) => rlServer.close(resolve));
   }
