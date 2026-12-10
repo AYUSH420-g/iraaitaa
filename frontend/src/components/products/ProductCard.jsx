@@ -17,6 +17,12 @@ export default function ProductCard({ product, priority = false }) {
 
   const primaryImage = product.images?.[0];
   const secondaryImage = product.images?.[1];
+  const hasDiscount =
+    typeof product.originalPrice === "number" &&
+    product.originalPrice > product.price;
+  const discountAmount = hasDiscount
+    ? product.originalPrice - product.price
+    : 0;
   const discountPct = calculateDiscountPercentage(
     product.price,
     product.originalPrice
@@ -71,7 +77,7 @@ export default function ProductCard({ product, priority = false }) {
     <article className="group flex h-full flex-col border border-border-subtle bg-surface transition-colors duration-200 hover:border-border-strong">
       <Link
         href={detailHref}
-        className="relative block aspect-[3/4] w-full overflow-hidden bg-bg-secondary"
+        className="relative block aspect-[2/3] w-full overflow-hidden bg-bg-secondary"
       >
         <ProductImage
           src={primaryImage?.url}
@@ -115,10 +121,20 @@ export default function ProductCard({ product, priority = false }) {
             <span className="text-sm font-semibold text-ink sm:text-base">
               {formatPriceINR(product.price)}
             </span>
-            {product.originalPrice && product.originalPrice > product.price ? (
-              <span className="text-[11px] text-muted line-through sm:text-xs">
-                {formatPriceINR(product.originalPrice)}
-              </span>
+            {hasDiscount ? (
+              <>
+                <span className="text-[11px] text-muted line-through sm:text-xs">
+                  {formatPriceINR(product.originalPrice)}
+                </span>
+                <span className="text-[11px] font-medium text-ink sm:text-xs">
+                  Save {formatPriceINR(discountAmount)}
+                </span>
+                {discountPct > 0 ? (
+                  <span className="text-[11px] font-semibold text-green-700 sm:text-xs">
+                    ({discountPct}% off)
+                  </span>
+                ) : null}
+              </>
             ) : null}
           </div>
 

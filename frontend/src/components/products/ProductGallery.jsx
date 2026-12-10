@@ -36,7 +36,7 @@ export default function ProductGallery({ images = [], productName }) {
 
   return (
     <div className="space-y-4">
-      <div className="relative aspect-[3/4] w-full overflow-hidden border border-border-subtle bg-bg-secondary">
+      <div className="relative aspect-[2/3] w-full overflow-hidden border border-border-subtle bg-bg-secondary">
         <ProductImage
           src={activeImage.url}
           alt={activeImage.alt || productName}
@@ -70,7 +70,7 @@ export default function ProductGallery({ images = [], productName }) {
                 onClick={() => setSelectedIndex(index)}
                 aria-label={`View image ${index + 1} of ${safeImages.length}`}
                 aria-pressed={isSelected}
-                className={`relative aspect-[3/4] overflow-hidden border transition-colors ${
+                className={`relative aspect-[2/3] overflow-hidden border transition-colors ${
                   isSelected
                     ? "border-ink ring-1 ring-ink"
                     : "border-border-subtle opacity-75 hover:opacity-100"

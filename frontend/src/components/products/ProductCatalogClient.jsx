@@ -359,7 +359,7 @@ export default function ProductCatalogClient({
                 key={idx}
                 className="border border-border-subtle bg-surface p-3"
               >
-                <Skeleton className="aspect-[3/4] w-full" />
+                <Skeleton className="aspect-[2/3] w-full" />
                 <Skeleton className="mt-3 h-4 w-20" />
                 <Skeleton className="mt-2 h-4 w-full" />
               </div>
@@ -401,7 +401,7 @@ export default function ProductCatalogClient({
                 key={idx}
                 className="border border-border-subtle bg-surface p-3"
               >
-                <Skeleton className="aspect-[3/4] w-full" />
+                <Skeleton className="aspect-[2/3] w-full" />
                 <Skeleton className="mt-3 h-4 w-24" />
               </div>
             ))}

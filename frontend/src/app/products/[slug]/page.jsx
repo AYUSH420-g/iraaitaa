@@ -83,6 +83,12 @@ async function ProductDetailContent({ product }) {
     4
   );
 
+  const hasDiscount =
+    typeof product.originalPrice === "number" &&
+    product.originalPrice > product.price;
+  const discountAmount = hasDiscount
+    ? product.originalPrice - product.price
+    : 0;
   const discountPct = calculateDiscountPercentage(
     product.price,
     product.originalPrice
@@ -217,20 +223,24 @@ async function ProductDetailContent({ product }) {
                 SKU: {product.sku}
               </p>
 
-              <div className="mt-5 flex flex-wrap items-baseline gap-3 border-y border-border-subtle py-4">
+              <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-y border-border-subtle py-4">
                 <span className="text-2xl font-semibold text-ink sm:text-3xl">
                   {formatPriceINR(product.price)}
                 </span>
-                {product.originalPrice &&
-                product.originalPrice > product.price ? (
-                  <span className="text-base text-muted line-through">
-                    {formatPriceINR(product.originalPrice)}
-                  </span>
-                ) : null}
-                {discountPct > 0 ? (
-                  <span className="bg-gold px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.1em] text-ink">
-                    Save {discountPct}%
-                  </span>
+                {hasDiscount ? (
+                  <>
+                    <span className="text-base text-muted line-through">
+                      {formatPriceINR(product.originalPrice)}
+                    </span>
+                    <span className="text-sm font-medium text-ink sm:text-base">
+                      Save {formatPriceINR(discountAmount)}
+                    </span>
+                    {discountPct > 0 ? (
+                      <span className="text-sm font-semibold text-green-700 sm:text-base">
+                        ({discountPct}% off)
+                      </span>
+                    ) : null}
+                  </>
                 ) : null}
               </div>
 
@@ -325,7 +335,7 @@ export default async function ProductDetailPage({ params }) {
       fallback={
         <Container className="py-16">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-            <Skeleton className="aspect-[3/4] w-full lg:col-span-6" />
+            <Skeleton className="aspect-[2/3] w-full lg:col-span-6" />
             <Skeleton className="h-96 w-full lg:col-span-6" />
           </div>
         </Container>
