@@ -156,8 +156,14 @@ export async function getPublicSubcategoriesByCategorySlug(categorySlug) {
 }
 
 export async function getPublicProducts(query = {}) {
-  const page = Math.max(1, Number(query.page) || 1);
-  const limit = Math.min(500, Math.max(1, Number(query.limit) || 6));
+  const rawPage = Number(query.page);
+  const rawLimit = Number(query.limit);
+  const page = Number.isFinite(rawPage)
+    ? Math.min(10000, Math.max(1, Math.floor(rawPage)))
+    : 1;
+  const limit = Number.isFinite(rawLimit)
+    ? Math.min(500, Math.max(1, Math.floor(rawLimit)))
+    : 6;
   const skip = (page - 1) * limit;
 
   // Fetch active category & subcategory IDs to ensure inactive parents hide products
@@ -178,12 +184,12 @@ export async function getPublicProducts(query = {}) {
     subcategoryId: { $in: activeSubIds },
   };
 
-  if (query.excludeId && isValidObjectId(String(query.excludeId))) {
+  if (typeof query.excludeId === "string" && isValidObjectId(query.excludeId)) {
     filter._id = { $ne: query.excludeId };
   }
 
-  if (query.category) {
-    const rawCat = String(query.category);
+  if (typeof query.category === "string" && query.category.trim()) {
+    const rawCat = query.category.trim();
     const matchedCat = isValidObjectId(rawCat)
       ? activeCategories.find((c) => String(c._id) === rawCat)
       : activeCategories.find((c) => c.slug === rawCat);
@@ -202,8 +208,8 @@ export async function getPublicProducts(query = {}) {
     filter.categoryId = matchedCat._id;
   }
 
-  if (query.subcategory) {
-    const rawSub = String(query.subcategory);
+  if (typeof query.subcategory === "string" && query.subcategory.trim()) {
+    const rawSub = query.subcategory.trim();
     const matchedSub = isValidObjectId(rawSub)
       ? activeSubcategories.find((s) => String(s._id) === rawSub)
       : activeSubcategories.find((s) => s.slug === rawSub);
@@ -222,29 +228,44 @@ export async function getPublicProducts(query = {}) {
     filter.subcategoryId = matchedSub._id;
   }
 
-  if (
-    (query.minPrice !== undefined && query.minPrice !== "") ||
-    (query.maxPrice !== undefined && query.maxPrice !== "")
-  ) {
+  const parsedMinPrice =
+    typeof query.minPrice === "string" || typeof query.minPrice === "number"
+      ? Number(query.minPrice)
+      : NaN;
+  const parsedMaxPrice =
+    typeof query.maxPrice === "string" || typeof query.maxPrice === "number"
+      ? Number(query.maxPrice)
+      : NaN;
+  const hasMinPrice =
+    query.minPrice !== undefined &&
+    query.minPrice !== "" &&
+    Number.isFinite(parsedMinPrice) &&
+    parsedMinPrice >= 0;
+  const hasMaxPrice =
+    query.maxPrice !== undefined &&
+    query.maxPrice !== "" &&
+    Number.isFinite(parsedMaxPrice) &&
+    parsedMaxPrice >= 0;
+
+  if (hasMinPrice || hasMaxPrice) {
     filter.price = {};
-    if (query.minPrice !== undefined && query.minPrice !== "") {
-      filter.price.$gte = Number(query.minPrice);
+    if (hasMinPrice) {
+      filter.price.$gte = parsedMinPrice;
     }
-    if (query.maxPrice !== undefined && query.maxPrice !== "") {
-      filter.price.$lte = Number(query.maxPrice);
+    if (hasMaxPrice) {
+      filter.price.$lte = parsedMaxPrice;
     }
   }
 
-  if (query.metal) {
-    filter.metalType = String(query.metal);
+  if (typeof query.metal === "string" && query.metal.trim()) {
+    filter.metalType = query.metal.trim().slice(0, 120);
   }
-  if (query.purity) {
-    filter.purity = String(query.purity);
+  if (typeof query.purity === "string" && query.purity.trim()) {
+    filter.purity = query.purity.trim().slice(0, 80);
   }
-  if (query.availability) {
-    const mapped =
-      AVAILABILITY_FROM_FRONTEND[String(query.availability)] ||
-      String(query.availability);
+  if (typeof query.availability === "string" && query.availability.trim()) {
+    const rawAvail = query.availability.trim();
+    const mapped = AVAILABILITY_FROM_FRONTEND[rawAvail] || rawAvail;
     if (["IN_STOCK", "MADE_TO_ORDER", "OUT_OF_STOCK"].includes(mapped)) {
       filter.availability = mapped;
     }
@@ -265,8 +286,8 @@ export async function getPublicProducts(query = {}) {
     filter.isTrending = true;
   }
 
-  if (query.q && String(query.q).trim()) {
-    const term = String(query.q).trim();
+  if (typeof query.q === "string" && query.q.trim()) {
+    const term = query.q.trim().slice(0, 100);
     const regex = new RegExp(escapeRegex(term), "i");
     const matchingCatIds = activeCategories
       .filter((c) => regex.test(c.name))
@@ -399,7 +420,7 @@ export async function getPublicProductBySlug(slug) {
 }
 
 export async function searchPublicProducts({ q, limit = 6 }) {
-  const trimmed = typeof q === "string" ? q.trim() : "";
+  const trimmed = typeof q === "string" ? q.trim().slice(0, 100) : "";
   if (!trimmed) {
     return { items: [], total: 0, query: "" };
   }

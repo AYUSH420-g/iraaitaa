@@ -62,6 +62,36 @@ export function errorHandler(err, _req, res, _next) {
     });
   }
 
+  if (err?.code === "LIMIT_FILE_COUNT" || err?.code === "LIMIT_UNEXPECTED_FILE") {
+    return res.status(400).json({
+      success: false,
+      error: {
+        code: "UPLOAD_LIMIT_EXCEEDED",
+        message: "Too many files or invalid upload field name.",
+      },
+    });
+  }
+
+  if (err?.type === "entity.too.large") {
+    return res.status(413).json({
+      success: false,
+      error: {
+        code: "PAYLOAD_TOO_LARGE",
+        message: "Request payload exceeds the maximum allowed size.",
+      },
+    });
+  }
+
+  if (err instanceof SyntaxError && err?.status === 400 && "body" in err) {
+    return res.status(400).json({
+      success: false,
+      error: {
+        code: "INVALID_JSON",
+        message: "Malformed JSON request body.",
+      },
+    });
+  }
+
   if (err instanceof AppError) {
     return res.status(err.statusCode).json({
       success: false,

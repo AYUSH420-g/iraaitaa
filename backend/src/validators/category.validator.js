@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isValidObjectId } from "../models/helpers.js";
+import { isValidSafeImageUrl } from "../utils/url.js";
 
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -20,6 +21,19 @@ const optionalTrimmedString = (max) =>
     z.string().max(max).nullable().optional()
   );
 
+const optionalSafeImageUrl = z.preprocess(
+  (val) => (typeof val === "string" ? val.trim() || null : val ?? null),
+  z
+    .string()
+    .max(500)
+    .refine(
+      isValidSafeImageUrl,
+      "Image URL must be an uploaded image (/uploads/...), site image (/images/...), or valid http(s) URL"
+    )
+    .nullable()
+    .optional()
+);
+
 const slugField = z
   .string()
   .trim()
@@ -36,7 +50,7 @@ export const createCategorySchema = z.object({
     .min(2, "Category name must be at least 2 characters")
     .max(120),
   slug: slugField,
-  image: optionalTrimmedString(500),
+  image: optionalSafeImageUrl,
   imageAlt: optionalTrimmedString(255),
   description: optionalTrimmedString(5000),
   displayOrder: z.coerce.number().int().min(0).default(0),
@@ -47,7 +61,7 @@ export const createCategorySchema = z.object({
 
 export const updateCategorySchema = createCategorySchema.partial().extend({
   name: createCategorySchema.shape.name.optional(),
-  image: optionalTrimmedString(500),
+  image: optionalSafeImageUrl,
 });
 
 export const createSubcategorySchema = z.object({
@@ -58,7 +72,7 @@ export const createSubcategorySchema = z.object({
     .min(2, "Subcategory name must be at least 2 characters")
     .max(120),
   slug: slugField,
-  image: optionalTrimmedString(500),
+  image: optionalSafeImageUrl,
   description: optionalTrimmedString(5000),
   displayOrder: z.coerce.number().int().min(0).default(0),
   isActive: z.boolean().default(true),

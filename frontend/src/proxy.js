@@ -82,15 +82,25 @@ function buildMaintenanceHtml(message) {
 </html>`;
 }
 
+const ADMIN_COOKIE_NAME =
+  process.env.SESSION_COOKIE_NAME || "iraaitaa_admin_sid";
+
 export async function proxy(request) {
   const { pathname } = request.nextUrl;
 
-  // Always keep admin panel and robots.txt accessible
-  if (
-    pathname === "/robots.txt" ||
-    pathname === "/admin" ||
-    pathname.startsWith("/admin/")
-  ) {
+  if (pathname === "/robots.txt") {
+    return NextResponse.next();
+  }
+
+  // Always keep admin routes accessible during maintenance mode,
+  // and immediately redirect unauthenticated /admin/* requests without a session cookie.
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    if (
+      pathname !== "/admin/login" &&
+      !request.cookies.get(ADMIN_COOKIE_NAME)?.value
+    ) {
+      return NextResponse.redirect(new URL("/admin/login", request.url));
+    }
     return NextResponse.next();
   }
 

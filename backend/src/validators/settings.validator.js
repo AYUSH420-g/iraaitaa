@@ -1,19 +1,5 @@
 import { z } from "zod";
-
-function isValidHeroImageUrl(value) {
-  if (typeof value !== "string") return false;
-  const trimmed = value.trim();
-  if (!trimmed) return false;
-  if (trimmed.startsWith("/uploads/") || trimmed.startsWith("/images/")) {
-    return !trimmed.includes("..") && !/[<>"'`]/.test(trimmed);
-  }
-  try {
-    const parsed = new URL(trimmed);
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
+import { isValidSafeImageUrl } from "../utils/url.js";
 
 export const updateSiteStatusSchema = z.object({
   isSiteOnline: z.boolean({
@@ -37,7 +23,7 @@ export const heroImageItemSchema = z.object({
     .min(1, "Image URL is required")
     .max(1000, "Image URL must be at most 1000 characters")
     .refine(
-      isValidHeroImageUrl,
+      isValidSafeImageUrl,
       "Image URL must be an uploaded image (/uploads/...), site image (/images/...), or valid http(s) URL"
     ),
   altText: z.preprocess(

@@ -18,7 +18,25 @@ function readCartFromStorage() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY) || "[]";
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : EMPTY_CART;
+    if (!Array.isArray(parsed)) return EMPTY_CART;
+    return parsed
+      .filter(
+        (item) =>
+          item &&
+          typeof item === "object" &&
+          item.id &&
+          typeof item.name === "string" &&
+          Number.isFinite(Number(item.price)) &&
+          Number(item.price) >= 0 &&
+          Number.isFinite(Number(item.quantity)) &&
+          Number(item.quantity) >= 1
+      )
+      .map((item) => ({
+        ...item,
+        id: String(item.id),
+        price: Number(item.price),
+        quantity: Math.min(99, Math.floor(Number(item.quantity))),
+      }));
   } catch {
     return EMPTY_CART;
   }

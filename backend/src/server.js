@@ -11,6 +11,11 @@ async function startServer() {
       console.log(`Iraaitaa backend listening on http://localhost:${env.port}`);
     });
 
+    // Mitigate slowloris and hanging connection attacks
+    server.requestTimeout = 30_000;
+    server.headersTimeout = 15_000;
+    server.keepAliveTimeout = 65_000;
+
     const shutdown = async (signal) => {
       console.log(`Received ${signal}. Shutting down gracefully...`);
       server.close(async () => {

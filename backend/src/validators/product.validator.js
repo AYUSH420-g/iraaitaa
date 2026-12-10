@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isValidObjectId } from "../models/helpers.js";
+import { isValidSafeImageUrl } from "../utils/url.js";
 
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -31,7 +32,15 @@ const optionalTrimmedString = (max) =>
   );
 
 export const productImageInputSchema = z.object({
-  imageUrl: z.string().trim().min(1, "Image URL is required").max(500),
+  imageUrl: z
+    .string()
+    .trim()
+    .min(1, "Image URL is required")
+    .max(500)
+    .refine(
+      isValidSafeImageUrl,
+      "Image URL must be an uploaded image (/uploads/...), site image (/images/...), or valid http(s) URL"
+    ),
   altText: optionalTrimmedString(255),
   displayOrder: z.coerce.number().int().min(0).default(0),
   isPrimary: z.boolean().default(false),
