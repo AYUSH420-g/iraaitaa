@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import Container from "@/components/ui/Container";
 import Badge from "@/components/ui/Badge";
@@ -20,7 +21,13 @@ import {
 } from "@/services/productService";
 import { siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
-import { buildPageMetadata, toAbsoluteUrl } from "@/utils/seo";
+import {
+  buildBreadcrumbSchema,
+  buildPageMetadata,
+  buildProductMetaDescription,
+  buildProductSchema,
+  buildProductSeoTitle,
+} from "@/utils/seo";
 import {
   calculateDiscountPercentage,
   formatPriceINR,
@@ -56,15 +63,31 @@ export async function generateMetadata({ params }) {
   }
 
   const canonical = ROUTES.PRODUCT_DETAIL(product.slug);
-  const primaryImage = product.images?.[0];
-  const rawTitle = product.name;
-  const description = product.description;
+  const productImages = (product.images || [])
+    .filter((img) => img?.url)
+    .map((img) => ({
+      url: img.url,
+      alt: img.alt || product.name,
+    }));
+
+  const rawTitle = buildProductSeoTitle(product);
+  const description = buildProductMetaDescription(product);
+
+  const categoryLower = product.category?.name?.toLowerCase() || "";
+  const subcategoryLower = product.subcategory?.name?.toLowerCase() || "";
 
   const productKeywords = [
     product.name,
+    `buy ${product.name} online`,
+    `${product.name} price`,
+    `${product.name} ${siteConfig.brand.name}`,
     product.category?.name,
     product.subcategory?.name,
-    `${product.name} ${siteConfig.brand.name}`,
+    categoryLower ? `anti-tarnish ${categoryLower}` : null,
+    categoryLower ? `waterproof ${categoryLower}` : null,
+    subcategoryLower ? `${subcategoryLower} India` : null,
+    product.metalType,
+    product.gemstone,
   ].filter(Boolean);
 
   return buildPageMetadata({
@@ -72,7 +95,7 @@ export async function generateMetadata({ params }) {
     description,
     canonical,
     keywords: productKeywords,
-    images: primaryImage ? [{ url: primaryImage.url, alt: primaryImage.alt }] : undefined,
+    images: productImages.length ? productImages : undefined,
   });
 }
 
@@ -129,51 +152,8 @@ async function ProductDetailContent({ product }) {
   }
   breadcrumbItems.push({ label: product.name });
 
-  const productSchema = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    sku: product.sku,
-    description: product.description,
-    ...(product.category?.name ? { category: product.category.name } : {}),
-    image: (product.images || []).map((img) => toAbsoluteUrl(img.url)),
-    brand: {
-      "@type": "Brand",
-      name: siteConfig.brand.name,
-    },
-    offers: {
-      "@type": "Offer",
-      priceCurrency: siteConfig.currency.code,
-      price: product.price,
-      availability: availability.schema,
-      url: toAbsoluteUrl(ROUTES.PRODUCT_DETAIL(product.slug)),
-      seller: {
-        "@type": "Organization",
-        name: siteConfig.brand.name,
-      },
-    },
-  };
-
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: siteConfig.urls.siteUrl,
-      },
-      ...breadcrumbItems.map((item, idx) => ({
-        "@type": "ListItem",
-        position: idx + 2,
-        name: item.label,
-        ...(item.href
-          ? { item: `${siteConfig.urls.siteUrl}${item.href}` }
-          : {}),
-      })),
-    ],
-  };
+  const productSchema = buildProductSchema(product, availability.schema);
+  const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
 
   return (
     <>
@@ -193,12 +173,28 @@ async function ProductDetailContent({ product }) {
             </div>
 
             <div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium uppercase tracking-[0.18em] text-gold-text">
                 {product.category ? (
-                  <span className="text-xs font-medium uppercase tracking-[0.18em] text-gold-text">
+                  <Link
+                    href={ROUTES.CATEGORY(product.category.slug)}
+                    className="hover:underline underline-offset-4"
+                  >
                     {product.category.name}
-                    {product.subcategory ? ` · ${product.subcategory.name}` : ""}
-                  </span>
+                  </Link>
+                ) : null}
+                {product.category && product.subcategory ? (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <Link
+                      href={ROUTES.SUBCATEGORY(
+                        product.category.slug,
+                        product.subcategory.slug
+                      )}
+                      className="hover:underline underline-offset-4"
+                    >
+                      {product.subcategory.name}
+                    </Link>
+                  </>
                 ) : null}
               </div>
 
@@ -257,6 +253,55 @@ async function ProductDetailContent({ product }) {
               <div className="mt-7">
                 <ProductActions product={product} />
               </div>
+
+              <section
+                className="mt-8 border border-border-subtle bg-surface p-5 sm:p-6"
+                aria-labelledby="highlights-heading"
+              >
+                <h2
+                  id="highlights-heading"
+                  className="font-serif text-lg font-normal text-ink"
+                >
+                  Product Highlights
+                </h2>
+                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:text-sm">
+                  {product.category ? (
+                    <>
+                      <dt className="text-muted">Category</dt>
+                      <dd className="font-medium text-ink">
+                        <Link
+                          href={ROUTES.CATEGORY(product.category.slug)}
+                          className="hover:text-gold-text hover:underline underline-offset-4"
+                        >
+                          {product.category.name}
+                        </Link>
+                      </dd>
+                    </>
+                  ) : null}
+                  {product.category && product.subcategory ? (
+                    <>
+                      <dt className="text-muted">Style</dt>
+                      <dd className="font-medium text-ink">
+                        <Link
+                          href={ROUTES.SUBCATEGORY(
+                            product.category.slug,
+                            product.subcategory.slug
+                          )}
+                          className="hover:text-gold-text hover:underline underline-offset-4"
+                        >
+                          {product.subcategory.name}
+                        </Link>
+                      </dd>
+                    </>
+                  ) : null}
+                  <dt className="text-muted">Finish</dt>
+                  <dd className="font-medium text-ink">
+                    Anti-Tarnish Everyday Luxury
+                  </dd>
+                  <dt className="text-muted">SKU</dt>
+                  <dd className="font-mono text-xs text-ink">{product.sku}</dd>
+                </dl>
+              </section>
 
               <section
                 className="mt-8 border border-border-subtle bg-bg-secondary/55 p-5 sm:p-6"

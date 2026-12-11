@@ -130,12 +130,24 @@ async function ensureUniqueSlugAndSku(slug, sku, excludeId = null) {
   }
 }
 
+function truncateAtWordBoundary(text, maxLength = 158) {
+  const normalized = String(text || "").replace(/\s+/g, " ").trim();
+  if (normalized.length <= maxLength) return normalized;
+  const slice = normalized.slice(0, maxLength - 3);
+  const lastSpace = slice.lastIndexOf(" ");
+  const cut = lastSpace > Math.floor(maxLength * 0.6) ? slice.slice(0, lastSpace) : slice;
+  return `${cut.replace(/[,:;.\-–—]+$/, "")}...`;
+}
+
 function resolveDefaultSeo(data) {
-  const seoTitle = data.seoTitle || `${data.name} | Iraaitaa`;
+  const defaultTitle =
+    `${data.name} — Anti-Tarnish Jewellery | Iraaitaa`.length <= 70
+      ? `${data.name} — Anti-Tarnish Jewellery | Iraaitaa`
+      : `${data.name} | Iraaitaa`;
+  const seoTitle = data.seoTitle || defaultTitle;
   const sourceDesc = data.shortDescription || data.description || data.name;
   const metaDescription =
-    data.metaDescription ||
-    (sourceDesc.length > 160 ? `${sourceDesc.slice(0, 157)}...` : sourceDesc);
+    data.metaDescription || truncateAtWordBoundary(sourceDesc, 158);
   return { seoTitle, metaDescription };
 }
 

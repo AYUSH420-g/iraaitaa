@@ -9,10 +9,16 @@ import { getSubcategoryBySlug } from "@/services/categoryService";
 import { getProductsSafe } from "@/services/productService";
 import { siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
-import { buildPageMetadata, toAbsoluteUrl } from "@/utils/seo";
+import {
+  buildBreadcrumbSchema,
+  buildCollectionPageSchema,
+  buildPageMetadata,
+  stripBrandSuffix,
+} from "@/utils/seo";
 
-export async function generateMetadata({ params }) {
-  const { category: categorySlug, subcategory: subcategorySlug } = await params;
+export async function generateMetadata({ params, searchParams }) {
+  const [{ category: categorySlug, subcategory: subcategorySlug }, sp] =
+    await Promise.all([params, searchParams]);
   const match = await getSubcategoryBySlug(categorySlug, subcategorySlug);
 
   if (!match) {
@@ -22,24 +28,50 @@ export async function generateMetadata({ params }) {
     };
   }
 
-  const canonical = ROUTES.SUBCATEGORY(
+  const page = Number(sp?.page) > 1 ? Number(sp.page) : 1;
+  const hasFilterParams = Boolean(
+    sp?.minPrice ||
+      sp?.maxPrice ||
+      sp?.metal ||
+      sp?.purity ||
+      sp?.availability ||
+      sp?.sort
+  );
+  const basePath = ROUTES.SUBCATEGORY(
     match.category.slug,
     match.subcategory.slug
   );
-  const title = `${match.subcategory.name} — ${match.category.name}`;
+  const canonical = page > 1 ? `${basePath}?page=${page}` : basePath;
+  const baseTitle = match.subcategory.seoTitle
+    ? stripBrandSuffix(match.subcategory.seoTitle)
+    : `${match.subcategory.name} — ${match.category.name}`;
+  const title = page > 1 ? `${baseTitle} — Page ${page}` : baseTitle;
 
   return buildPageMetadata({
     title,
     description:
+      match.subcategory.metaDescription ||
       match.subcategory.description ||
-      `Shop ${match.subcategory.name.toLowerCase()} in our ${match.category.name.toLowerCase()} collection at ${siteConfig.brand.name}.`,
+      `Shop anti-tarnish ${match.subcategory.name.toLowerCase()} in our ${match.category.name.toLowerCase()} collection at ${siteConfig.brand.name}.`,
     canonical,
     keywords: [
       match.subcategory.name,
       match.category.name,
       `${match.subcategory.name} ${match.category.name}`,
+      `buy ${match.subcategory.name.toLowerCase()} online`,
       `anti-tarnish ${match.subcategory.name.toLowerCase()}`,
+      `waterproof ${match.category.name.toLowerCase()} India`,
     ],
+    images: match.subcategory.image
+      ? [{ url: match.subcategory.image, alt: match.subcategory.name }]
+      : match.category.image
+      ? [{ url: match.category.image, alt: match.category.name }]
+      : undefined,
+    robots: hasFilterParams
+      ? { index: false, follow: true }
+      : siteConfig.seo.allowIndexing
+      ? { index: true, follow: true }
+      : { index: false, follow: false },
   });
 }
 
@@ -73,35 +105,29 @@ async function SubcategoryPageContent({ category, subcategory, sp }) {
     limit: siteConfig.pagination.pageSize,
   });
 
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.urls.siteUrl },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Collections",
-        item: toAbsoluteUrl(ROUTES.COLLECTIONS),
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: category.name,
-        item: toAbsoluteUrl(ROUTES.CATEGORY(category.slug)),
-      },
-      {
-        "@type": "ListItem",
-        position: 4,
-        name: subcategory.name,
-        item: toAbsoluteUrl(ROUTES.SUBCATEGORY(category.slug, subcategory.slug)),
-      },
-    ],
-  };
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { label: "Collections", href: ROUTES.COLLECTIONS },
+    { label: category.name, href: ROUTES.CATEGORY(category.slug) },
+    {
+      label: subcategory.name,
+      href: ROUTES.SUBCATEGORY(category.slug, subcategory.slug),
+    },
+  ]);
+
+  const collectionSchema = buildCollectionPageSchema({
+    name: `${subcategory.name} — ${category.name} | ${siteConfig.brand.name}`,
+    description:
+      subcategory.metaDescription ||
+      subcategory.description ||
+      category.description,
+    url: ROUTES.SUBCATEGORY(category.slug, subcategory.slug),
+    products: initialData.items,
+  });
 
   return (
     <>
       <JsonLd data={breadcrumbSchema} />
+      <JsonLd data={collectionSchema} />
       <main className="flex-1 pb-16">
       <Container>
         <Breadcrumbs

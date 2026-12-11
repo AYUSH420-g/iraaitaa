@@ -64,15 +64,20 @@ export default async function sitemap() {
     }
   }
 
-  const productRoutes = products.map((product) => ({
-    url: `${baseUrl}${ROUTES.PRODUCT_DETAIL(product.slug)}`,
-    lastModified: product.updatedAt ? new Date(product.updatedAt) : now,
-    changeFrequency: "weekly",
-    priority: 0.9,
-    ...(product.images?.length
-      ? { images: product.images.map((url) => toAbsoluteUrl(url)) }
-      : {}),
-  }));
+  const productRoutes = products.map((product) => {
+    const imageUrls = (product.images || [])
+      .map((img) => (typeof img === "string" ? img : img?.url))
+      .filter(Boolean)
+      .map((url) => toAbsoluteUrl(url));
+
+    return {
+      url: `${baseUrl}${ROUTES.PRODUCT_DETAIL(product.slug)}`,
+      lastModified: product.updatedAt ? new Date(product.updatedAt) : now,
+      changeFrequency: "weekly",
+      priority: 0.9,
+      ...(imageUrls.length ? { images: imageUrls } : {}),
+    };
+  });
 
   return [...staticRoutes, ...categoryRoutes, ...productRoutes];
 }

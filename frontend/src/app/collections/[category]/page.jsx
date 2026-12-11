@@ -12,7 +12,12 @@ import {
 import { getProductsSafe } from "@/services/productService";
 import { siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
-import { buildPageMetadata, toAbsoluteUrl } from "@/utils/seo";
+import {
+  buildBreadcrumbSchema,
+  buildCollectionPageSchema,
+  buildPageMetadata,
+  stripBrandSuffix,
+} from "@/utils/seo";
 
 export async function generateMetadata({ params, searchParams }) {
   const { category: categorySlug } = await params;
@@ -27,10 +32,21 @@ export async function generateMetadata({ params, searchParams }) {
   }
 
   const page = Number(sp?.page) > 1 ? Number(sp.page) : 1;
+  const hasFilterParams = Boolean(
+    sp?.subcategory ||
+      sp?.minPrice ||
+      sp?.maxPrice ||
+      sp?.metal ||
+      sp?.purity ||
+      sp?.availability ||
+      sp?.sort
+  );
   const basePath = ROUTES.CATEGORY(category.slug);
   const canonical = page > 1 ? `${basePath}?page=${page}` : basePath;
-  const cleanTitle = category.name;
-  const description = category.description;
+  const cleanTitle = category.seoTitle
+    ? stripBrandSuffix(category.seoTitle)
+    : `${category.name} — Anti-Tarnish Jewellery`;
+  const description = category.metaDescription || category.description;
 
   return buildPageMetadata({
     title: page > 1 ? `${cleanTitle} — Page ${page}` : cleanTitle,
@@ -39,12 +55,19 @@ export async function generateMetadata({ params, searchParams }) {
     keywords: [
       category.name,
       `${category.name} jewellery`,
+      `buy ${category.name.toLowerCase()} online India`,
       `anti-tarnish ${category.name.toLowerCase()}`,
+      `waterproof ${category.name.toLowerCase()}`,
       `${siteConfig.brand.name} ${category.name}`,
     ],
     images: category.image
-      ? [{ url: category.image, alt: category.name }]
+      ? [{ url: category.image, alt: category.imageAlt || category.name }]
       : undefined,
+    robots: hasFilterParams
+      ? { index: false, follow: true }
+      : siteConfig.seo.allowIndexing
+      ? { index: true, follow: true }
+      : { index: false, follow: false },
   });
 }
 
@@ -79,29 +102,22 @@ async function CategoryPageContent({ category, sp }) {
     limit: siteConfig.pagination.pageSize,
   });
 
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.urls.siteUrl },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Collections",
-        item: toAbsoluteUrl(ROUTES.COLLECTIONS),
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: category.name,
-        item: toAbsoluteUrl(ROUTES.CATEGORY(category.slug)),
-      },
-    ],
-  };
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { label: "Collections", href: ROUTES.COLLECTIONS },
+    { label: category.name, href: ROUTES.CATEGORY(category.slug) },
+  ]);
+
+  const collectionSchema = buildCollectionPageSchema({
+    name: `${category.name} Collection — ${siteConfig.brand.name}`,
+    description: category.metaDescription || category.description,
+    url: ROUTES.CATEGORY(category.slug),
+    products: initialData.items,
+  });
 
   return (
     <>
       <JsonLd data={breadcrumbSchema} />
+      <JsonLd data={collectionSchema} />
       <main className="flex-1 pb-16">
       <Container>
         <Breadcrumbs

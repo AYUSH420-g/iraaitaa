@@ -2,12 +2,17 @@ import { Suspense } from "react";
 import Container from "@/components/ui/Container";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import ProductCatalogClient from "@/components/products/ProductCatalogClient";
+import JsonLd from "@/components/seo/JsonLd";
 import Skeleton from "@/components/ui/Skeleton";
 import { getCategories, getSubcategories } from "@/services/categoryService";
 import { getProductsSafe } from "@/services/productService";
 import { siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
-import { buildPageMetadata } from "@/utils/seo";
+import {
+  buildBreadcrumbSchema,
+  buildCollectionPageSchema,
+  buildPageMetadata,
+} from "@/utils/seo";
 
 export async function generateMetadata({ searchParams }) {
   const sp = await searchParams;
@@ -81,13 +86,28 @@ async function ProductsCatalogLoader({ searchParams }) {
     }),
   ]);
 
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { label: "All Jewellery", href: ROUTES.PRODUCTS },
+  ]);
+  const collectionSchema = buildCollectionPageSchema({
+    name: `All Fine Jewellery — ${siteConfig.brand.name}`,
+    description:
+      "Browse Iraaitaa's complete anti-tarnish fine jewellery catalogue including rings, earrings, necklaces, bracelets, kadas, and pendants.",
+    url: ROUTES.PRODUCTS,
+    products: initialData.items,
+  });
+
   return (
-    <ProductCatalogClient
-      initialData={initialData}
-      categories={categories}
-      subcategories={subcategories}
-      initialFilters={initialFilters}
-    />
+    <>
+      <JsonLd data={breadcrumbSchema} />
+      <JsonLd data={collectionSchema} />
+      <ProductCatalogClient
+        initialData={initialData}
+        categories={categories}
+        subcategories={subcategories}
+        initialFilters={initialFilters}
+      />
+    </>
   );
 }
 
