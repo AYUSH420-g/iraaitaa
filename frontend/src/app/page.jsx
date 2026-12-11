@@ -6,9 +6,6 @@ import LazySection from "@/components/ui/LazySection";
 import Container from "@/components/ui/Container";
 import Skeleton from "@/components/ui/Skeleton";
 
-const FeaturedCollections = dynamic(() =>
-  import("@/components/home/FeaturedCollections")
-);
 const ProductShowcaseSection = dynamic(() =>
   import("@/components/home/ProductShowcaseSection")
 );
@@ -33,10 +30,8 @@ import { getProductsSafe } from "@/services/productService";
 import { getSiteSettings } from "@/services/siteService";
 import {
   brandBenefitsData,
-  featuredCollectionsData,
   galleryFeedData,
   occasionsData,
-  priceEditsData,
 } from "@/data/collections";
 import { ROUTES } from "@/config/routes";
 import { siteConfig } from "@/config/site";
@@ -68,13 +63,7 @@ async function HomeDynamicSections() {
       {/* 4. Shop by category */}
       <CategoryShowcase categories={categories} />
 
-      {/* 5. Featured collections & price edits */}
-      <FeaturedCollections
-        collections={featuredCollectionsData}
-        priceEdits={priceEditsData}
-      />
-
-      {/* 6. New arrivals */}
+      {/* 5. New arrivals */}
       <ProductShowcaseSection
         id="new-arrivals-heading"
         eyebrow="Just Landed"

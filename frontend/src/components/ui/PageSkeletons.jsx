@@ -55,31 +55,6 @@ export function HomePageSkeleton() {
         </Container>
       </section>
 
-      {/* Featured Collections Skeleton */}
-      <section className="border-y border-border-subtle bg-bg-secondary/40 py-12 sm:py-16">
-        <Container>
-          <div className="mx-auto max-w-xl text-center">
-            <Skeleton className="mx-auto h-3 w-28" />
-            <Skeleton className="mx-auto mt-2 h-8 w-56" />
-          </div>
-          <div className="mt-8 flex gap-4 overflow-hidden md:grid md:grid-cols-3 md:gap-6">
-            {Array.from({ length: 3 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="w-[78vw] max-w-[300px] shrink-0 border border-border-subtle bg-surface md:w-auto md:max-w-none"
-              >
-                <Skeleton className="aspect-[4/3] w-full" />
-                <div className="p-5">
-                  <Skeleton className="h-3 w-20" />
-                  <Skeleton className="mt-2 h-6 w-40" />
-                  <Skeleton className="mt-2 h-4 w-full" />
-                </div>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </section>
-
       {/* Product Showcase Carousel/Grid Skeleton */}
       <section className="py-10 sm:py-16 lg:py-20">
         <Container>
