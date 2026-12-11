@@ -3,7 +3,7 @@ export const categoriesData = [
     id: "cat-earrings",
     name: "Earrings",
     slug: "earrings",
-    image: null,
+    image: "/images/category-earrings.jpg",
     description:
       "Hoops, studs, drops & danglers, statement styles, traditional, pearl, and diamond earrings.",
     displayOrder: 1,
@@ -13,7 +13,7 @@ export const categoriesData = [
     id: "cat-rings",
     name: "Rings",
     slug: "rings",
-    image: null,
+    image: "/images/category-rings.jpg",
     description:
       "Dainty & minimalist rings, statement rings, classic bands, and beach rings.",
     displayOrder: 2,
@@ -23,7 +23,7 @@ export const categoriesData = [
     id: "cat-neckpiece",
     name: "Neckpiece",
     slug: "neckpiece",
-    image: null,
+    image: "/images/category-neckpiece.jpg",
     description:
       "Plain and chunky chains, layered necklaces, everyday minimal, party pieces, dainty pendants, heart necklaces, and snake chains.",
     displayOrder: 3,
@@ -33,7 +33,7 @@ export const categoriesData = [
     id: "cat-kada",
     name: "Kada",
     slug: "kada",
-    image: null,
+    image: "/images/category-kada.jpg",
     description:
       "Traditional, minimalist, nail & screw, clover, pearl & beaded, evil eye & charm, and chunky statement kadas.",
     displayOrder: 4,
@@ -43,7 +43,7 @@ export const categoriesData = [
     id: "cat-bracelets",
     name: "Bracelets",
     slug: "bracelets",
-    image: null,
+    image: "/images/category-bracelets.jpg",
     description:
       "Tennis bracelets, chain and link, pearl and beaded, tulip, layered, charm and motif, and beach wear bracelets.",
     displayOrder: 5,

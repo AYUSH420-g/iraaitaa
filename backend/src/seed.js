@@ -20,8 +20,8 @@ const INITIAL_CATEGORIES = [
   {
     name: "Earrings",
     slug: "earrings",
-    image: null,
-    imageAlt: null,
+    image: "/images/category-earrings.jpg",
+    imageAlt: "Gold hoop earrings with pearl accents",
     description:
       "Hoops, studs, drops & danglers, statement styles, traditional, pearl, and diamond earrings.",
     displayOrder: 1,
@@ -38,8 +38,8 @@ const INITIAL_CATEGORIES = [
   {
     name: "Rings",
     slug: "rings",
-    image: null,
-    imageAlt: null,
+    image: "/images/category-rings.jpg",
+    imageAlt: "Gold solitaire ring",
     description:
       "Dainty & minimalist rings, statement rings, classic bands, and beach rings.",
     displayOrder: 2,
@@ -53,8 +53,8 @@ const INITIAL_CATEGORIES = [
   {
     name: "Neckpiece",
     slug: "neckpiece",
-    image: null,
-    imageAlt: null,
+    image: "/images/category-neckpiece.jpg",
+    imageAlt: "Gold herringbone pendant neckpiece",
     description:
       "Plain and chunky chains, layered necklaces, everyday minimal, party pieces, dainty pendants, heart necklaces, and snake chains.",
     displayOrder: 3,
@@ -71,8 +71,8 @@ const INITIAL_CATEGORIES = [
   {
     name: "Kada",
     slug: "kada",
-    image: null,
-    imageAlt: null,
+    image: "/images/category-kada.jpg",
+    imageAlt: "Gold minimalist cuff kada",
     description:
       "Traditional, minimalist, nail & screw, clover, pearl & beaded, evil eye & charm, and chunky statement kadas.",
     displayOrder: 4,
@@ -89,8 +89,8 @@ const INITIAL_CATEGORIES = [
   {
     name: "Bracelets",
     slug: "bracelets",
-    image: null,
-    imageAlt: null,
+    image: "/images/category-bracelets.jpg",
+    imageAlt: "Gold bezel-set stone chain bracelet",
     description:
       "Tennis bracelets, chain and link, pearl and beaded, tulip, layered, charm and motif, and beach wear bracelets.",
     displayOrder: 5,
