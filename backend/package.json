@@ -9,10 +9,12 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "test": "node --test tests/*.test.js",
-    "seed": "node src/seed.js"
+    "seed": "node src/seed.js",
+    "migrate:cloudinary": "node src/scripts/migrateImagesToCloudinary.js"
   },
   "dependencies": {
     "argon2": "^0.43.0",
+    "cloudinary": "^2.11.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",

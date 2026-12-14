@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import { usePathname } from "next/navigation";
 import {
   ChevronDown,
@@ -371,12 +371,11 @@ export default function HeaderClient({ categories = [] }) {
                           <div className="flex items-center gap-3">
                             <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border-subtle bg-bg-secondary">
                               {cat.image ? (
-                                <Image
+                                <OptimizedImage
                                   src={cat.image}
                                   alt={cat.name}
                                   fill
                                   sizes="36px"
-                                  unoptimized={cat.image?.startsWith("/uploads/")}
                                   className="object-cover"
                                 />
                               ) : (
@@ -443,12 +442,11 @@ export default function HeaderClient({ categories = [] }) {
                         <div className="flex items-center gap-3">
                           <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border-subtle bg-bg-secondary">
                             {cat.image ? (
-                              <Image
+                              <OptimizedImage
                                 src={cat.image}
                                 alt={cat.name}
                                 fill
                                 sizes="36px"
-                                unoptimized={cat.image?.startsWith("/uploads/")}
                                 className="object-cover"
                               />
                             ) : (

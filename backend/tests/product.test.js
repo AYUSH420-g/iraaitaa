@@ -11,6 +11,7 @@ import { Product } from "../src/models/Product.model.js";
 import { ProductImage } from "../src/models/ProductImage.model.js";
 import { hashPassword } from "../src/utils/password.js";
 import { safeRemoveLocalUpload } from "../src/services/upload.service.js";
+import { isCloudinaryConfigured } from "../src/config/cloudinary.js";
 
 let server;
 let baseUrl;
@@ -98,11 +99,11 @@ test("POST /api/admin/upload rejects spoofed non-image files and accepts valid J
   });
   assert.equal(badRes.status, 400);
 
-  // 2. Valid minimal JPEG magic bytes header
-  const validJpegBytes = new Uint8Array([
-    0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01,
-    0x01, 0x00, 0x00, 0x01, 0xff, 0xd9,
-  ]);
+  // 2. Valid 1x1 JPEG image
+  const validJpegBytes = Buffer.from(
+    "/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAAaADAAQAAAABAAAAAQAAAAD/7QA4UGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAAAA4QklNBCUAAAAAABDUHYzZjwCyBOmACZjs+EJ+/8AAEQgAAQABAwEiAAIRAQMRAf/EAB8AAAEFAQEBAQEBAAAAAAAAAAABAgMEBQYHCAkKC//EALUQAAIBAwMCBAMFBQQEAAABfQECAwAEEQUSITFBBhNRYQcicRQygZGhCCNCscEVUtHwJDNicoIJChYXGBkaJSYnKCkqNDU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6g4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2drh4uPk5ebn6Onq8fLz9PX29/j5+v/EAB8BAAMBAQEBAQEBAQEAAAAAAAABAgMEBQYHCAkKC//EALURAAIBAgQEAwQHBQQEAAECdwABAgMRBAUhMQYSQVEHYXETIjKBCBRCkaGxwQkjM1LwFWJy0QoWJDThJfEXGBkaJicoKSo1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoKDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uLj5OXm5+jp6vLz9PX29/j5+v/bAEMAAgICAgICAwICAwUDAwMFBgUFBQUGCAYGBgYGCAoICAgICAgKCgoKCgoKCgwMDAwMDA4ODg4ODw8PDw8PDw8PD//bAEMBAgICBAQEBwQEBxALCQsQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEP/dAAQAAf/aAAwDAQACEQMRAD8A/fyiiigD/9k=",
+    "base64"
+  );
   const validForm = new FormData();
   validForm.append(
     "images",
@@ -117,8 +118,16 @@ test("POST /api/admin/upload rejects spoofed non-image files and accepts valid J
   assert.equal(okRes.status, 201);
   const okBody = await okRes.json();
   assert.equal(okBody.data.images.length, 1);
-  assert.match(okBody.data.images[0].imageUrl, /^\/uploads\/.+\.jpg$/);
-  uploadedUrls.push(okBody.data.images[0].imageUrl);
+  const uploadedUrl = okBody.data.images[0].imageUrl;
+  if (isCloudinaryConfigured()) {
+    assert.match(
+      uploadedUrl,
+      /^https:\/\/res\.cloudinary\.com\/.+\/image\/upload\//
+    );
+  } else {
+    assert.match(uploadedUrl, /^\/uploads\/.+\.jpg$/);
+  }
+  uploadedUrls.push(uploadedUrl);
 });
 
 test("Product CRUD lifecycle, relationship checks, duplicate guards, and soft delete", async () => {

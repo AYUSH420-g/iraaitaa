@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import { Search, X, ArrowRight, Loader2 } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
@@ -314,12 +314,11 @@ export default function HeaderSearch({ className = "", onNavigate }) {
                       >
                         <div className="relative h-14 w-12 shrink-0 overflow-hidden bg-bg-secondary">
                           {primaryImage ? (
-                            <Image
+                            <OptimizedImage
                               src={primaryImage.url}
                               alt={primaryImage.alt || product.name}
                               fill
                               sizes="48px"
-                              unoptimized={primaryImage.url?.startsWith("/uploads/")}
                               className="object-cover"
                             />
                           ) : null}

@@ -1,8 +1,8 @@
 import { Suspense } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Gem } from "lucide-react";
 import Container from "@/components/ui/Container";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Skeleton from "@/components/ui/Skeleton";
@@ -39,12 +39,11 @@ async function CollectionsCategoriesGrid() {
               className="group relative aspect-[4/3] w-full overflow-hidden bg-bg-secondary"
             >
               {category.image ? (
-                <Image
+                <OptimizedImage
                   src={category.image}
                   alt={category.imageAlt || category.name}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  unoptimized={category.image?.startsWith("/uploads/")}
                   className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                 />
               ) : (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import {
   DEFAULT_HERO_IMAGES,
   normalizeHeroImages,
@@ -112,20 +112,17 @@ export default function HeroSlider({ images }) {
           const baseIdx = idx % slides.length;
           const fallbackUrl = DEFAULT_HERO_IMAGES[baseIdx].imageUrl;
           const src = failedUrls[slide.imageUrl] ? fallbackUrl : slide.imageUrl;
-          const isLocalStatic =
-            typeof src === "string" && src.startsWith("/images/");
 
           return (
             <div
               key={`${idx}-${slide.imageUrl}`}
               className="relative h-full w-full shrink-0"
             >
-              <Image
+              <OptimizedImage
                 src={src}
                 alt={slide.altText || DEFAULT_HERO_IMAGES[baseIdx].altText}
                 fill
                 priority={idx === 0}
-                unoptimized={!isLocalStatic}
                 sizes="100vw"
                 onError={() =>
                   setFailedUrls((prev) =>

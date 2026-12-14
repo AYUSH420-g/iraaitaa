@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { X } from "lucide-react";
+import { optimizeCloudinaryUrl } from "@/utils/imageUrl";
 
 const STORAGE_KEY = "iraaitaa_welcome_popup_seen";
 
@@ -117,7 +118,7 @@ export default function WelcomePopup({ initialPopup = null }) {
 
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={popup.imageUrl}
+          src={optimizeCloudinaryUrl(popup.imageUrl, { width: 960 })}
           alt="Welcome to Iraaitaa"
           onError={handleImageError}
           className="block max-h-[85vh] w-auto max-w-full object-contain"

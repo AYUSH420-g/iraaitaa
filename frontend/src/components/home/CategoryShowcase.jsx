@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Gem } from "lucide-react";
 import Container from "@/components/ui/Container";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { ROUTES } from "@/config/routes";
 
@@ -38,12 +38,11 @@ export default function CategoryShowcase({ categories = [] }) {
             >
               <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-border-subtle bg-bg-secondary md:rounded-none md:border-0">
                 {category.image ? (
-                  <Image
+                  <OptimizedImage
                     src={category.image}
                     alt={category.name}
                     fill
                     sizes="(max-width: 768px) 96px, (max-width: 1024px) 22vw, 20vw"
-                    unoptimized={category.image?.startsWith("/uploads/")}
                     className="object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 ) : (

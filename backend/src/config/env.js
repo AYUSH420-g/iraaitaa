@@ -17,6 +17,23 @@ if (isProduction && !process.env.MONGODB_URI) {
   throw new Error("MONGODB_URI environment variable is required in production.");
 }
 
+function parseCloudinaryUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== "string") return {};
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (parsed.protocol !== "cloudinary:") return {};
+    return {
+      cloudName: decodeURIComponent(parsed.hostname || ""),
+      apiKey: decodeURIComponent(parsed.username || ""),
+      apiSecret: decodeURIComponent(parsed.password || ""),
+    };
+  } catch {
+    return {};
+  }
+}
+
+const cloudinaryFromUrl = parseCloudinaryUrl(process.env.CLOUDINARY_URL);
+
 export const env = {
   nodeEnv: process.env.NODE_ENV || "development",
   isProduction,
@@ -50,4 +67,24 @@ export const env = {
       "dev-only-session-secret-change-before-production",
   },
   uploadsDir: path.resolve(__dirname, "../../uploads"),
+  cloudinary: {
+    cloudName: (
+      process.env.CLOUDINARY_CLOUD_NAME ||
+      cloudinaryFromUrl.cloudName ||
+      ""
+    ).trim(),
+    apiKey: (
+      process.env.CLOUDINARY_API_KEY ||
+      cloudinaryFromUrl.apiKey ||
+      ""
+    ).trim(),
+    apiSecret: (
+      process.env.CLOUDINARY_API_SECRET ||
+      cloudinaryFromUrl.apiSecret ||
+      ""
+    ).trim(),
+    folder: (process.env.CLOUDINARY_FOLDER || "iraaitaa")
+      .trim()
+      .replace(/^\/+|\/+$/g, ""),
+  },
 };

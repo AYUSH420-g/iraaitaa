@@ -125,6 +125,14 @@ export default async function RootLayout({ children }) {
       lang="en"
       className={`${playfairDisplay.variable} ${inter.variable} h-full`}
     >
+      <head>
+        <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+        <link
+          rel="preconnect"
+          href="https://res.cloudinary.com"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className="flex min-h-full flex-col bg-bg-primary font-sans text-ink antialiased">
         <JsonLd data={organizationSchema} />
         <JsonLd data={websiteSchema} />

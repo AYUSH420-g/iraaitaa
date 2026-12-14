@@ -1,8 +1,5 @@
 import multer from "multer";
 import path from "node:path";
-import crypto from "node:crypto";
-import fs from "node:fs";
-import { env } from "../config/env.js";
 import { BadRequestError } from "../utils/errors.js";
 
 const ALLOWED_MIME_TYPES = new Set([
@@ -14,21 +11,7 @@ const ALLOWED_MIME_TYPES = new Set([
 
 const ALLOWED_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif"]);
 
-if (!fs.existsSync(env.uploadsDir)) {
-  fs.mkdirSync(env.uploadsDir, { recursive: true });
-}
-
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => {
-    cb(null, env.uploadsDir);
-  },
-  filename: (_req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    const safeExt = ALLOWED_EXTENSIONS.has(ext) ? ext : ".jpg";
-    const uniqueName = `${Date.now()}-${crypto.randomBytes(8).toString("hex")}${safeExt}`;
-    cb(null, uniqueName);
-  },
-});
+const storage = multer.memoryStorage();
 
 function imageFileFilter(_req, file, cb) {
   const ext = path.extname(file.originalname).toLowerCase();

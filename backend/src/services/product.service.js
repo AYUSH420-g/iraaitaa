@@ -393,7 +393,10 @@ export async function updateAdminProduct(id, data, adminId) {
   }
 
   for (const url of removedUrls) {
-    await safeRemoveLocalUpload(url);
+    const stillUsed = await ProductImage.exists({ imageUrl: url });
+    if (!stillUsed) {
+      await safeRemoveLocalUpload(url);
+    }
   }
 
   await recordAuditLog({

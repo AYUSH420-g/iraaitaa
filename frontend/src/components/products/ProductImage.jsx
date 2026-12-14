@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { Gem } from "lucide-react";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import { cn } from "@/utils/cn";
 
 export default function ProductImage({
@@ -31,13 +31,12 @@ export default function ProductImage({
   }
 
   return (
-    <Image
+    <OptimizedImage
       src={src}
       alt={alt}
       fill
       sizes={sizes}
       priority={priority}
-      unoptimized={typeof src === "string" && src.startsWith("/uploads/")}
       onError={() => setHasError(true)}
       className={cn("object-cover", className)}
     />
