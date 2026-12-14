@@ -16,7 +16,7 @@ export default async function Footer() {
     { label: "About Us", href: ROUTES.ABOUT },
     { label: "Contact Us", href: ROUTES.CONTACT },
     { label: "Privacy Policy", href: ROUTES.PRIVACY_POLICY },
-    { label: "Terms & Conditions", href: ROUTES.TERMS },
+    { label: "Terms, Shipping & Returns", href: ROUTES.TERMS },
   ];
 
   return (
