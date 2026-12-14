@@ -9,7 +9,7 @@ function readFrontendFile(relativePath) {
   return fs.readFileSync(path.join(frontendRoot, relativePath), "utf8");
 }
 
-test("HeroSection removes requested Quiet Luxury and 18K/22K copy", () => {
+test("HeroSection removes requested copy/buttons and HeroSlider links slides to collections with responsive fit", () => {
   const heroSource = readFrontendFile("src/components/home/HeroSection.jsx");
   assert.ok(!heroSource.includes("Quiet Luxury, Crafted for Every Moment"));
   assert.ok(
@@ -17,9 +17,14 @@ test("HeroSection removes requested Quiet Luxury and 18K/22K copy", () => {
       "Discover 18K and 22K gold silhouettes alongside luminous 925"
     )
   );
-  assert.ok(heroSource.includes("siteConfig.brand.tagline"));
-  assert.ok(heroSource.includes("Explore All Pieces"));
-  assert.ok(heroSource.includes("View Collections"));
+  assert.ok(!heroSource.includes("Explore All Pieces"));
+  assert.ok(!heroSource.includes("View Collections"));
+  assert.ok(heroSource.includes('className="sr-only"'));
+  assert.ok(heroSource.includes("aspect-[4/3]"));
+
+  const sliderSource = readFrontendFile("src/components/home/HeroSlider.jsx");
+  assert.ok(sliderSource.includes("ROUTES.COLLECTIONS"));
+  assert.ok(sliderSource.includes("object-contain"));
 });
 
 test("Privacy Policy page includes Iraaitaa domains, rules, and effective date", () => {

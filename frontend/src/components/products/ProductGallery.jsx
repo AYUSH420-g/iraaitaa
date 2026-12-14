@@ -36,7 +36,7 @@ export default function ProductGallery({ images = [], productName }) {
 
   return (
     <div className="space-y-3 sm:space-y-4">
-      <div className="relative aspect-square w-full overflow-hidden border border-border-subtle bg-bg-secondary">
+      <div className="relative aspect-[4/5] w-full overflow-hidden border border-border-subtle bg-bg-secondary sm:aspect-square">
         <ProductImage
           src={activeImage.url}
           alt={activeImage.alt || productName}

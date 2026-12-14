@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import OptimizedImage from "@/components/ui/OptimizedImage";
+import { ROUTES } from "@/config/routes";
 import {
   DEFAULT_HERO_IMAGES,
   normalizeHeroImages,
@@ -19,6 +21,7 @@ export default function HeroSlider({ images }) {
   const [failedUrls, setFailedUrls] = useState({});
   const [resetTick, setResetTick] = useState(0);
   const touchStartX = useRef(null);
+  const didSwipeRef = useRef(false);
 
   // Automatic left swipe every 2.5 seconds
   useEffect(() => {
@@ -62,6 +65,7 @@ export default function HeroSlider({ images }) {
   }
 
   function handleTouchStart(event) {
+    didSwipeRef.current = false;
     touchStartX.current = event.touches?.[0]?.clientX ?? null;
   }
 
@@ -78,6 +82,7 @@ export default function HeroSlider({ images }) {
 
     if (Math.abs(deltaX) < 40) return;
 
+    didSwipeRef.current = true;
     if (deltaX < 0) {
       // Swipe left -> next slide
       setTransitionEnabled(true);
@@ -91,11 +96,18 @@ export default function HeroSlider({ images }) {
     }
   }
 
+  function handleSlideClick(event) {
+    if (didSwipeRef.current) {
+      event.preventDefault();
+      didSwipeRef.current = false;
+    }
+  }
+
   const activeSlide = trackIndex % slides.length;
 
   return (
     <div
-      className="absolute inset-0 overflow-hidden"
+      className="absolute inset-0 overflow-hidden bg-bg-secondary"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
@@ -112,15 +124,27 @@ export default function HeroSlider({ images }) {
           const baseIdx = idx % slides.length;
           const fallbackUrl = DEFAULT_HERO_IMAGES[baseIdx].imageUrl;
           const src = failedUrls[slide.imageUrl] ? fallbackUrl : slide.imageUrl;
+          const alt = slide.altText || DEFAULT_HERO_IMAGES[baseIdx].altText;
 
           return (
-            <div
+            <Link
               key={`${idx}-${slide.imageUrl}`}
-              className="relative h-full w-full shrink-0"
+              href={ROUTES.COLLECTIONS}
+              onClick={handleSlideClick}
+              aria-label={`${alt} — Explore collections`}
+              className="relative block h-full w-full shrink-0 overflow-hidden"
             >
               <OptimizedImage
                 src={src}
-                alt={slide.altText || DEFAULT_HERO_IMAGES[baseIdx].altText}
+                alt=""
+                aria-hidden="true"
+                fill
+                sizes="100vw"
+                className="scale-110 object-cover object-center opacity-35 blur-2xl"
+              />
+              <OptimizedImage
+                src={src}
+                alt={alt}
                 fill
                 priority={idx === 0}
                 sizes="100vw"
@@ -131,22 +155,16 @@ export default function HeroSlider({ images }) {
                       : { ...prev, [slide.imageUrl]: true }
                   )
                 }
-                className="object-cover object-center"
+                className="object-contain object-center"
               />
-            </div>
+            </Link>
           );
         })}
       </div>
 
-      {/* Gradient Scrim for text legibility */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink/75 via-ink/40 to-transparent"
-      />
-
       {/* Slide Indicator Dots */}
       <div
-        className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 sm:bottom-6"
+        className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full bg-ink/35 px-3 py-1.5 backdrop-blur-xs sm:bottom-5"
         role="tablist"
         aria-label="Homepage hero slides"
       >
@@ -163,7 +181,7 @@ export default function HeroSlider({ images }) {
               className={`h-2 rounded-full transition-all duration-300 ${
                 isCurrent
                   ? "w-7 bg-surface"
-                  : "w-2 bg-surface/50 hover:bg-surface/80"
+                  : "w-2 bg-surface/55 hover:bg-surface/85"
               }`}
             />
           );
