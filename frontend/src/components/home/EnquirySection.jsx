@@ -1,9 +1,9 @@
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
+import WhatsAppConsentButton from "@/components/ui/WhatsAppConsentButton";
 import { buildWhatsAppEnquiryUrl, siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
-import { EXTERNAL_LINK_PROPS } from "@/utils/sanitize";
 
 export default function EnquirySection() {
   return (
@@ -52,14 +52,13 @@ export default function EnquirySection() {
             </div>
 
             <div className="flex flex-wrap gap-3.5 lg:col-span-5 lg:justify-end">
-              <a
+              <WhatsAppConsentButton
                 href={buildWhatsAppEnquiryUrl()}
-                {...EXTERNAL_LINK_PROPS}
                 className="inline-flex min-h-11 items-center justify-center gap-2 border border-ink bg-ink px-6 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-bg-primary transition-colors hover:border-gold hover:bg-gold hover:text-ink"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 Enquire on WhatsApp
-              </a>
+              </WhatsAppConsentButton>
               <Button href={ROUTES.CONTACT} variant="secondary" size="md">
                 Visit Contact Page
               </Button>

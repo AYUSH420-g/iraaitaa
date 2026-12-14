@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
+import WhatsAppConsentButton from "@/components/ui/WhatsAppConsentButton";
 import { buildWhatsAppEnquiryUrl } from "@/config/site";
 import { ROUTES } from "@/config/routes";
-import { EXTERNAL_LINK_PROPS } from "@/utils/sanitize";
 
 export default function PromoBanner() {
   return (
@@ -36,15 +36,14 @@ export default function PromoBanner() {
               >
                 Explore Bridal Sets
               </Button>
-              <a
+              <WhatsAppConsentButton
                 href={buildWhatsAppEnquiryUrl(
                   "Hello, I would like to book a personal bridal jewellery consultation."
                 )}
-                {...EXTERNAL_LINK_PROPS}
                 className="inline-flex min-h-11 items-center justify-center border border-surface/50 px-6 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-surface transition-colors hover:border-surface hover:bg-surface hover:text-ink"
               >
                 Consult on WhatsApp
-              </a>
+              </WhatsAppConsentButton>
             </div>
           </div>
 

@@ -2,9 +2,9 @@ import Link from "next/link";
 import { ArrowLeft, Compass, MapPin, MessageCircle, Search } from "lucide-react";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
+import WhatsAppConsentButton from "@/components/ui/WhatsAppConsentButton";
 import { buildWhatsAppEnquiryUrl, siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
-import { EXTERNAL_LINK_PROPS } from "@/utils/sanitize";
 
 export const metadata = {
   title: "404 — Page Not Found",
@@ -106,14 +106,13 @@ export default function NotFound() {
                 {siteConfig.contact.address}
               </span>
             </p>
-            <a
+            <WhatsAppConsentButton
               href={whatsappUrl}
-              {...EXTERNAL_LINK_PROPS}
               className="inline-flex items-center gap-1.5 font-medium text-ink underline underline-offset-4 transition-colors hover:text-gold-text"
             >
               <MessageCircle className="h-3.5 w-3.5 text-gold-text" aria-hidden="true" />
               <span>Need help? Ask Concierge</span>
-            </a>
+            </WhatsAppConsentButton>
           </div>
         </section>
       </Container>

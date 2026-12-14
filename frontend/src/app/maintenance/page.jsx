@@ -1,7 +1,7 @@
 import { MessageCircle, Sparkles } from "lucide-react";
 import Container from "@/components/ui/Container";
+import WhatsAppConsentButton from "@/components/ui/WhatsAppConsentButton";
 import { buildWhatsAppEnquiryUrl, siteConfig } from "@/config/site";
-import { EXTERNAL_LINK_PROPS } from "@/utils/sanitize";
 
 export const metadata = {
   title: "Scheduled Maintenance",
@@ -29,14 +29,13 @@ export default function MaintenancePage() {
             concierge directly.
           </p>
           <div className="mt-8 flex justify-center">
-            <a
+            <WhatsAppConsentButton
               href={buildWhatsAppEnquiryUrl()}
-              {...EXTERNAL_LINK_PROPS}
               className="inline-flex min-h-11 items-center gap-2 border border-ink bg-ink px-6 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-bg-primary transition-colors hover:border-gold hover:bg-gold hover:text-ink"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               Contact Concierge on WhatsApp
-            </a>
+            </WhatsAppConsentButton>
           </div>
         </div>
       </Container>

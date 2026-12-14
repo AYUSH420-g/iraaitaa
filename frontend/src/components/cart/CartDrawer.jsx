@@ -12,12 +12,14 @@ import {
   X,
 } from "lucide-react";
 import ProductImage from "@/components/products/ProductImage";
+import PolicyConsentCheckbox from "@/components/ui/PolicyConsentCheckbox";
 import { useCart } from "@/context/CartContext";
 import { ROUTES } from "@/config/routes";
 import { formatPriceINR } from "@/utils/formatPrice";
 import {
   buildCartWhatsAppUrl,
   validateDeliveryDetails,
+  validateWhatsAppConsent,
 } from "@/utils/whatsappOrder";
 
 export default function CartDrawer() {
@@ -36,6 +38,7 @@ export default function CartDrawer() {
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
   const [pincode, setPincode] = useState("");
+  const [agreedToPolicies, setAgreedToPolicies] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
 
   useEffect(() => {
@@ -63,11 +66,13 @@ export default function CartDrawer() {
 
   function handleCloseDrawer() {
     setCheckoutModalOpen(false);
+    setAgreedToPolicies(false);
     setFieldErrors({});
     closeCart();
   }
 
   function handleOpenCheckoutModal() {
+    setAgreedToPolicies(false);
     setFieldErrors({});
     setCheckoutModalOpen(true);
   }
@@ -76,6 +81,7 @@ export default function CartDrawer() {
     if (field === "address") setAddress(value);
     if (field === "city") setCity(value);
     if (field === "pincode") setPincode(value.replace(/\D/g, "").slice(0, 6));
+    if (field === "consent") setAgreedToPolicies(Boolean(value));
 
     if (fieldErrors[field]) {
       setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
@@ -85,8 +91,12 @@ export default function CartDrawer() {
   function handleWhatsAppSubmit(event) {
     event.preventDefault();
     const validation = validateDeliveryDetails({ address, city, pincode });
-    if (!validation.valid) {
-      setFieldErrors(validation.errors);
+    const consent = validateWhatsAppConsent(agreedToPolicies);
+    if (!validation.valid || !consent.valid) {
+      setFieldErrors({
+        ...validation.errors,
+        ...(consent.error ? { consent: consent.error } : {}),
+      });
       return;
     }
 
@@ -401,6 +411,15 @@ export default function CartDrawer() {
                 </div>
               </div>
 
+              <div className="border border-border-subtle bg-bg-primary p-3">
+                <PolicyConsentCheckbox
+                  id="cart-policy-consent"
+                  checked={agreedToPolicies}
+                  onChange={(checked) => handleFieldChange("consent", checked)}
+                  error={fieldErrors.consent}
+                />
+              </div>
+
               <div className="flex flex-col-reverse gap-2.5 border-t border-border-subtle pt-4 sm:flex-row sm:justify-end">
                 <button
                   type="button"
@@ -411,7 +430,12 @@ export default function CartDrawer() {
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex min-h-10 items-center justify-center gap-2 border border-ink bg-ink px-5 text-xs font-medium uppercase tracking-[0.14em] text-bg-primary transition-colors hover:border-gold hover:bg-gold hover:text-ink"
+                  disabled={!agreedToPolicies}
+                  className={`inline-flex min-h-10 items-center justify-center gap-2 border px-5 text-xs font-medium uppercase tracking-[0.14em] transition-colors ${
+                    agreedToPolicies
+                      ? "border-ink bg-ink text-bg-primary hover:border-gold hover:bg-gold hover:text-ink"
+                      : "cursor-not-allowed border-border-subtle bg-bg-secondary text-muted opacity-70"
+                  }`}
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
                   Continue to WhatsApp

@@ -22,9 +22,11 @@ test("HeroSection removes requested Quiet Luxury and 18K/22K copy", () => {
   assert.ok(heroSource.includes("View Collections"));
 });
 
-test("Privacy Policy page includes Iraaitaa rules and effective date", () => {
+test("Privacy Policy page includes Iraaitaa domains, rules, and effective date", () => {
   const privacySource = readFrontendFile("src/app/privacy-policy/page.jsx");
   assert.ok(privacySource.includes("iraaitaa.com"));
+  assert.ok(privacySource.includes("iraaitaa.org"));
+  assert.ok(privacySource.includes("iraaitaa.online"));
   assert.ok(privacySource.includes("01/01/2027"));
   assert.ok(privacySource.includes("Name and date of birth"));
   assert.ok(privacySource.includes("siteConfig.contact.email"));
@@ -32,6 +34,9 @@ test("Privacy Policy page includes Iraaitaa rules and effective date", () => {
 
 test("Terms, Shipping & Return Policy page has consistent Iraaitaa rules without placeholders", () => {
   const termsSource = readFrontendFile("src/app/terms/page.jsx");
+  assert.ok(termsSource.includes("iraaitaa.com"));
+  assert.ok(termsSource.includes("iraaitaa.org"));
+  assert.ok(termsSource.includes("iraaitaa.online"));
   assert.ok(!termsSource.includes("LiLi Origin"));
   assert.ok(!termsSource.includes("[24 / 48]"));
   assert.ok(!termsSource.includes("[your WhatsApp / email]"));
@@ -45,4 +50,31 @@ test("Terms, Shipping & Return Policy page has consistent Iraaitaa rules without
   assert.ok(termsSource.includes("48 hours of delivery"));
   assert.ok(termsSource.includes("unboxing video"));
   assert.ok(termsSource.includes("we do not accept order cancellations"));
+});
+
+test("All WhatsApp enquiry entry points require Terms & Privacy consent", () => {
+  const cartSource = readFrontendFile("src/components/cart/CartDrawer.jsx");
+  assert.ok(cartSource.includes("PolicyConsentCheckbox"));
+  assert.ok(cartSource.includes("validateWhatsAppConsent"));
+  assert.ok(cartSource.includes("disabled={!agreedToPolicies}"));
+
+  const gatedFiles = [
+    "src/components/products/ProductActions.jsx",
+    "src/components/home/EnquirySection.jsx",
+    "src/components/home/PromoBanner.jsx",
+    "src/components/layout/Footer.jsx",
+    "src/app/contact/page.jsx",
+    "src/app/events/page.jsx",
+    "src/app/not-found.jsx",
+    "src/app/maintenance/page.jsx",
+    "src/app/terms/page.jsx",
+  ];
+
+  for (const relPath of gatedFiles) {
+    const content = readFrontendFile(relPath);
+    assert.ok(
+      content.includes("WhatsAppConsentButton"),
+      `${relPath} must gate WhatsApp enquiries with WhatsAppConsentButton`
+    );
+  }
 });

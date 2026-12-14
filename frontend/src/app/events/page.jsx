@@ -4,10 +4,10 @@ import Container from "@/components/ui/Container";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
 import Skeleton from "@/components/ui/Skeleton";
+import WhatsAppConsentButton from "@/components/ui/WhatsAppConsentButton";
 import { getUpcomingEventsSafe } from "@/services/eventService";
 import { buildWhatsAppEnquiryUrl, siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
-import { EXTERNAL_LINK_PROPS } from "@/utils/sanitize";
 import { buildPageMetadata } from "@/utils/seo";
 
 export const metadata = buildPageMetadata({
@@ -56,16 +56,15 @@ async function UpcomingEventsList() {
           <Button href={ROUTES.PRODUCTS} variant="primary" size="md">
             Explore Jewellery
           </Button>
-          <a
+          <WhatsAppConsentButton
             href={buildWhatsAppEnquiryUrl(
               `Hello ${siteConfig.brand.name}, I would like to know about upcoming jewellery exhibitions and private viewings.`
             )}
-            {...EXTERNAL_LINK_PROPS}
             className="inline-flex min-h-11 items-center gap-2 border border-border-strong bg-surface px-5 text-xs font-medium uppercase tracking-[0.14em] text-ink transition-colors hover:border-ink"
           >
             <MessageCircle className="h-4 w-4 text-gold-text" aria-hidden="true" />
             Enquire on WhatsApp
-          </a>
+          </WhatsAppConsentButton>
         </div>
       </div>
     );
@@ -136,14 +135,13 @@ async function UpcomingEventsList() {
             </div>
 
             <div className="mt-6 border-t border-border-subtle pt-4">
-              <a
+              <WhatsAppConsentButton
                 href={enquiryUrl}
-                {...EXTERNAL_LINK_PROPS}
                 className="inline-flex min-h-10 w-full items-center justify-center gap-2 border border-ink bg-ink px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] text-bg-primary transition-colors hover:border-gold hover:bg-gold hover:text-ink"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 RSVP / Enquire
-              </a>
+              </WhatsAppConsentButton>
             </div>
           </article>
         );

@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { Check, MessageCircle, Share2, ShoppingBag } from "lucide-react";
+import WhatsAppConsentButton from "@/components/ui/WhatsAppConsentButton";
 import { useCart } from "@/context/CartContext";
 import { buildWhatsAppEnquiryUrl } from "@/config/site";
 import { ROUTES } from "@/config/routes";
-import { EXTERNAL_LINK_PROPS } from "@/utils/sanitize";
 
 export default function ProductActions({ product }) {
   const { addItem, openCart } = useCart();
@@ -75,14 +75,13 @@ export default function ProductActions({ product }) {
           )}
         </button>
 
-        <a
+        <WhatsAppConsentButton
           href={whatsappUrl}
-          {...EXTERNAL_LINK_PROPS}
           className="inline-flex min-h-12 items-center justify-center gap-2 border border-border-strong bg-surface px-5 text-xs font-medium uppercase tracking-[0.14em] text-ink transition-colors hover:border-ink"
         >
           <MessageCircle className="h-4 w-4 text-gold-text" aria-hidden="true" />
           WhatsApp
-        </a>
+        </WhatsAppConsentButton>
 
         <button
           type="button"

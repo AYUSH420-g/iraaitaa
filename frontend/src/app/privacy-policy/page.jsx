@@ -7,11 +7,13 @@ import { buildPageMetadata } from "@/utils/seo";
 
 export const metadata = buildPageMetadata({
   title: "Privacy Policy",
-  description: `Privacy Policy for ${siteConfig.brand.name} (iraaitaa.com) — how we collect, use, store, and protect your personal information.`,
+  description: `Privacy Policy for ${siteConfig.brand.name} (iraaitaa.com, iraaitaa.org, and iraaitaa.online) — how we collect, use, store, and protect your personal information.`,
   canonical: ROUTES.PRIVACY_POLICY,
   keywords: [
     "Iraaitaa privacy policy",
     "iraaitaa.com privacy",
+    "iraaitaa.org privacy",
+    "iraaitaa.online privacy",
     "data protection jewellery store India",
   ],
 });
@@ -37,16 +39,21 @@ export default function PrivacyPolicyPage() {
             <section className="space-y-3">
               <p>
                 This privacy policy sets out how{" "}
-                <span className="font-medium text-ink">iraaitaa.com</span> (
-                {siteConfig.brand.name}) uses and protects any information that
-                you give iraaitaa.com when you use this website.
+                <span className="font-medium text-ink">
+                  iraaitaa.com, iraaitaa.org, and iraaitaa.online
+                </span>{" "}
+                ({siteConfig.brand.name}) use and protect any information that
+                you give {siteConfig.brand.name} when you use these websites.
               </p>
               <p>
                 {siteConfig.brand.name} is committed to ensuring that your
                 privacy is protected. Should we ask you to provide certain
-                information by which you can be identified when using this
-                website, you can be assured that it will only be used in
-                accordance with this privacy statement.
+                information by which you can be identified when using{" "}
+                <span className="font-medium text-ink">
+                  iraaitaa.com, iraaitaa.org, or iraaitaa.online
+                </span>
+                , you can be assured that it will only be used in accordance with
+                this privacy statement.
               </p>
               <p>
                 We may change this policy from time to time by updating this

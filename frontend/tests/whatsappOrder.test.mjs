@@ -4,6 +4,7 @@ import {
   buildCartWhatsAppMessage,
   buildCartWhatsAppUrl,
   validateDeliveryDetails,
+  validateWhatsAppConsent,
 } from "../src/utils/whatsappOrder.js";
 
 test("validateDeliveryDetails enforces required address, city, and 6-digit pincode", () => {
@@ -89,4 +90,17 @@ test("buildCartWhatsAppUrl encodes cart items, total, address, city, and pincode
   assert.ok(decodedText.includes("Address: 12 Heritage Villa, CG Road"));
   assert.ok(decodedText.includes("City: Ahmedabad"));
   assert.ok(decodedText.includes("Pincode: 380009"));
+});
+
+test("validateWhatsAppConsent requires explicit acceptance of terms and privacy policy", () => {
+  const unchecked = validateWhatsAppConsent(false);
+  assert.equal(unchecked.valid, false);
+  assert.match(unchecked.error, /Terms & Conditions and Privacy Policy/i);
+
+  const undefinedVal = validateWhatsAppConsent(undefined);
+  assert.equal(undefinedVal.valid, false);
+
+  const checked = validateWhatsAppConsent(true);
+  assert.equal(checked.valid, true);
+  assert.equal(checked.error, undefined);
 });

@@ -53,6 +53,20 @@ export function validateDeliveryDetails({ address, city, pincode }) {
 }
 
 /**
+ * Validates that the user has agreed to the Terms & Conditions and Privacy Policy
+ * before initiating a WhatsApp enquiry.
+ */
+export function validateWhatsAppConsent(accepted) {
+  const valid = accepted === true;
+  return {
+    valid,
+    error: valid
+      ? undefined
+      : "Please agree to the Terms & Conditions and Privacy Policy to continue.",
+  };
+}
+
+/**
  * Builds the WhatsApp message containing cart items, subtotal, and delivery address.
  */
 export function buildCartWhatsAppMessage({

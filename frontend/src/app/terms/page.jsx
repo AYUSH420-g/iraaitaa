@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Container from "@/components/ui/Container";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import WhatsAppConsentButton from "@/components/ui/WhatsAppConsentButton";
 import { buildWhatsAppEnquiryUrl, siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
 import { EXTERNAL_LINK_PROPS } from "@/utils/sanitize";
@@ -8,12 +9,14 @@ import { buildPageMetadata } from "@/utils/seo";
 
 export const metadata = buildPageMetadata({
   title: "Terms & Conditions, Shipping & Return Policy",
-  description: `Terms & Conditions, Shipping & Delivery timeline, Cancellation rules, and Return Policy for ${siteConfig.brand.name} (iraaitaa.com).`,
+  description: `Terms & Conditions, Shipping & Delivery timeline, Cancellation rules, and Return Policy for ${siteConfig.brand.name} (iraaitaa.com, iraaitaa.org, and iraaitaa.online).`,
   canonical: ROUTES.TERMS,
   keywords: [
     "Iraaitaa terms and conditions",
     "Iraaitaa shipping policy",
     "Iraaitaa return policy",
+    "iraaitaa.org terms",
+    "iraaitaa.online terms",
     "anti-tarnish jewellery shipping India",
   ],
 });
@@ -39,9 +42,9 @@ export default function TermsPage() {
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-muted">
             Please read these terms and store policies carefully before
-            placing an order with {siteConfig.brand.name} (iraaitaa.com). By
-            confirming an order, you agree to the shipping, cancellation, and
-            return rules set out below.
+            placing an order with {siteConfig.brand.name} (iraaitaa.com,
+            iraaitaa.org, and iraaitaa.online). By confirming an order, you
+            agree to the shipping, cancellation, and return rules set out below.
           </p>
 
           <div className="mt-8 space-y-8 text-sm leading-relaxed text-muted sm:text-base">
@@ -80,9 +83,10 @@ export default function TermsPage() {
                 </h3>
                 <p className="mt-1.5">
                   All designs, photography, product descriptions, and copy
-                  displayed on {siteConfig.brand.name} (iraaitaa.com) remain the
-                  property of the brand and may not be reproduced without prior
-                  written permission.
+                  displayed on {siteConfig.brand.name} (iraaitaa.com,
+                  iraaitaa.org, and iraaitaa.online) remain the property of the
+                  brand and may not be reproduced without prior written
+                  permission.
                 </p>
               </div>
             </section>
@@ -166,15 +170,14 @@ export default function TermsPage() {
 
               <p className="text-xs sm:text-sm">
                 For shipping queries, WhatsApp us at{" "}
-                <a
+                <WhatsAppConsentButton
                   href={buildWhatsAppEnquiryUrl(
                     "Hello Iraaitaa, I have a query regarding my order shipping."
                   )}
-                  {...EXTERNAL_LINK_PROPS}
-                  className="font-medium text-ink underline underline-offset-4 hover:text-gold-text"
+                  className="inline font-medium text-ink underline underline-offset-4 hover:text-gold-text"
                 >
                   {siteConfig.contact.phone}
-                </a>
+                </WhatsAppConsentButton>
                 {instagram ? (
                   <>
                     {" "}
@@ -346,15 +349,14 @@ export default function TermsPage() {
                       uncut unboxing video
                     </span>{" "}
                     to WhatsApp (
-                    <a
+                    <WhatsAppConsentButton
                       href={buildWhatsAppEnquiryUrl(
                         "Hello Iraaitaa, I would like to raise a damage claim for my order."
                       )}
-                      {...EXTERNAL_LINK_PROPS}
-                      className="font-medium text-ink underline underline-offset-4 hover:text-gold-text"
+                      className="inline font-medium text-ink underline underline-offset-4 hover:text-gold-text"
                     >
                       {siteConfig.contact.phone}
-                    </a>
+                    </WhatsAppConsentButton>
                     ) or email (
                     <a
                       href={`mailto:${siteConfig.contact.email}`}

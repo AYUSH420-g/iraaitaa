@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronDown, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import Container from "@/components/ui/Container";
+import WhatsAppConsentButton from "@/components/ui/WhatsAppConsentButton";
 import { buildWhatsAppEnquiryUrl, siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
 import { getCategories } from "@/services/categoryService";
@@ -167,14 +168,13 @@ export default async function Footer() {
               </li>
             </ul>
 
-            <a
+            <WhatsAppConsentButton
               href={buildWhatsAppEnquiryUrl()}
-              {...EXTERNAL_LINK_PROPS}
               className="mt-5 inline-flex min-h-10 items-center gap-2 border border-ink bg-ink px-4 py-2 text-xs font-medium uppercase tracking-[0.12em] text-bg-primary transition-colors hover:bg-gold hover:border-gold hover:text-ink"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               WhatsApp Concierge
-            </a>
+            </WhatsAppConsentButton>
           </div>
         </div>
       </Container>

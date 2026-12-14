@@ -1,9 +1,9 @@
 import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import Container from "@/components/ui/Container";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import WhatsAppConsentButton from "@/components/ui/WhatsAppConsentButton";
 import { buildWhatsAppEnquiryUrl, siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
-import { EXTERNAL_LINK_PROPS } from "@/utils/sanitize";
 import { buildPageMetadata } from "@/utils/seo";
 
 export const metadata = buildPageMetadata({
@@ -91,14 +91,13 @@ export default function ContactPage() {
                 concierge assistance.
               </p>
             </div>
-            <a
+            <WhatsAppConsentButton
               href={buildWhatsAppEnquiryUrl()}
-              {...EXTERNAL_LINK_PROPS}
               className="inline-flex min-h-11 shrink-0 items-center gap-2 border border-ink bg-ink px-6 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-bg-primary transition-colors hover:border-gold hover:bg-gold hover:text-ink"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               Message on WhatsApp
-            </a>
+            </WhatsAppConsentButton>
           </div>
         </section>
       </Container>
