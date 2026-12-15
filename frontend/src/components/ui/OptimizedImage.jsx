@@ -28,6 +28,7 @@ export default function OptimizedImage({
         src={src}
         alt={alt}
         loader={cloudinaryImageLoader}
+        crossOrigin="anonymous"
         priority={priority}
         fetchPriority={resolvedFetchPriority}
         loading={resolvedLoading}

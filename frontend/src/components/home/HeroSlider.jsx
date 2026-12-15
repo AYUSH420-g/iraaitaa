@@ -138,10 +138,15 @@ export default function HeroSlider({ images }) {
               aria-label={`${alt} — Explore collections`}
               className="relative block h-full w-full shrink-0 overflow-hidden"
             >
-              <div
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={backdropUrl}
+                alt=""
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 scale-110 bg-cover bg-center opacity-35 blur-2xl"
-                style={{ backgroundImage: `url("${backdropUrl}")` }}
+                crossOrigin={isCloudinaryUrl(backdropUrl) ? "anonymous" : undefined}
+                fetchPriority="low"
+                decoding="async"
+                className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-center opacity-35 blur-2xl"
               />
               <OptimizedImage
                 src={src}

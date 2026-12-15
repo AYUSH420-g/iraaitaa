@@ -1,10 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import {
   cloudinaryImageLoader,
   isCloudinaryUrl,
   optimizeCloudinaryUrl,
 } from "../src/utils/imageUrl.js";
+
+const frontendRoot = path.resolve(import.meta.dirname, "..");
 
 test("isCloudinaryUrl detects res.cloudinary.com HTTPS URLs only", () => {
   assert.equal(
@@ -50,4 +54,19 @@ test("cloudinaryImageLoader generates responsive CDN URLs", () => {
     url,
     "https://res.cloudinary.com/sigmjnzw/image/upload/f_auto,q_80,w_1080,c_limit/v1797/iraaitaa/banners/hero-main.jpg"
   );
+});
+
+test("Cloudinary image components use crossOrigin=anonymous to prevent third-party cookies", () => {
+  for (const relPath of [
+    "src/components/ui/OptimizedImage.jsx",
+    "src/components/home/HeroSlider.jsx",
+    "src/components/layout/WelcomePopup.jsx",
+  ]) {
+    const content = fs.readFileSync(path.join(frontendRoot, relPath), "utf8");
+    assert.ok(
+      content.includes('crossOrigin="anonymous"') ||
+        content.includes('? "anonymous"'),
+      `${relPath} must set crossOrigin="anonymous" for Cloudinary requests`
+    );
+  }
 });
