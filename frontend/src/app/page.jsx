@@ -78,7 +78,7 @@ async function HomeDynamicSections() {
         id="best-sellers-heading"
         eyebrow="Client Favourites"
         title="Best-Selling Pieces"
-        subtitle="Most-requested silhouettes in 18K gold, 22K bridal craftsmanship, and 925 sterling silver."
+        subtitle="Most requested Dainty, minimalist silhouettes, Versatile layering potential, Lightweight comfort in all anti tarnish jewellery"
         products={bestSellersRes.items}
         viewAllHref={`${ROUTES.PRODUCTS}?sort=featured`}
         viewAllLabel="Explore Best Sellers"

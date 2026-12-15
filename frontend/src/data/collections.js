@@ -73,32 +73,32 @@ export const priceEditsData = [
 
 export const brandBenefitsData = [
   {
-    id: "benefit-craft",
-    icon: "Gem",
-    title: "Artisanal Precision",
+    id: "benefit-anti-tarnish",
+    icon: "Sparkles",
+    title: "Enduring Anti-Tarnish Finish",
     description:
-      "Every silhouette is hand-finished in small atelier batches with clean proportions and balanced weight.",
+      "Crafted with advanced PVD coating over 316L stainless steel to resist fading, moisture, and everyday wear.",
   },
   {
-    id: "benefit-transparent",
-    icon: "Scale",
-    title: "Transparent Specifications",
+    id: "benefit-waterproof",
+    icon: "Droplets",
+    title: "Waterproof & Sweat-Resistant",
     description:
-      "Clear metal purity, gram weight, and gemstone notes displayed openly on every piece.",
+      "Engineered for effortless daily wear—from humid commutes to workouts—without losing its rich metallic lustre.",
   },
   {
-    id: "benefit-concierge",
-    icon: "MessageCircle",
-    title: "Personal Jewellery Concierge",
+    id: "benefit-hypoallergenic",
+    icon: "ShieldCheck",
+    title: "Skin-Safe & Hypoallergenic",
     description:
-      "Direct WhatsApp and showroom consultations for sizing guidance, gifting, and bespoke enquiries.",
+      "100% nickel-free, lead-free, and gentle on sensitive skin, ensuring comfortable wear from morning to night.",
   },
   {
     id: "benefit-packaging",
     icon: "PackageCheck",
     title: "Signature Keepsake Packaging",
     description:
-      "Presented in linen-lined protective jewellery boxes ready for milestone gifting and safekeeping.",
+      "Presented in soft-lined protective pouches and boxes designed for effortless gifting and long-term safekeeping.",
   },
 ];
 

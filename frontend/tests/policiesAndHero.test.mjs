@@ -84,9 +84,19 @@ test("All WhatsApp enquiry entry points require Terms & Privacy consent", () => 
   }
 });
 
-test("HomePage removes PromoBanner and updates Shop by Occasion to 4 requested occasions", () => {
+test("HomePage removes PromoBanner and updates Best-Selling, Occasions, and Brand Benefits copy", () => {
   const homeSource = readFrontendFile("src/app/page.jsx");
   assert.ok(!homeSource.includes("PromoBanner"));
+  assert.ok(
+    !homeSource.includes(
+      "Most-requested silhouettes in 18K gold, 22K bridal craftsmanship, and 925 sterling silver."
+    )
+  );
+  assert.ok(
+    homeSource.includes(
+      "Most requested Dainty, minimalist silhouettes, Versatile layering potential, Lightweight comfort in all anti tarnish jewellery"
+    )
+  );
 
   const collectionsSource = readFrontendFile("src/data/collections.js");
   assert.ok(collectionsSource.includes('title: "Everyday Office Wear"'));
@@ -97,4 +107,22 @@ test("HomePage removes PromoBanner and updates Shop by Occasion to 4 requested o
   assert.ok(!collectionsSource.includes('title: "Everyday Elegance"'));
   assert.ok(!collectionsSource.includes('title: "Festive Celebrations"'));
   assert.ok(!collectionsSource.includes('title: "Thoughtful Gifting"'));
+
+  assert.ok(
+    collectionsSource.includes('title: "Enduring Anti-Tarnish Finish"')
+  );
+  assert.ok(
+    collectionsSource.includes('title: "Waterproof & Sweat-Resistant"')
+  );
+  assert.ok(
+    collectionsSource.includes('title: "Skin-Safe & Hypoallergenic"')
+  );
+  assert.ok(
+    collectionsSource.includes('title: "Signature Keepsake Packaging"')
+  );
+  assert.ok(!collectionsSource.includes('title: "Artisanal Precision"'));
+  assert.ok(!collectionsSource.includes('title: "Transparent Specifications"'));
+  assert.ok(
+    !collectionsSource.includes('title: "Personal Jewellery Concierge"')
+  );
 });

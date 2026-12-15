@@ -1,9 +1,20 @@
-import { Gem, MessageCircle, PackageCheck, Scale } from "lucide-react";
+import {
+  Droplets,
+  Gem,
+  MessageCircle,
+  PackageCheck,
+  Scale,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 import Container from "@/components/ui/Container";
 
 const ICON_MAP = {
+  Droplets,
   Gem,
   Scale,
+  ShieldCheck,
+  Sparkles,
   MessageCircle,
   PackageCheck,
 };
