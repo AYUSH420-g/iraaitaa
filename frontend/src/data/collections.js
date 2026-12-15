@@ -29,32 +29,38 @@ export const featuredCollectionsData = [
 
 export const occasionsData = [
   {
-    id: "occ-wedding",
-    title: "Wedding & Bridal",
-    description: "Heirloom 22K suites and statement chokers.",
-    image: "/images/occasion-bridal.jpg",
-    href: ROUTES.CATEGORY("neckpiece"),
+    id: "occ-office-wear",
+    title: "Everyday Office Wear",
+    description: "Minimalist pendants, fine chains, and sleek daily essentials.",
+    image:
+      "https://res.cloudinary.com/sigmjnzw/image/upload/f_auto,q_auto/v1797241070/iraaitaa/products/gold-flat-herringbone-snake-chain-2.jpg",
+    href: ROUTES.SUBCATEGORY("neckpiece", "everyday-and-office-minimal"),
   },
   {
-    id: "occ-everyday",
-    title: "Everyday Elegance",
-    description: "Minimalist pendants, fine bands, and light hoops.",
-    image: "/images/cat-pendants.jpg",
-    href: ROUTES.CATEGORY("earrings"),
+    id: "occ-gym-swim",
+    title: "Gym & Swim-Proof",
+    description:
+      "Waterproof, sweat-resistant anti-tarnish pieces built for active days.",
+    image:
+      "https://res.cloudinary.com/sigmjnzw/image/upload/f_auto,q_auto/v1797241073/iraaitaa/products/sleek-liquid-silver-flat-snake-chain-necklace-2.jpg",
+    href: ROUTES.SUBCATEGORY("neckpiece", "snake-chains"),
   },
   {
-    id: "occ-festive",
-    title: "Festive Celebrations",
-    description: "Sculptural bangles, jhumkas, and layered necklaces.",
+    id: "occ-date-night",
+    title: "Date Night",
+    description:
+      "Romantic layered chains, glowing pendants, and statement drops.",
+    image:
+      "https://res.cloudinary.com/sigmjnzw/image/upload/f_auto,q_auto/v1797241631/iraaitaa/products/double-layered-gold-clover-pendant-necklace-1.jpg",
+    href: ROUTES.SUBCATEGORY("neckpiece", "layered-and-multi-strand-necklaces"),
+  },
+  {
+    id: "occ-festive-ethnic",
+    title: "Festive/Ethnic",
+    description:
+      "Sculptural kadas, traditional silhouettes, and celebratory pieces.",
     image: "/images/cat-bangles.jpg",
     href: ROUTES.CATEGORY("kada"),
-  },
-  {
-    id: "occ-gifting",
-    title: "Thoughtful Gifting",
-    description: "Signature boxed bracelets, rings, and keepsakes.",
-    image: "/images/editorial-flatlay.jpg",
-    href: ROUTES.CATEGORY("bracelets"),
   },
 ];
 

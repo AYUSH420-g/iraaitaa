@@ -83,3 +83,18 @@ test("All WhatsApp enquiry entry points require Terms & Privacy consent", () => 
     );
   }
 });
+
+test("HomePage removes PromoBanner and updates Shop by Occasion to 4 requested occasions", () => {
+  const homeSource = readFrontendFile("src/app/page.jsx");
+  assert.ok(!homeSource.includes("PromoBanner"));
+
+  const collectionsSource = readFrontendFile("src/data/collections.js");
+  assert.ok(collectionsSource.includes('title: "Everyday Office Wear"'));
+  assert.ok(collectionsSource.includes('title: "Gym & Swim-Proof"'));
+  assert.ok(collectionsSource.includes('title: "Date Night"'));
+  assert.ok(collectionsSource.includes('title: "Festive/Ethnic"'));
+  assert.ok(!collectionsSource.includes('title: "Wedding & Bridal"'));
+  assert.ok(!collectionsSource.includes('title: "Everyday Elegance"'));
+  assert.ok(!collectionsSource.includes('title: "Festive Celebrations"'));
+  assert.ok(!collectionsSource.includes('title: "Thoughtful Gifting"'));
+});

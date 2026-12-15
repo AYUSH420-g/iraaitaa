@@ -9,7 +9,6 @@ import Skeleton from "@/components/ui/Skeleton";
 const ProductShowcaseSection = dynamic(() =>
   import("@/components/home/ProductShowcaseSection")
 );
-const PromoBanner = dynamic(() => import("@/components/home/PromoBanner"));
 const OccasionSection = dynamic(() =>
   import("@/components/home/OccasionSection")
 );
@@ -114,12 +113,7 @@ export default async function HomePage() {
         <HomeDynamicSections />
       </Suspense>
 
-      {/* 8. Premium promotional banner */}
-      <LazySection minHeightClass="h-44 sm:h-60">
-        <PromoBanner />
-      </LazySection>
-
-      {/* 9. Shop by occasion */}
+      {/* 8. Shop by occasion */}
       <LazySection minHeightClass="h-72 sm:h-96">
         <OccasionSection occasions={occasionsData} />
       </LazySection>

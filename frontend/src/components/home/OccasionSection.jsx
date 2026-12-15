@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Container from "@/components/ui/Container";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import SectionHeading from "@/components/ui/SectionHeading";
 
 export default function OccasionSection({ occasions = [] }) {
@@ -13,7 +13,7 @@ export default function OccasionSection({ occasions = [] }) {
         <SectionHeading
           eyebrow="Curated Moments"
           title="Shop by Occasion"
-          subtitle="Find pieces tailored to weddings, festive gatherings, everyday tailoring, and meaningful gifting."
+          subtitle="Discover anti-tarnish pieces tailored for office days, active routines, date nights, and festive celebrations."
         />
 
         <div
@@ -27,7 +27,7 @@ export default function OccasionSection({ occasions = [] }) {
               className="group relative flex flex-col overflow-hidden border border-border-subtle bg-surface transition-colors hover:border-ink"
             >
               <div className="relative aspect-[3/4] w-full overflow-hidden bg-bg-secondary">
-                <Image
+                <OptimizedImage
                   src={occasion.image}
                   alt={occasion.title}
                   fill
