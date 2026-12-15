@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 import { ROUTES } from "@/config/routes";
+import { isCloudinaryUrl, optimizeCloudinaryUrl } from "@/utils/imageUrl";
 import {
   DEFAULT_HERO_IMAGES,
   normalizeHeroImages,
@@ -125,6 +126,9 @@ export default function HeroSlider({ images }) {
           const fallbackUrl = DEFAULT_HERO_IMAGES[baseIdx].imageUrl;
           const src = failedUrls[slide.imageUrl] ? fallbackUrl : slide.imageUrl;
           const alt = slide.altText || DEFAULT_HERO_IMAGES[baseIdx].altText;
+          const backdropUrl = isCloudinaryUrl(src)
+            ? optimizeCloudinaryUrl(src, { width: 64, quality: 20 })
+            : src;
 
           return (
             <Link
@@ -134,19 +138,17 @@ export default function HeroSlider({ images }) {
               aria-label={`${alt} — Explore collections`}
               className="relative block h-full w-full shrink-0 overflow-hidden"
             >
-              <OptimizedImage
-                src={src}
-                alt=""
+              <div
                 aria-hidden="true"
-                fill
-                sizes="100vw"
-                className="scale-110 object-cover object-center opacity-35 blur-2xl"
+                className="pointer-events-none absolute inset-0 scale-110 bg-cover bg-center opacity-35 blur-2xl"
+                style={{ backgroundImage: `url("${backdropUrl}")` }}
               />
               <OptimizedImage
                 src={src}
                 alt={alt}
                 fill
                 priority={idx === 0}
+                fetchPriority={idx === 0 ? "high" : undefined}
                 sizes="100vw"
                 onError={() =>
                   setFailedUrls((prev) =>
@@ -164,7 +166,7 @@ export default function HeroSlider({ images }) {
 
       {/* Slide Indicator Dots */}
       <div
-        className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full bg-ink/35 px-3 py-1.5 backdrop-blur-xs sm:bottom-5"
+        className="absolute bottom-2.5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full bg-ink/35 px-2 py-0.5 backdrop-blur-xs sm:bottom-4"
         role="tablist"
         aria-label="Homepage hero slides"
       >
@@ -178,12 +180,16 @@ export default function HeroSlider({ images }) {
               aria-selected={isCurrent}
               aria-label={`Show banner slide ${idx + 1}`}
               onClick={() => goToSlide(idx)}
-              className={`h-2 rounded-full transition-all duration-300 ${
-                isCurrent
-                  ? "w-7 bg-surface"
-                  : "w-2 bg-surface/55 hover:bg-surface/85"
-              }`}
-            />
+              className="flex min-h-6 min-w-6 items-center justify-center rounded-full p-1"
+            >
+              <span
+                className={`block h-2 rounded-full transition-all duration-300 ${
+                  isCurrent
+                    ? "w-6 bg-surface"
+                    : "w-2 bg-surface/60 hover:bg-surface/85"
+                }`}
+              />
+            </button>
           );
         })}
       </div>

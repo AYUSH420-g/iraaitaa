@@ -28,7 +28,7 @@ export function HomePageSkeleton() {
     <main className="flex-1" aria-busy="true" aria-label="Loading homepage">
       {/* Hero Skeleton */}
       <div className="border-b border-border-subtle bg-bg-secondary/50">
-        <Skeleton className="min-h-[290px] w-full sm:min-h-[480px] lg:min-h-[600px]" />
+        <Skeleton className="aspect-[4/3] w-full sm:aspect-[16/9] lg:h-[540px] xl:h-[600px]" />
       </div>
 
       {/* Shop by Category Skeleton */}

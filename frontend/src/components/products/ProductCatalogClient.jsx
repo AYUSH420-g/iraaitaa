@@ -291,12 +291,13 @@ export default function ProductCatalogClient({
             <div className="flex items-center gap-2">
               <label
                 htmlFor="catalog-sort-select"
-                className="hidden text-xs font-medium uppercase tracking-[0.12em] text-muted sm:inline"
+                className="sr-only sm:not-sr-only sm:text-xs sm:font-medium sm:uppercase sm:tracking-[0.12em] sm:text-muted"
               >
                 Sort:
               </label>
               <select
                 id="catalog-sort-select"
+                aria-label="Sort products"
                 value={filters.sort}
                 onChange={(e) => updateFilters({ sort: e.target.value })}
                 className="min-h-10 border border-border-strong bg-surface px-3 py-2 text-xs font-medium uppercase tracking-[0.08em] text-ink focus:border-ink focus:outline-none"
@@ -386,11 +387,18 @@ export default function ProductCatalogClient({
             ) : null}
           </div>
         ) : (
-          <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 xl:gap-x-3 xl:gap-y-6">
-            {items.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          <>
+            <h2 className="sr-only">Jewellery Catalogue</h2>
+            <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 xl:gap-x-3 xl:gap-y-6">
+              {items.map((product, index) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  priority={index < 2}
+                />
+              ))}
+            </div>
+          </>
         )}
 
         {/* Loading More Skeletons */}

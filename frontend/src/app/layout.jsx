@@ -7,6 +7,7 @@ import StorefrontShell from "@/components/layout/StorefrontShell";
 import JsonLd from "@/components/seo/JsonLd";
 import { siteConfig } from "@/config/site";
 import { getSiteSettings } from "@/services/siteService";
+import { getNavigationCategories } from "@/services/categoryService";
 import { toAbsoluteUrl } from "@/utils/seo";
 import "./globals.css";
 
@@ -87,7 +88,13 @@ export const viewport = {
 };
 
 export default async function RootLayout({ children }) {
-  const siteSettings = await getSiteSettings();
+  const isVercelRuntime = Boolean(
+    process.env.VERCEL || process.env.NEXT_PUBLIC_VERCEL_ENV
+  );
+  const [siteSettings, categories] = await Promise.all([
+    getSiteSettings(),
+    getNavigationCategories(),
+  ]);
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "JewelryStore",
@@ -138,15 +145,7 @@ export default async function RootLayout({ children }) {
         <JsonLd data={websiteSchema} />
         <StorefrontShell
           initialPopup={siteSettings.welcomePopup}
-          header={
-            <Suspense
-              fallback={
-                <div className="h-[108px] border-b border-border-subtle bg-surface" />
-              }
-            >
-              <Header />
-            </Suspense>
-          }
+          header={<Header initialCategories={categories} />}
           footer={
             <Suspense fallback={<div className="h-64 bg-bg-secondary" />}>
               <Footer />
@@ -155,7 +154,7 @@ export default async function RootLayout({ children }) {
         >
           {children}
         </StorefrontShell>
-        <Analytics />
+        {isVercelRuntime ? <Analytics /> : null}
       </body>
     </html>
   );

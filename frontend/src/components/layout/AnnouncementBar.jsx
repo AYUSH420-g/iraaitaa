@@ -33,21 +33,21 @@ export default function AnnouncementBar({ announcements = [] }) {
       role="region"
       aria-label="Store announcements"
     >
-      <div className="mx-auto flex min-h-8 max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-12">
+      <div className="mx-auto flex h-9 max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-12">
         {announcements.length > 1 ? (
           <button
             type="button"
             onClick={prevSlide}
             aria-label="Previous announcement"
-            className="flex h-7 w-7 items-center justify-center text-muted transition-colors hover:text-ink"
+            className="flex h-7 w-7 shrink-0 items-center justify-center text-muted transition-colors hover:text-ink"
           >
             <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         ) : (
-          <span className="w-7" aria-hidden="true" />
+          <span className="w-7 shrink-0" aria-hidden="true" />
         )}
 
-        <p className="px-2 text-center text-[11px] font-medium tracking-[0.12em] uppercase sm:text-xs">
+        <p className="truncate px-2 text-center text-[11px] font-medium tracking-[0.12em] uppercase sm:text-xs">
           {announcements[index]}
         </p>
 
@@ -56,12 +56,12 @@ export default function AnnouncementBar({ announcements = [] }) {
             type="button"
             onClick={nextSlide}
             aria-label="Next announcement"
-            className="flex h-7 w-7 items-center justify-center text-muted transition-colors hover:text-ink"
+            className="flex h-7 w-7 shrink-0 items-center justify-center text-muted transition-colors hover:text-ink"
           >
             <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         ) : (
-          <span className="w-7" aria-hidden="true" />
+          <span className="w-7 shrink-0" aria-hidden="true" />
         )}
       </div>
     </div>

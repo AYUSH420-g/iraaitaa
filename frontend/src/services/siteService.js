@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { siteConfig } from "@/config/site";
 import { API_ENDPOINTS } from "@/config/routes";
 import { normalizeHeroImages } from "@/config/heroDefaults";
@@ -9,6 +10,10 @@ import {
   occasionsData,
   priceEditsData,
 } from "@/data/collections";
+
+const fetchRemoteSiteSettings = cache(async () => {
+  return apiRequest(API_ENDPOINTS.SITE_SETTINGS);
+});
 
 /**
  * Returns live backend site status merged with storefront configuration and editorial blocks.
@@ -22,7 +27,9 @@ export async function getSiteSettings({ signal } = {}) {
   };
 
   try {
-    const payload = await apiRequest(API_ENDPOINTS.SITE_SETTINGS, { signal });
+    const payload = signal
+      ? await apiRequest(API_ENDPOINTS.SITE_SETTINGS, { signal })
+      : await fetchRemoteSiteSettings();
     if (payload?.data) {
       remoteStatus = {
         ...payload.data,

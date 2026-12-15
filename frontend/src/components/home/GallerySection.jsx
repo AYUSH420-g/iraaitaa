@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import Container from "@/components/ui/Container";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import SectionHeading from "@/components/ui/SectionHeading";
 
 export default function GallerySection({ gallery = [] }) {
@@ -25,7 +25,7 @@ export default function GallerySection({ gallery = [] }) {
               href={item.href}
               className="group relative aspect-square overflow-hidden border border-border-subtle bg-bg-secondary"
             >
-              <Image
+              <OptimizedImage
                 src={item.image}
                 alt={item.alt}
                 fill

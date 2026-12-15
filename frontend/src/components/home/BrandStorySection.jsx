@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import { ROUTES } from "@/config/routes";
 
 export default function BrandStorySection() {
@@ -13,7 +13,7 @@ export default function BrandStorySection() {
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7">
             <div className="relative aspect-[16/10] w-full overflow-hidden border border-border-subtle bg-bg-secondary">
-              <Image
+              <OptimizedImage
                 src="/images/brand-story-atelier.jpg"
                 alt="Master goldsmith crafting a delicate 22K gold ring at a jeweller's bench"
                 fill

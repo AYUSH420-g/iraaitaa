@@ -1,29 +1,15 @@
 import { Suspense } from "react";
-import dynamic from "next/dynamic";
 import HeroSection from "@/components/home/HeroSection";
 import CategoryShowcase from "@/components/home/CategoryShowcase";
-import LazySection from "@/components/ui/LazySection";
+import ProductShowcaseSection from "@/components/home/ProductShowcaseSection";
+import OccasionSection from "@/components/home/OccasionSection";
+import BrandStorySection from "@/components/home/BrandStorySection";
+import BrandBenefitsSection from "@/components/home/BrandBenefitsSection";
+import EnquirySection from "@/components/home/EnquirySection";
+import GallerySection from "@/components/home/GallerySection";
 import Container from "@/components/ui/Container";
 import Skeleton from "@/components/ui/Skeleton";
-
-const ProductShowcaseSection = dynamic(() =>
-  import("@/components/home/ProductShowcaseSection")
-);
-const OccasionSection = dynamic(() =>
-  import("@/components/home/OccasionSection")
-);
-const BrandStorySection = dynamic(() =>
-  import("@/components/home/BrandStorySection")
-);
-const BrandBenefitsSection = dynamic(() =>
-  import("@/components/home/BrandBenefitsSection")
-);
-const EnquirySection = dynamic(() =>
-  import("@/components/home/EnquirySection")
-);
-const GallerySection = dynamic(() =>
-  import("@/components/home/GallerySection")
-);
+import { ProductCardSkeleton } from "@/components/ui/PageSkeletons";
 import { getCategories } from "@/services/categoryService";
 import { getProductsSafe } from "@/services/productService";
 import { getSiteSettings } from "@/services/siteService";
@@ -90,13 +76,39 @@ async function HomeDynamicSections() {
 
 function HomeCatalogFallback() {
   return (
-    <Container className="py-12">
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
-        {Array.from({ length: 7 }).map((_, idx) => (
-          <Skeleton key={idx} className="aspect-square w-full" />
-        ))}
-      </div>
-    </Container>
+    <>
+      <section className="py-8 sm:py-14 lg:py-16" aria-hidden="true">
+        <Container>
+          <Skeleton className="h-7 w-48" />
+          <div className="mt-5 flex gap-3 overflow-hidden sm:mt-8 md:grid md:grid-cols-3 md:gap-4 lg:grid-cols-5">
+            {Array.from({ length: 5 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="flex w-[84px] shrink-0 flex-col items-center md:w-auto"
+              >
+                <Skeleton className="aspect-square w-full rounded-xl md:rounded-none" />
+                <Skeleton className="mt-2 h-3.5 w-14" />
+              </div>
+            ))}
+          </div>
+        </Container>
+      </section>
+      <section className="py-10 sm:py-16 lg:py-20" aria-hidden="true">
+        <Container>
+          <Skeleton className="h-7 w-44" />
+          <div className="mt-6 flex gap-3 overflow-hidden sm:mt-8 md:grid md:grid-cols-3 md:gap-5 lg:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="w-[44vw] min-w-[152px] max-w-[188px] shrink-0 md:w-auto md:min-w-0 md:max-w-none"
+              >
+                <ProductCardSkeleton />
+              </div>
+            ))}
+          </div>
+        </Container>
+      </section>
+    </>
   );
 }
 
@@ -105,7 +117,7 @@ export default async function HomePage() {
 
   return (
     <main className="flex-1">
-      {/* 3. Premium full-width hero section with 3-image auto-swipe slider */}
+      {/* 3. Full-width responsive hero banner slider */}
       <HeroSection heroImages={siteSettings.heroImages} />
 
       {/* 4-7. Dynamic Categories & Product Showcases */}
@@ -114,29 +126,19 @@ export default async function HomePage() {
       </Suspense>
 
       {/* 8. Shop by occasion */}
-      <LazySection minHeightClass="h-72 sm:h-96">
-        <OccasionSection occasions={occasionsData} />
-      </LazySection>
+      <OccasionSection occasions={occasionsData} />
 
-      {/* 10. Brand story */}
-      <LazySection minHeightClass="h-72 sm:h-96">
-        <BrandStorySection />
-      </LazySection>
+      {/* 9. Brand story */}
+      <BrandStorySection />
 
-      {/* 11. Brand benefits and services */}
-      <LazySection minHeightClass="h-48 sm:h-64">
-        <BrandBenefitsSection benefits={brandBenefitsData} />
-      </LazySection>
+      {/* 10. Brand benefits and services */}
+      <BrandBenefitsSection benefits={brandBenefitsData} />
 
-      {/* 12. Contact or jewellery enquiry section */}
-      <LazySection minHeightClass="h-48 sm:h-64">
-        <EnquirySection />
-      </LazySection>
+      {/* 11. Contact or jewellery enquiry section */}
+      <EnquirySection />
 
-      {/* 13. Instagram-style jewellery gallery */}
-      <LazySection minHeightClass="h-64 sm:h-80">
-        <GallerySection gallery={galleryFeedData} />
-      </LazySection>
+      {/* 12. Instagram-style jewellery gallery */}
+      <GallerySection gallery={galleryFeedData} />
     </main>
   );
 }

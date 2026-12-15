@@ -1,12 +1,19 @@
+import { cache } from "react";
 import { API_ENDPOINTS } from "@/config/routes";
 import { apiRequest } from "@/services/apiClient";
+
+const fetchCategoriesCached = cache(async () => {
+  return apiRequest(API_ENDPOINTS.CATEGORIES);
+});
 
 /**
  * Returns active categories sorted by displayOrder from the backend API.
  */
 export async function getCategories({ signal } = {}) {
   try {
-    const payload = await apiRequest(API_ENDPOINTS.CATEGORIES, { signal });
+    const payload = signal
+      ? await apiRequest(API_ENDPOINTS.CATEGORIES, { signal })
+      : await fetchCategoriesCached();
     return payload?.data || [];
   } catch (err) {
     if (err?.name === "AbortError") throw err;

@@ -4,6 +4,7 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import ProductCatalogClient from "@/components/products/ProductCatalogClient";
 import JsonLd from "@/components/seo/JsonLd";
 import Skeleton from "@/components/ui/Skeleton";
+import { ProductCardSkeleton } from "@/components/ui/PageSkeletons";
 import { getCategories, getSubcategories } from "@/services/categoryService";
 import { getProductsSafe } from "@/services/productService";
 import { siteConfig } from "@/config/site";
@@ -113,10 +114,21 @@ async function ProductsCatalogLoader({ searchParams }) {
 
 function CatalogFallback() {
   return (
-    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 xl:gap-x-3 xl:gap-y-6">
-      {Array.from({ length: 8 }).map((_, idx) => (
-        <Skeleton key={idx} className="aspect-[4/5] w-full lg:aspect-[9/10]" />
-      ))}
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-12" aria-hidden="true">
+      <div className="hidden lg:col-span-3 lg:block">
+        <Skeleton className="h-[460px] w-full" />
+      </div>
+      <div className="lg:col-span-9">
+        <div className="flex items-center justify-between border-b border-border-subtle pb-4">
+          <Skeleton className="h-5 w-36" />
+          <Skeleton className="h-10 w-44" />
+        </div>
+        <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 xl:gap-x-3 xl:gap-y-6">
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <ProductCardSkeleton key={idx} />
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
