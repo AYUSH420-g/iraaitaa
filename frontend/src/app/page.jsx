@@ -53,7 +53,7 @@ async function HomeDynamicSections() {
         id="new-arrivals-heading"
         eyebrow="Just Landed"
         title="New Arrivals"
-        subtitle="Freshly crafted rings, pendant chains, earrings, and silver keepsakes added to the atelier."
+        subtitle="Meet IRAAITAA’s anti-tarnish essentials—waterproof, sweat-proof, and crafted to keep shining through your busiest days and brightest nights"
         products={newArrivalsRes.items}
         viewAllHref={`${ROUTES.PRODUCTS}?sort=newest`}
         viewAllLabel="View All New Arrivals"

@@ -126,3 +126,30 @@ test("HomePage removes PromoBanner and updates Best-Selling, Occasions, and Bran
     !collectionsSource.includes('title: "Personal Jewellery Concierge"')
   );
 });
+
+test("ProductsPage and HomePage New Arrivals subtitle reflect updated anti-tarnish copy", () => {
+  const productsSource = readFrontendFile("src/app/products/page.jsx");
+  assert.ok(
+    !productsSource.includes(
+      "Explore handcrafted 18K and 22K gold pieces alongside luminous 925"
+    )
+  );
+  const normalizedProducts = productsSource.replace(/\s+/g, " ");
+  assert.ok(
+    normalizedProducts.includes(
+      "Everyday gold that stays golden. Explore water-resistant, anti-tarnish pieces crafted for effortless layering and lasting shine. Filter by category, availability, or price."
+    )
+  );
+
+  const homeSource = readFrontendFile("src/app/page.jsx");
+  assert.ok(
+    !homeSource.includes(
+      "Freshly crafted rings, pendant chains, earrings, and silver keepsakes added to the atelier."
+    )
+  );
+  assert.ok(
+    homeSource.includes(
+      "Meet IRAAITAA’s anti-tarnish essentials—waterproof, sweat-proof, and crafted to keep shining through your busiest days and brightest nights"
+    )
+  );
+});

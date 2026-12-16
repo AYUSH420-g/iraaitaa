@@ -147,9 +147,9 @@ export default function ProductsPage({ searchParams }) {
             All Fine Jewellery
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-            Explore handcrafted 18K and 22K gold pieces alongside luminous 925
-            sterling silver silhouettes. Filter by category, availability, or
-            price.
+            Everyday gold that stays golden. Explore water-resistant,
+            anti-tarnish pieces crafted for effortless layering and lasting
+            shine. Filter by category, availability, or price.
           </p>
         </header>
 
