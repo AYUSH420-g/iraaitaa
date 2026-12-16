@@ -187,3 +187,15 @@ test("Homepage sections use compact responsive vertical spacing on mobile and la
   assert.ok(homeSource.includes("pt-4 pb-3 sm:pt-6 sm:pb-4 lg:pt-7 lg:pb-4"));
   assert.ok(homeSource.includes("py-4 sm:py-6 lg:py-8"));
 });
+
+test("Footer removes Facebook and renders Instagram with logo", () => {
+  const siteSource = readFrontendFile("src/config/site.js");
+  assert.ok(!siteSource.includes("Facebook"));
+  assert.ok(!siteSource.includes("facebook.com"));
+  assert.ok(siteSource.includes("Instagram"));
+
+  const footerSource = readFrontendFile("src/components/layout/Footer.jsx");
+  assert.ok(footerSource.includes('item.label === "Instagram"'));
+  assert.ok(footerSource.includes("<svg"));
+  assert.ok(footerSource.includes("viewBox=\"0 0 24 24\""));
+});

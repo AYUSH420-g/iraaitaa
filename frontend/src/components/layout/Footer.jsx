@@ -43,10 +43,27 @@ export default async function Footer() {
                 <a
                   key={item.label}
                   href={item.href}
+                  aria-label={`${item.label} (${item.handle})`}
                   {...EXTERNAL_LINK_PROPS}
-                  className="border border-border-strong bg-surface px-3 py-1.5 text-xs font-medium uppercase tracking-[0.1em] text-ink transition-colors hover:border-ink"
+                  className="inline-flex items-center gap-2 border border-border-strong bg-surface px-3 py-1.5 text-xs font-medium uppercase tracking-[0.1em] text-ink transition-colors hover:border-ink"
                 >
-                  {item.label}
+                  {item.label === "Instagram" ? (
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-4 w-4 shrink-0 text-gold-text"
+                      aria-hidden="true"
+                    >
+                      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                    </svg>
+                  ) : null}
+                  <span>{item.label}</span>
                 </a>
               ))}
             </div>
