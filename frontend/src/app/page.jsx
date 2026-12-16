@@ -48,26 +48,24 @@ async function HomeDynamicSections() {
       {/* 4. Shop by category */}
       <CategoryShowcase categories={categories} />
 
-      {/* 5. New arrivals */}
+      {/* 5. Just landed */}
       <ProductShowcaseSection
         id="new-arrivals-heading"
-        eyebrow="Just Landed"
-        title="New Arrivals"
+        title="Just Landed"
         subtitle="Meet IRAAITAA’s anti-tarnish essentials—waterproof, sweat-proof, and crafted to keep shining through your busiest days and brightest nights"
         products={newArrivalsRes.items}
         viewAllHref={`${ROUTES.PRODUCTS}?sort=newest`}
-        viewAllLabel="View All New Arrivals"
+        viewAllLabel="View All"
       />
 
-      {/* 7. Best-selling products */}
+      {/* 7. Client favourites */}
       <ProductShowcaseSection
         id="best-sellers-heading"
-        eyebrow="Client Favourites"
-        title="Best-Selling Pieces"
+        title="Client Favourites"
         subtitle="Most requested Dainty, minimalist silhouettes, Versatile layering potential, Lightweight comfort in all anti tarnish jewellery"
         products={bestSellersRes.items}
         viewAllHref={`${ROUTES.PRODUCTS}?sort=featured`}
-        viewAllLabel="Explore Best Sellers"
+        viewAllLabel="View All"
         className="border-t border-border-subtle bg-bg-primary"
       />
     </>

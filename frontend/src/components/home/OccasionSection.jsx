@@ -11,8 +11,7 @@ export default function OccasionSection({ occasions = [] }) {
     <section className="py-5 sm:py-7 lg:py-9" aria-labelledby="shop-by-occasion-heading">
       <Container>
         <SectionHeading
-          eyebrow="Curated Moments"
-          title="Shop by Occasion"
+          title="Curated Moments"
           subtitle="Discover anti-tarnish pieces tailored for office days, active routines, date nights, and festive celebrations."
         />
 

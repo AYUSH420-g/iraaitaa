@@ -199,3 +199,20 @@ test("Footer removes Facebook and renders Instagram with logo", () => {
   assert.ok(footerSource.includes("<svg"));
   assert.ok(footerSource.includes("viewBox=\"0 0 24 24\""));
 });
+
+test("Homepage updates section titles and removes All Collections link from Shop by Category", () => {
+  const categorySource = readFrontendFile("src/components/home/CategoryShowcase.jsx");
+  assert.ok(!categorySource.includes("All Collections"));
+  assert.ok(categorySource.includes('title="Shop by Category"'));
+
+  const homeSource = readFrontendFile("src/app/page.jsx");
+  assert.ok(!homeSource.includes("New Arrivals"));
+  assert.ok(!homeSource.includes("Best-Selling Pieces"));
+  assert.ok(!homeSource.includes("Explore Best Sellers"));
+  assert.ok(homeSource.includes('title="Just Landed"'));
+  assert.ok(homeSource.includes('title="Client Favourites"'));
+
+  const occasionSource = readFrontendFile("src/components/home/OccasionSection.jsx");
+  assert.ok(!occasionSource.includes("Shop by Occasion"));
+  assert.ok(occasionSource.includes('title="Curated Moments"'));
+});

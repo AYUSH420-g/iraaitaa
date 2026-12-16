@@ -11,19 +11,11 @@ export default function CategoryShowcase({ categories = [] }) {
   return (
     <section className="pt-4 pb-3 sm:pt-6 sm:pb-4 lg:pt-7 lg:pb-4" aria-labelledby="shop-by-category-title">
       <Container>
-        <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
-          <SectionHeading
-            align="left"
-            eyebrow="Curated Silhouettes"
-            title="Shop by Category"
-          />
-          <Link
-            href={ROUTES.COLLECTIONS}
-            className="shrink-0 text-xs font-medium uppercase tracking-[0.14em] text-ink underline underline-offset-4 hover:text-gold-text"
-          >
-            All Collections
-          </Link>
-        </div>
+        <SectionHeading
+          align="left"
+          eyebrow="Curated Silhouettes"
+          title="Shop by Category"
+        />
 
         {/* GIVA-inspired horizontal category rail on mobile, clean grid on tablet/desktop */}
         <div
