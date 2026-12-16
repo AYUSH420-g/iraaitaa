@@ -17,7 +17,7 @@ export default function ProductShowcaseSection({
   if (!products.length) return null;
 
   return (
-    <section className={`py-10 sm:py-16 lg:py-20 ${className}`} aria-labelledby={id}>
+    <section className={`py-4 sm:py-6 lg:py-8 ${className}`} aria-labelledby={id}>
       <Container>
         <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
           <SectionHeading
@@ -40,7 +40,7 @@ export default function ProductShowcaseSection({
         {/* GIVA-inspired 2-card + peek horizontal carousel on mobile; grid on tablet/desktop */}
         <div
           id={id}
-          className="no-scrollbar mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:mt-8 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:pb-0 lg:grid-cols-4"
+          className="no-scrollbar mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:mt-6 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:pb-0 lg:grid-cols-4"
         >
           {products.map((product) => (
             <div

@@ -6,11 +6,11 @@ import { ROUTES } from "@/config/routes";
 export default function BrandStorySection() {
   return (
     <section
-      className="border-y border-border-subtle bg-bg-secondary/45 py-14 sm:py-20"
+      className="border-y border-border-subtle bg-bg-secondary/45 py-5 sm:py-7 lg:py-9"
       aria-labelledby="brand-story-heading"
     >
       <Container>
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
             <div className="relative aspect-[16/10] w-full overflow-hidden border border-border-subtle bg-bg-secondary">
               <OptimizedImage

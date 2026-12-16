@@ -8,11 +8,11 @@ import { ROUTES } from "@/config/routes";
 export default function EnquirySection() {
   return (
     <section
-      className="bg-bg-secondary/60 py-14 sm:py-16"
+      className="bg-bg-secondary/60 py-5 sm:py-7 lg:py-8"
       aria-labelledby="enquiry-section-heading"
     >
       <Container>
-        <div className="border border-border-strong bg-surface px-6 py-10 sm:px-12 sm:py-14">
+        <div className="border border-border-strong bg-surface px-5 py-7 sm:px-10 sm:py-10">
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <p className="text-xs font-medium uppercase tracking-[0.22em] text-gold-text">

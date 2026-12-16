@@ -7,7 +7,7 @@ export default function GallerySection({ gallery = [] }) {
   if (!gallery.length) return null;
 
   return (
-    <section className="py-14 sm:py-20" aria-labelledby="gallery-heading">
+    <section className="py-5 sm:py-7 lg:py-9" aria-labelledby="gallery-heading">
       <Container>
         <SectionHeading
           eyebrow="@iraaitaa"
@@ -17,7 +17,7 @@ export default function GallerySection({ gallery = [] }) {
 
         <div
           id="gallery-heading"
-          className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"
+          className="mt-5 grid grid-cols-2 gap-3 sm:mt-7 sm:grid-cols-3 lg:grid-cols-6"
         >
           {gallery.map((item) => (
             <Link

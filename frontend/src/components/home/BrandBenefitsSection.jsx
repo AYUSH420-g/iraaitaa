@@ -24,17 +24,17 @@ export default function BrandBenefitsSection({ benefits = [] }) {
 
   return (
     <section
-      className="border-b border-border-subtle bg-surface py-12 sm:py-16"
+      className="border-b border-border-subtle bg-surface py-5 sm:py-7 lg:py-8"
       aria-label="Brand benefits and services"
     >
       <Container>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
           {benefits.map((benefit) => {
             const Icon = ICON_MAP[benefit.icon] || Gem;
             return (
               <div
                 key={benefit.id}
-                className="border border-border-subtle bg-bg-primary/60 p-6"
+                className="border border-border-subtle bg-bg-primary/60 p-5 sm:p-6"
               >
                 <Icon
                   className="h-5 w-5 text-gold-text"

@@ -9,7 +9,7 @@ export default function CategoryShowcase({ categories = [] }) {
   if (!categories.length) return null;
 
   return (
-    <section className="py-8 sm:py-14 lg:py-16" aria-labelledby="shop-by-category-title">
+    <section className="pt-4 pb-3 sm:pt-6 sm:pb-4 lg:pt-7 lg:pb-4" aria-labelledby="shop-by-category-title">
       <Container>
         <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
           <SectionHeading
@@ -28,7 +28,7 @@ export default function CategoryShowcase({ categories = [] }) {
         {/* GIVA-inspired horizontal category rail on mobile, clean grid on tablet/desktop */}
         <div
           id="shop-by-category-title"
-          className="no-scrollbar mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:mt-8 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:pb-0 lg:grid-cols-5"
+          className="no-scrollbar mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:mt-5 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:pb-0 lg:grid-cols-5"
         >
           {categories.map((category) => (
             <Link

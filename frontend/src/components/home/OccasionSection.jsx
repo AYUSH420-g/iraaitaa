@@ -8,7 +8,7 @@ export default function OccasionSection({ occasions = [] }) {
   if (!occasions.length) return null;
 
   return (
-    <section className="py-14 sm:py-20" aria-labelledby="shop-by-occasion-heading">
+    <section className="py-5 sm:py-7 lg:py-9" aria-labelledby="shop-by-occasion-heading">
       <Container>
         <SectionHeading
           eyebrow="Curated Moments"
@@ -18,7 +18,7 @@ export default function OccasionSection({ occasions = [] }) {
 
         <div
           id="shop-by-occasion-heading"
-          className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4"
+          className="mt-5 grid grid-cols-2 gap-3.5 sm:mt-7 sm:gap-5 lg:grid-cols-4 lg:gap-6"
         >
           {occasions.map((occasion) => (
             <Link

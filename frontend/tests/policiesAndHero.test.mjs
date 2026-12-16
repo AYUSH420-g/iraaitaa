@@ -153,3 +153,37 @@ test("ProductsPage and HomePage New Arrivals subtitle reflect updated anti-tarni
     )
   );
 });
+
+test("Homepage sections use compact responsive vertical spacing on mobile and laptop", () => {
+  const categorySource = readFrontendFile("src/components/home/CategoryShowcase.jsx");
+  assert.ok(categorySource.includes("pt-4 pb-3 sm:pt-6 sm:pb-4 lg:pt-7 lg:pb-4"));
+  assert.ok(!categorySource.includes("py-8 sm:py-14 lg:py-16"));
+
+  const showcaseSource = readFrontendFile("src/components/home/ProductShowcaseSection.jsx");
+  assert.ok(showcaseSource.includes("py-4 sm:py-6 lg:py-8"));
+  assert.ok(!showcaseSource.includes("py-10 sm:py-16 lg:py-20"));
+
+  const occasionSource = readFrontendFile("src/components/home/OccasionSection.jsx");
+  assert.ok(occasionSource.includes("py-5 sm:py-7 lg:py-9"));
+  assert.ok(!occasionSource.includes("py-14 sm:py-20"));
+
+  const storySource = readFrontendFile("src/components/home/BrandStorySection.jsx");
+  assert.ok(storySource.includes("py-5 sm:py-7 lg:py-9"));
+  assert.ok(!storySource.includes("py-14 sm:py-20"));
+
+  const benefitsSource = readFrontendFile("src/components/home/BrandBenefitsSection.jsx");
+  assert.ok(benefitsSource.includes("py-5 sm:py-7 lg:py-8"));
+  assert.ok(!benefitsSource.includes("py-12 sm:py-16"));
+
+  const enquirySource = readFrontendFile("src/components/home/EnquirySection.jsx");
+  assert.ok(enquirySource.includes("py-5 sm:py-7 lg:py-8"));
+  assert.ok(!enquirySource.includes("py-14 sm:py-16"));
+
+  const gallerySource = readFrontendFile("src/components/home/GallerySection.jsx");
+  assert.ok(gallerySource.includes("py-5 sm:py-7 lg:py-9"));
+  assert.ok(!gallerySource.includes("py-14 sm:py-20"));
+
+  const homeSource = readFrontendFile("src/app/page.jsx");
+  assert.ok(homeSource.includes("pt-4 pb-3 sm:pt-6 sm:pb-4 lg:pt-7 lg:pb-4"));
+  assert.ok(homeSource.includes("py-4 sm:py-6 lg:py-8"));
+});

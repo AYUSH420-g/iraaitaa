@@ -77,10 +77,10 @@ async function HomeDynamicSections() {
 function HomeCatalogFallback() {
   return (
     <>
-      <section className="py-8 sm:py-14 lg:py-16" aria-hidden="true">
+      <section className="pt-4 pb-3 sm:pt-6 sm:pb-4 lg:pt-7 lg:pb-4" aria-hidden="true">
         <Container>
           <Skeleton className="h-7 w-48" />
-          <div className="mt-5 flex gap-3 overflow-hidden sm:mt-8 md:grid md:grid-cols-3 md:gap-4 lg:grid-cols-5">
+          <div className="mt-4 flex gap-3 overflow-hidden sm:mt-5 md:grid md:grid-cols-3 md:gap-4 lg:grid-cols-5">
             {Array.from({ length: 5 }).map((_, idx) => (
               <div
                 key={idx}
@@ -93,10 +93,10 @@ function HomeCatalogFallback() {
           </div>
         </Container>
       </section>
-      <section className="py-10 sm:py-16 lg:py-20" aria-hidden="true">
+      <section className="py-4 sm:py-6 lg:py-8" aria-hidden="true">
         <Container>
           <Skeleton className="h-7 w-44" />
-          <div className="mt-6 flex gap-3 overflow-hidden sm:mt-8 md:grid md:grid-cols-3 md:gap-5 lg:grid-cols-4">
+          <div className="mt-4 flex gap-3 overflow-hidden sm:mt-6 md:grid md:grid-cols-3 md:gap-5 lg:grid-cols-4">
             {Array.from({ length: 4 }).map((_, idx) => (
               <div
                 key={idx}
