@@ -6,21 +6,33 @@ import { siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
 import { buildPageMetadata } from "@/utils/seo";
 
+const FOUNDERS = [
+  {
+    name: "Mikita Patel",
+    role: "Co-Founder",
+    image: "/images/founder-mikita-patel.jpg",
+    alt: "Mikita Patel, Co-Founder of Iraaitaa",
+  },
+  {
+    name: "Virali Shah",
+    role: "Co-Founder",
+    image: "/images/founder-virali-shah.jpg",
+    alt: "Virali Shah, Co-Founder of Iraaitaa",
+  },
+];
+
 export const metadata = buildPageMetadata({
   title: "About Us — Our Story",
   description: `Our Story — Two Friends, One Dream. ${siteConfig.brand.name} was born from a beautiful friendship, a shared passion for jewelry, and a dream to make everyday luxury accessible to everyone.`,
   canonical: ROUTES.ABOUT,
-  images: [
-    {
-      url: "/images/brand-story-atelier.jpg",
-      alt: "Iraaitaa founders' craftsmanship and fine jewellery atelier",
-    },
-  ],
+  images: FOUNDERS.map(({ image, alt }) => ({ url: image, alt })),
   keywords: [
     "About Iraaitaa",
     "Two Friends One Dream Iraaitaa",
     "anti-tarnish jewelry brand India",
     "everyday luxury jewelry story",
+    "Mikita Patel",
+    "Virali Shah",
   ],
 });
 
@@ -73,15 +85,32 @@ export default function AboutPage() {
           </div>
 
           <div className="lg:col-span-6">
-            <div className="relative aspect-[16/11] w-full overflow-hidden border border-border-subtle bg-bg-secondary">
-              <Image
-                src="/images/brand-story-atelier.jpg"
-                alt="Iraaitaa founders' craftsmanship and fine jewellery atelier"
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                priority
-                className="object-cover"
-              />
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              {FOUNDERS.map((founder) => (
+                <figure
+                  key={founder.name}
+                  className="group overflow-hidden border border-border-subtle bg-surface"
+                >
+                  <div className="relative aspect-[4/5] w-full overflow-hidden bg-bg-secondary">
+                    <Image
+                      src={founder.image}
+                      alt={founder.alt}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      priority
+                      className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+                    />
+                  </div>
+                  <figcaption className="border-t border-border-subtle px-4 py-3.5 text-center">
+                    <p className="font-serif text-lg font-medium text-ink">
+                      {founder.name}
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.16em] text-gold-text">
+                      {founder.role}
+                    </p>
+                  </figcaption>
+                </figure>
+              ))}
             </div>
           </div>
         </section>

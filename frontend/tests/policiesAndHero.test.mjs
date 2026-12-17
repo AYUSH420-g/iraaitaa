@@ -271,3 +271,22 @@ test("Curated Moments Festive/Ethnic card uses the updated occasion image", () =
     )
   );
 });
+
+test("Our Story (/about) replaces atelier photo with Mikita Patel and Virali Shah portraits", () => {
+  const aboutSource = readFrontendFile("src/app/about/page.jsx");
+  assert.ok(!aboutSource.includes("/images/brand-story-atelier.jpg"));
+  assert.ok(aboutSource.includes("/images/founder-mikita-patel.jpg"));
+  assert.ok(aboutSource.includes("/images/founder-virali-shah.jpg"));
+  assert.ok(aboutSource.includes("Mikita Patel"));
+  assert.ok(aboutSource.includes("Virali Shah"));
+
+  for (const filename of [
+    "founder-mikita-patel.jpg",
+    "founder-virali-shah.jpg",
+  ]) {
+    assert.ok(
+      fs.existsSync(path.join(frontendRoot, "public/images", filename)),
+      `${filename} must exist in public/images`
+    );
+  }
+});
