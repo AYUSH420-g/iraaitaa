@@ -260,3 +260,14 @@ test("GallerySection updates subtitle, uses 4-column layout with 4 images, and f
   );
   assert.ok(!siteConfig.brand.description.includes("bridal sets"));
 });
+
+test("Curated Moments Festive/Ethnic card uses the updated occasion image", () => {
+  const collectionsSource = readFrontendFile("src/data/collections.js");
+  assert.ok(collectionsSource.includes("/images/occasion-festive-ethnic.jpg"));
+  assert.ok(!collectionsSource.includes("/images/cat-bangles.jpg"));
+  assert.ok(
+    fs.existsSync(
+      path.join(frontendRoot, "public/images", "occasion-festive-ethnic.jpg")
+    )
+  );
+});

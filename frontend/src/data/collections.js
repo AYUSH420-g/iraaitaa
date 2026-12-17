@@ -59,7 +59,7 @@ export const occasionsData = [
     title: "Festive/Ethnic",
     description:
       "Sculptural kadas, traditional silhouettes, and celebratory pieces.",
-    image: "/images/cat-bangles.jpg",
+    image: "/images/occasion-festive-ethnic.jpg",
     href: ROUTES.CATEGORY("kada"),
   },
 ];
