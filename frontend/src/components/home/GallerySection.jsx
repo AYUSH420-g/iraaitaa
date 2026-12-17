@@ -12,12 +12,18 @@ export default function GallerySection({ gallery = [] }) {
         <SectionHeading
           eyebrow="@iraaitaa"
           title="Styled in Every Light"
-          subtitle="Explore close-up textures, daily stacks, and bridal silhouettes from our studio lookbook."
+          subtitle={
+            <>
+              Made for Everyday, Wear It Everywhere.
+              <br />
+              Explore sleek, minimalist stainless steel pieces, daily stacks styling to everyday durability.
+            </>
+          }
         />
 
         <div
           id="gallery-heading"
-          className="mt-5 grid grid-cols-2 gap-3 sm:mt-7 sm:grid-cols-3 lg:grid-cols-6"
+          className="mt-5 grid grid-cols-2 gap-3 sm:mt-7 sm:gap-4 lg:grid-cols-4"
         >
           {gallery.map((item) => (
             <Link
@@ -29,7 +35,7 @@ export default function GallerySection({ gallery = [] }) {
                 src={item.image}
                 alt={item.alt}
                 fill
-                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 16vw"
+                sizes="(max-width: 1024px) 50vw, 25vw"
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-x-0 bottom-0 bg-ink/70 p-2.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100">

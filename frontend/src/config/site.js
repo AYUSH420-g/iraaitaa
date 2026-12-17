@@ -22,7 +22,7 @@ export const siteConfig = {
       process.env.NEXT_PUBLIC_BRAND_TAGLINE ||
       "Elevate Your Style with Elegance",
     description:
-      "Timeless, high-quality, anti-tarnish fine jewellery crafted for everyday luxury — rings, earrings, necklaces, bracelets, bangles, pendants, and bridal sets.",
+      "Timeless, high-quality, anti-tarnish fine jewellery crafted for everyday luxury — rings, earrings, necklaces, bracelets, bangles, and pendants.",
     copyrightStartYear: 2026,
   },
   urls: {

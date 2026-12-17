@@ -216,3 +216,47 @@ test("Homepage updates section titles and removes All Collections link from Shop
   assert.ok(!occasionSource.includes("Shop by Occasion"));
   assert.ok(occasionSource.includes('title="Curated Moments"'));
 });
+
+test("GallerySection updates subtitle, uses 4-column layout with 4 images, and footer removes bridal sets", async () => {
+  const gallerySource = readFrontendFile("src/components/home/GallerySection.jsx");
+  assert.ok(
+    !gallerySource.includes(
+      "Explore close-up textures, daily stacks, and bridal silhouettes from our studio lookbook."
+    )
+  );
+  assert.ok(gallerySource.includes("Made for Everyday, Wear It Everywhere."));
+  assert.ok(
+    gallerySource.includes(
+      "Explore sleek, minimalist stainless steel pieces, daily stacks styling to everyday durability."
+    )
+  );
+  assert.ok(gallerySource.includes("lg:grid-cols-4"));
+  assert.ok(!gallerySource.includes("lg:grid-cols-6"));
+
+  const collectionsSource = readFrontendFile("src/data/collections.js");
+  assert.ok(collectionsSource.includes("/images/gallery-everyday-stack.jpg"));
+  assert.ok(collectionsSource.includes("/images/gallery-gold-hoops.jpg"));
+  assert.ok(collectionsSource.includes("/images/gallery-sculptural-earrings.jpg"));
+  assert.ok(collectionsSource.includes("/images/gallery-layered-necklaces.jpg"));
+  assert.ok(!collectionsSource.includes("id: \"gal-5\""));
+  assert.ok(!collectionsSource.includes("id: \"gal-6\""));
+
+  for (const filename of [
+    "gallery-everyday-stack.jpg",
+    "gallery-gold-hoops.jpg",
+    "gallery-sculptural-earrings.jpg",
+    "gallery-layered-necklaces.jpg",
+  ]) {
+    assert.ok(
+      fs.existsSync(path.join(frontendRoot, "public/images", filename)),
+      `${filename} must exist in public/images`
+    );
+  }
+
+  const { siteConfig } = await import("../src/config/site.js");
+  assert.equal(
+    siteConfig.brand.description,
+    "Timeless, high-quality, anti-tarnish fine jewellery crafted for everyday luxury — rings, earrings, necklaces, bracelets, bangles, and pendants."
+  );
+  assert.ok(!siteConfig.brand.description.includes("bridal sets"));
+});
