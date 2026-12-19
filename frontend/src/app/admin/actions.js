@@ -11,6 +11,7 @@ export async function revalidateStorefrontPaths(productSlug = "") {
   revalidatePath("/collections");
   revalidatePath("/events");
   revalidatePath("/events/past");
+  revalidatePath("/anti-tarnish-jewellery");
   revalidatePath("/collections/[category]", "page");
   revalidatePath("/collections/[category]/[subcategory]", "page");
   revalidatePath("/sitemap.xml");

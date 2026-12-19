@@ -25,6 +25,7 @@ export default function robots() {
           "/products",
           "/collections",
           "/events",
+          "/anti-tarnish-jewellery",
           "/about",
           "/contact",
           "/images/",

@@ -3,6 +3,7 @@ import HeroSection from "@/components/home/HeroSection";
 import CategoryShowcase from "@/components/home/CategoryShowcase";
 import ProductShowcaseSection from "@/components/home/ProductShowcaseSection";
 import OccasionSection from "@/components/home/OccasionSection";
+import LuxuryThatLastsSection from "@/components/home/LuxuryThatLastsSection";
 import BrandStorySection from "@/components/home/BrandStorySection";
 import BrandBenefitsSection from "@/components/home/BrandBenefitsSection";
 import EnquirySection from "@/components/home/EnquirySection";
@@ -122,6 +123,9 @@ export default async function HomePage() {
       <Suspense fallback={<HomeCatalogFallback />}>
         <HomeDynamicSections />
       </Suspense>
+
+      {/* Luxury That Lasts — Anti-Tarnish Benefits */}
+      <LuxuryThatLastsSection />
 
       {/* 8. Shop by occasion */}
       <OccasionSection occasions={occasionsData} />

@@ -8,6 +8,7 @@ export const ROUTES = {
     `/collections/${encodeURIComponent(categorySlug)}/${encodeURIComponent(subcategorySlug)}`,
   SEARCH: "/search",
   ABOUT: "/about",
+  ANTI_TARNISH: "/anti-tarnish-jewellery",
   EVENTS: "/events",
   PAST_EVENTS: "/events/past",
   CONTACT: "/contact",

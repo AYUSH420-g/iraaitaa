@@ -342,3 +342,72 @@ test("Category fallback data and seed use the updated collection descriptions", 
     assert.equal(match.description, desc);
   }
 });
+
+test("Anti-Tarnish Jewellery page, homepage section, navigation, footer, product page, and SEO are wired", async () => {
+  const { ROUTES } = await import("../src/config/routes.js");
+  assert.equal(ROUTES.ANTI_TARNISH, "/anti-tarnish-jewellery");
+
+  const {
+    ANTI_TARNISH_BENEFITS,
+    ANTI_TARNISH_CONTENT,
+    isAntiTarnishProduct,
+  } = await import("../src/data/antiTarnish.js");
+  assert.equal(ANTI_TARNISH_BENEFITS.length, 6);
+  assert.equal(ANTI_TARNISH_CONTENT.title, "Anti-Tarnish Jewellery");
+  assert.equal(
+    ANTI_TARNISH_CONTENT.whatIs.heading,
+    "What Is Anti-Tarnish Jewellery?"
+  );
+  assert.equal(
+    ANTI_TARNISH_CONTENT.materials.heading,
+    "Materials & Craftsmanship"
+  );
+
+  assert.equal(
+    isAntiTarnishProduct({ category: { slug: "neckpiece" }, name: "Pendant" }),
+    true
+  );
+  assert.equal(
+    isAntiTarnishProduct({ category: { slug: "navratri" }, name: "Oxidised Drops" }),
+    false
+  );
+  assert.equal(
+    isAntiTarnishProduct({
+      category: { slug: "navratri" },
+      customTags: ["Anti-Tarnish"],
+    }),
+    true
+  );
+
+  const pageSource = readFrontendFile("src/app/anti-tarnish-jewellery/page.jsx");
+  assert.ok(pageSource.includes("ANTI_TARNISH_CONTENT.whatIs.heading"));
+  assert.ok(pageSource.includes("ANTI_TARNISH_CONTENT.materials.heading"));
+  assert.ok(pageSource.includes("Key Benefits"));
+  assert.ok(pageSource.includes("ANTI_TARNISH_BENEFITS"));
+  assert.ok(pageSource.includes("buildPageMetadata"));
+
+  const headerSource = readFrontendFile("src/components/layout/HeaderClient.jsx");
+  assert.ok(headerSource.includes("Know Your Jewellery"));
+  assert.ok(headerSource.includes("ROUTES.ANTI_TARNISH"));
+
+  const footerSource = readFrontendFile("src/components/layout/Footer.jsx");
+  assert.ok(footerSource.includes("Anti-Tarnish Jewellery"));
+  assert.ok(footerSource.includes("ROUTES.ANTI_TARNISH"));
+
+  const homeSource = readFrontendFile("src/app/page.jsx");
+  assert.ok(homeSource.includes("LuxuryThatLastsSection"));
+
+  const luxurySource = readFrontendFile("src/components/home/LuxuryThatLastsSection.jsx");
+  assert.ok(luxurySource.includes("Luxury That Lasts"));
+  assert.ok(luxurySource.includes("Discover Anti-Tarnish Jewellery"));
+
+  const productSource = readFrontendFile("src/app/products/[slug]/page.jsx");
+  assert.ok(productSource.includes("isAntiTarnishProduct"));
+  assert.ok(productSource.includes("Learn More About Anti-Tarnish Jewellery"));
+
+  const sitemapSource = readFrontendFile("src/app/sitemap.js");
+  assert.ok(sitemapSource.includes("ROUTES.ANTI_TARNISH"));
+
+  const robotsSource = readFrontendFile("src/app/robots.js");
+  assert.ok(robotsSource.includes("/anti-tarnish-jewellery"));
+});

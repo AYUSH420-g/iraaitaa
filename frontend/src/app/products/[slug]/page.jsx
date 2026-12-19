@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowRight, Sparkles } from "lucide-react";
 import Container from "@/components/ui/Container";
 import Badge from "@/components/ui/Badge";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -21,6 +22,7 @@ import {
 } from "@/services/productService";
 import { siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
+import { isAntiTarnishProduct } from "@/data/antiTarnish";
 import {
   buildBreadcrumbSchema,
   buildPageMetadata,
@@ -152,6 +154,7 @@ async function ProductDetailContent({ product }) {
   }
   breadcrumbItems.push({ label: product.name });
 
+  const isAntiTarnish = isAntiTarnishProduct(product);
   const productSchema = buildProductSchema(product, availability.schema);
   const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
 
@@ -249,6 +252,36 @@ async function ProductDetailContent({ product }) {
               <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
                 {product.description}
               </p>
+
+              {isAntiTarnish ? (
+                <section
+                  aria-label="Anti-Tarnish Jewellery Information"
+                  className="mt-5 border border-border-subtle bg-bg-secondary/45 px-4 py-3.5"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <Sparkles
+                      className="mt-0.5 h-4 w-4 shrink-0 text-gold-text"
+                      aria-hidden="true"
+                    />
+                    <div className="text-xs leading-relaxed text-muted sm:text-sm">
+                      <p className="font-medium text-ink">
+                        Anti-Tarnish Everyday Luxury
+                      </p>
+                      <p className="mt-0.5">
+                        Crafted with corrosion-resistant materials and
+                        protective finishes to resist fading, water, and sweat.
+                      </p>
+                      <Link
+                        href={ROUTES.ANTI_TARNISH}
+                        className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-gold-text underline underline-offset-4 transition-colors hover:text-ink"
+                      >
+                        <span>Learn More About Anti-Tarnish Jewellery</span>
+                        <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+                </section>
+              ) : null}
 
               <div className="mt-7">
                 <ProductActions product={product} />

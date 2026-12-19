@@ -193,7 +193,7 @@ export default function HeaderClient({ categories = [] }) {
         onMouseLeave={() => setOpenCategoryId(null)}
       >
         <Container>
-          <ul className="flex flex-nowrap items-center justify-center gap-0.5 xl:gap-2">
+          <ul className="flex flex-wrap items-center justify-center gap-x-0.5 xl:gap-x-1.5">
             <li className="shrink-0">
               <Link
                 href={ROUTES.PRODUCTS}
@@ -359,6 +359,19 @@ export default function HeaderClient({ categories = [] }) {
                 </div>
               ) : null}
             </li>
+
+            <li className="shrink-0">
+              <Link
+                href={ROUTES.ANTI_TARNISH}
+                className={`inline-flex h-11 items-center whitespace-nowrap px-2 text-[11px] font-medium uppercase tracking-[0.11em] transition-colors xl:px-3 xl:text-xs xl:tracking-[0.14em] ${
+                  pathname === ROUTES.ANTI_TARNISH
+                    ? "border-b-2 border-ink text-ink"
+                    : "text-ink hover:text-gold-text"
+                }`}
+              >
+                Know Your Jewellery
+              </Link>
+            </li>
           </ul>
         </Container>
       </nav>
@@ -417,6 +430,16 @@ export default function HeaderClient({ categories = [] }) {
                 className="flex items-center justify-between py-1 text-xs font-semibold uppercase tracking-[0.14em] text-ink hover:text-gold-text"
               >
                 <span>All Jewellery</span>
+                <ChevronRight className="h-4 w-4 text-muted" aria-hidden="true" />
+              </Link>
+              <Link
+                href={ROUTES.ANTI_TARNISH}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`mt-2 flex items-center justify-between border-t border-border-subtle/70 pt-2.5 text-xs font-semibold uppercase tracking-[0.14em] hover:text-gold-text ${
+                  pathname === ROUTES.ANTI_TARNISH ? "text-gold-text" : "text-ink"
+                }`}
+              >
+                <span>Know Your Jewellery</span>
                 <ChevronRight className="h-4 w-4 text-muted" aria-hidden="true" />
               </Link>
             </div>

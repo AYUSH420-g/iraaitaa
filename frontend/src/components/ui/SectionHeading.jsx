@@ -6,6 +6,7 @@ export default function SectionHeading({
   subtitle,
   align = "center",
   as: HeadingTag = "h2",
+  headingId,
   className = "",
 }) {
   const alignment =
@@ -18,7 +19,10 @@ export default function SectionHeading({
           {eyebrow}
         </p>
       ) : null}
-      <HeadingTag className="font-serif text-3xl font-normal leading-tight text-ink sm:text-4xl">
+      <HeadingTag
+        id={headingId}
+        className="font-serif text-3xl font-normal leading-tight text-ink sm:text-4xl"
+      >
         {title}
       </HeadingTag>
       {subtitle ? (
