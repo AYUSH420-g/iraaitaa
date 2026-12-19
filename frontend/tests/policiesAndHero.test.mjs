@@ -320,3 +320,25 @@ test("Events navigation, Past Events page, and Admin Events selector enforce 2-o
   assert.ok(adminPastPanelSource.includes("MAX_PAST_EVENT_PHOTOS = 2"));
   assert.ok(adminPastPanelSource.includes("/api/admin/events/past"));
 });
+
+test("Category fallback data and seed use the updated collection descriptions", async () => {
+  const { categoriesData } = await import("../src/data/categories.js");
+  const expected = {
+    earrings:
+      "Anti-tarnish earrings are designed to resist the dulling, oxidation, and color shift caused by air, sweat, and humidity—so you all get everyday shine without constant polishing.",
+    neckpiece:
+      "Forget taking your jewelry off before every hand wash, workout, or humid commute. Crafted with an advanced anti-tarnish finish over a durable, skin-friendly base, this necklace is made to resist fading, dulling, and green-skin reactions.",
+    rings:
+      "Built for daily wear without the usual green-finger or dulling drama. Crafted on a durable base with a protective finish—like 18K gold plating over 316L stainless steel—these rings hold their shine from desk hours to evening plans, whether worn solo or stacked.",
+    bracelets:
+      "Built for real life, this bracelet pairs a durable base with a protective finish that resists dulling and darkening. Wear it solo for a clean minimalist look or layer it with your favourite watch or bangles.",
+    kada:
+      "A classic kada upgraded for everyday durability. Forged from solid, heavy-gauge stainless steel with a scratch-resistant finish, this piece is built to handle daily wear without losing its edge or color. Whether you prefer a clean, polished band or a textured, heavyweight cuff, it brings understated confidence to both casual tees and tailored ethnic wear.",
+  };
+
+  for (const [slug, desc] of Object.entries(expected)) {
+    const match = categoriesData.find((c) => c.slug === slug);
+    assert.ok(match, `Missing category ${slug} in categoriesData`);
+    assert.equal(match.description, desc);
+  }
+});

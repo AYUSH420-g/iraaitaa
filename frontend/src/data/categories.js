@@ -5,7 +5,7 @@ export const categoriesData = [
     slug: "earrings",
     image: "/images/category-earrings.jpg",
     description:
-      "Hoops, studs, drops & danglers, statement styles, traditional, pearl, and diamond earrings.",
+      "Anti-tarnish earrings are designed to resist the dulling, oxidation, and color shift caused by air, sweat, and humidity—so you all get everyday shine without constant polishing.",
     displayOrder: 1,
     isActive: true,
   },
@@ -15,7 +15,7 @@ export const categoriesData = [
     slug: "rings",
     image: "/images/category-rings.jpg",
     description:
-      "Dainty & minimalist rings, statement rings, classic bands, and beach rings.",
+      "Built for daily wear without the usual green-finger or dulling drama. Crafted on a durable base with a protective finish—like 18K gold plating over 316L stainless steel—these rings hold their shine from desk hours to evening plans, whether worn solo or stacked.",
     displayOrder: 2,
     isActive: true,
   },
@@ -25,7 +25,7 @@ export const categoriesData = [
     slug: "neckpiece",
     image: "/images/category-neckpiece.jpg",
     description:
-      "Plain and chunky chains, layered necklaces, everyday minimal, party pieces, dainty pendants, heart necklaces, and snake chains.",
+      "Forget taking your jewelry off before every hand wash, workout, or humid commute. Crafted with an advanced anti-tarnish finish over a durable, skin-friendly base, this necklace is made to resist fading, dulling, and green-skin reactions.",
     displayOrder: 3,
     isActive: true,
   },
@@ -35,7 +35,7 @@ export const categoriesData = [
     slug: "kada",
     image: "/images/category-kada.jpg",
     description:
-      "Traditional, minimalist, nail & screw, clover, pearl & beaded, evil eye & charm, and chunky statement kadas.",
+      "A classic kada upgraded for everyday durability. Forged from solid, heavy-gauge stainless steel with a scratch-resistant finish, this piece is built to handle daily wear without losing its edge or color. Whether you prefer a clean, polished band or a textured, heavyweight cuff, it brings understated confidence to both casual tees and tailored ethnic wear.",
     displayOrder: 4,
     isActive: true,
   },
@@ -45,7 +45,7 @@ export const categoriesData = [
     slug: "bracelets",
     image: "/images/category-bracelets.jpg",
     description:
-      "Tennis bracelets, chain and link, pearl and beaded, tulip, layered, charm and motif, and beach wear bracelets.",
+      "Built for real life, this bracelet pairs a durable base with a protective finish that resists dulling and darkening. Wear it solo for a clean minimalist look or layer it with your favourite watch or bangles.",
     displayOrder: 5,
     isActive: true,
   },
