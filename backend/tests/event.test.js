@@ -6,6 +6,7 @@ import { connectDatabase, disconnectDatabase } from "../src/config/database.js";
 import { Admin } from "../src/models/Admin.model.js";
 import { AdminSession } from "../src/models/AdminSession.model.js";
 import { Event } from "../src/models/Event.model.js";
+import { PastEvent } from "../src/models/PastEvent.model.js";
 import { hashPassword } from "../src/utils/password.js";
 
 let server;
@@ -14,6 +15,7 @@ let cookiePair;
 let csrfToken;
 let testAdminId;
 const createdEventIds = [];
+const createdPastEventIds = [];
 
 function getOffsetDateString(daysOffset) {
   const d = new Date();
@@ -63,6 +65,9 @@ test.after(async () => {
 
   for (const id of createdEventIds) {
     await Event.deleteMany({ _id: id }).catch(() => {});
+  }
+  for (const id of createdPastEventIds) {
+    await PastEvent.deleteMany({ _id: id }).catch(() => {});
   }
   if (testAdminId) {
     await AdminSession.deleteMany({ adminId: testAdminId }).catch(() => {});
@@ -221,4 +226,173 @@ test("Event CRUD lifecycle and public upcoming events filtering", async () => {
   assert.equal(publicAfterDeleteRes.status, 200);
   const publicAfterDelete = (await publicAfterDeleteRes.json()).data;
   assert.ok(!publicAfterDelete.some((e) => e.id === upcomingEvent.id));
+});
+
+test("GET /api/admin/events/past rejects unauthenticated requests", async () => {
+  const res = await fetch(`${baseUrl}/api/admin/events/past`);
+  assert.equal(res.status, 401);
+});
+
+test("Past events enforce max 2 photos per location, max 5 locations, and public visibility", async () => {
+  // 1. Rejects 0 photos or >2 photos per location
+  const emptyPhotosRes = await fetch(`${baseUrl}/api/admin/events/past`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: cookiePair,
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify({
+      title: "Invalid Past Event",
+      location: "Ahmedabad",
+      images: [],
+    }),
+  });
+  assert.equal(emptyPhotosRes.status, 400);
+
+  const threePhotosRes = await fetch(`${baseUrl}/api/admin/events/past`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: cookiePair,
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify({
+      title: "Too Many Photos Event",
+      location: "Ahmedabad",
+      images: [
+        { imageUrl: "/images/hero-main.jpg" },
+        { imageUrl: "/images/editorial-flatlay.jpg" },
+        { imageUrl: "/images/cat-necklaces.jpg" },
+      ],
+    }),
+  });
+  assert.equal(threePhotosRes.status, 400);
+
+  // 2. Rejects unsafe image URL
+  const unsafeUrlRes = await fetch(`${baseUrl}/api/admin/events/past`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: cookiePair,
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify({
+      title: "Unsafe URL Event",
+      location: "Surat",
+      images: [{ imageUrl: "javascript:alert(1)" }],
+    }),
+  });
+  assert.equal(unsafeUrlRes.status, 400);
+
+  // 3. Create up to 5 total locations (accounting for any existing ones)
+  const existingCount = await PastEvent.countDocuments();
+  const slotsToFill = Math.max(0, 5 - existingCount);
+
+  for (let i = 0; i < slotsToFill; i += 1) {
+    const isHidden = i === slotsToFill - 1;
+    const res = await fetch(`${baseUrl}/api/admin/events/past`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: cookiePair,
+        "X-CSRF-Token": csrfToken,
+      },
+      body: JSON.stringify({
+        title: `Past Showcase ${i + 1}`,
+        location: `Location ${i + 1}`,
+        images:
+          i === 0
+            ? [
+                { imageUrl: "/images/hero-main.jpg", altText: "Photo 1" },
+                { imageUrl: "/images/editorial-flatlay.jpg", altText: "Photo 2" },
+              ]
+            : [{ imageUrl: "/images/hero-main.jpg", altText: "Single Photo" }],
+        isActive: !isHidden,
+      }),
+    });
+    assert.equal(res.status, 201);
+    const created = (await res.json()).data;
+    createdPastEventIds.push(created.id);
+  }
+
+  // 4. Attempting to add a 6th location must be rejected
+  const sixthRes = await fetch(`${baseUrl}/api/admin/events/past`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: cookiePair,
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify({
+      title: "Overflow Location",
+      location: "Sixth City",
+      images: [{ imageUrl: "/images/hero-main.jpg" }],
+    }),
+  });
+  assert.equal(sixthRes.status, 400);
+
+  if (createdPastEventIds.length >= 2) {
+    const firstId = createdPastEventIds[0];
+    const hiddenId = createdPastEventIds[createdPastEventIds.length - 1];
+
+    // 5. Updating with >2 photos fails; valid update succeeds
+    const badUpdateRes = await fetch(
+      `${baseUrl}/api/admin/events/past/${firstId}`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookiePair,
+          "X-CSRF-Token": csrfToken,
+        },
+        body: JSON.stringify({
+          images: [
+            { imageUrl: "/images/hero-main.jpg" },
+            { imageUrl: "/images/editorial-flatlay.jpg" },
+            { imageUrl: "/images/cat-necklaces.jpg" },
+          ],
+        }),
+      }
+    );
+    assert.equal(badUpdateRes.status, 400);
+
+    const goodUpdateRes = await fetch(
+      `${baseUrl}/api/admin/events/past/${firstId}`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookiePair,
+          "X-CSRF-Token": csrfToken,
+        },
+        body: JSON.stringify({
+          title: "Updated Past Showcase 1",
+        }),
+      }
+    );
+    assert.equal(goodUpdateRes.status, 200);
+    assert.equal((await goodUpdateRes.json()).data.title, "Updated Past Showcase 1");
+
+    // 6. Public GET /api/events/past returns active items only
+    const publicRes = await fetch(`${baseUrl}/api/events/past`);
+    assert.equal(publicRes.status, 200);
+    const publicItems = (await publicRes.json()).data;
+    assert.ok(publicItems.some((item) => item.id === firstId));
+    assert.ok(!publicItems.some((item) => item.id === hiddenId));
+
+    // 7. Delete frees slot and removes from public
+    const deleteRes = await fetch(
+      `${baseUrl}/api/admin/events/past/${firstId}`,
+      {
+        method: "DELETE",
+        headers: { Cookie: cookiePair, "X-CSRF-Token": csrfToken },
+      }
+    );
+    assert.equal(deleteRes.status, 200);
+
+    const publicAfterDeleteRes = await fetch(`${baseUrl}/api/events/past`);
+    const publicAfterDelete = (await publicAfterDeleteRes.json()).data;
+    assert.ok(!publicAfterDelete.some((item) => item.id === firstId));
+  }
 });

@@ -5,6 +5,7 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
 import Skeleton from "@/components/ui/Skeleton";
 import WhatsAppConsentButton from "@/components/ui/WhatsAppConsentButton";
+import EventsViewTabs from "@/components/events/EventsViewTabs";
 import { getUpcomingEventsSafe } from "@/services/eventService";
 import { buildWhatsAppEnquiryUrl, siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
@@ -187,6 +188,7 @@ export default function EventsPage() {
             Experience {siteConfig.brand.name} fine jewellery in person at our
             upcoming exhibitions, bridal previews, and curated pop-up showcases.
           </p>
+          <EventsViewTabs active="upcoming" />
         </header>
 
         <Suspense fallback={<EventsFallback />}>

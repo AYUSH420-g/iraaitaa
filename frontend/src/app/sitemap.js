@@ -30,6 +30,7 @@ export default async function sitemap() {
     { path: ROUTES.PRODUCTS, changeFrequency: "daily", priority: 0.95 },
     { path: ROUTES.COLLECTIONS, changeFrequency: "weekly", priority: 0.9 },
     { path: ROUTES.EVENTS, changeFrequency: "daily", priority: 0.8 },
+    { path: ROUTES.PAST_EVENTS, changeFrequency: "weekly", priority: 0.75 },
     { path: ROUTES.ABOUT, changeFrequency: "monthly", priority: 0.75 },
     { path: ROUTES.CONTACT, changeFrequency: "monthly", priority: 0.7 },
     { path: ROUTES.PRIVACY_POLICY, changeFrequency: "yearly", priority: 0.3 },

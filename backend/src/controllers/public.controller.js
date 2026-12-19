@@ -6,7 +6,10 @@ import {
   getPublicSubcategoriesByCategorySlug,
   searchPublicProducts,
 } from "../services/public.service.js";
-import { getPublicUpcomingEvents } from "../services/event.service.js";
+import {
+  getPublicPastEvents,
+  getPublicUpcomingEvents,
+} from "../services/event.service.js";
 
 export async function listPublicProducts(req, res, next) {
   try {
@@ -59,6 +62,15 @@ export async function searchPublic(req, res, next) {
 export async function listPublicEvents(_req, res, next) {
   try {
     const data = await getPublicUpcomingEvents();
+    return res.status(200).json({ success: true, data });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function listPublicPastEvents(_req, res, next) {
+  try {
+    const data = await getPublicPastEvents();
     return res.status(200).json({ success: true, data });
   } catch (err) {
     return next(err);

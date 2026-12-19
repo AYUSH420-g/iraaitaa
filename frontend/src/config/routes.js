@@ -9,6 +9,7 @@ export const ROUTES = {
   SEARCH: "/search",
   ABOUT: "/about",
   EVENTS: "/events",
+  PAST_EVENTS: "/events/past",
   CONTACT: "/contact",
   PRIVACY_POLICY: "/privacy-policy",
   TERMS: "/terms",
@@ -23,5 +24,6 @@ export const API_ENDPOINTS = {
     `/api/categories/${encodeURIComponent(slug)}/subcategories`,
   SEARCH: "/api/search",
   EVENTS: "/api/events",
+  PAST_EVENTS: "/api/events/past",
   SITE_SETTINGS: "/api/site-settings",
 };

@@ -4,6 +4,9 @@ import { useState } from "react";
 import { Calendar, Clock, MapPin, Pencil, Plus, Trash2, X } from "lucide-react";
 import { adminRequest } from "@/services/adminApi";
 import { revalidateStorefrontPaths } from "@/app/admin/actions";
+import AdminPastEventsPanel, {
+  MAX_PAST_EVENT_LOCATIONS,
+} from "@/components/admin/AdminPastEventsPanel";
 
 const EMPTY_EVENT_FORM = {
   id: null,
@@ -35,8 +38,13 @@ function formatReadableDate(dateStr) {
   }).format(parsed);
 }
 
-export default function AdminEventsManager({ initialEvents = [] }) {
+export default function AdminEventsManager({
+  initialEvents = [],
+  initialPastEvents = [],
+}) {
+  const [activeTab, setActiveTab] = useState("upcoming");
   const [events, setEvents] = useState(initialEvents);
+  const [pastEvents, setPastEvents] = useState(initialPastEvents);
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_EVENT_FORM);
   const [isSaving, setIsSaving] = useState(false);
@@ -157,27 +165,81 @@ export default function AdminEventsManager({ initialEvents = [] }) {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="font-sans text-lg font-semibold text-gray-900">
-            Events
-          </h2>
-          <p className="text-xs text-gray-500">
-            Manage upcoming jewellery exhibitions, pop-ups, and trunk shows
-            displayed on the customer Events page.
-          </p>
-        </div>
+    <div className="space-y-6">
+      <div className="border-b border-gray-200 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-sans text-lg font-semibold text-gray-900">
+              Events Management
+            </h2>
+            <p className="text-xs text-gray-500">
+              Select whether to manage Upcoming Events or Past Events photo
+              galleries.
+            </p>
+          </div>
 
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="inline-flex h-9 items-center gap-1.5 bg-gray-900 px-4 text-xs font-medium text-white hover:bg-gray-800"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>Add Event</span>
-        </button>
+          <div
+            role="tablist"
+            aria-label="Event management type"
+            className="inline-flex border border-gray-300 bg-white p-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "upcoming"}
+              onClick={() => setActiveTab("upcoming")}
+              className={`px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                activeTab === "upcoming"
+                  ? "bg-gray-900 text-white"
+                  : "text-gray-700 hover:text-gray-900"
+              }`}
+            >
+              Upcoming Events ({events.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "past"}
+              onClick={() => setActiveTab("past")}
+              className={`px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                activeTab === "past"
+                  ? "bg-gray-900 text-white"
+                  : "text-gray-700 hover:text-gray-900"
+              }`}
+            >
+              Past Events ({pastEvents.length}/{MAX_PAST_EVENT_LOCATIONS})
+            </button>
+          </div>
+        </div>
       </div>
+
+      {activeTab === "past" ? (
+        <AdminPastEventsPanel
+          pastEvents={pastEvents}
+          onPastEventsChange={setPastEvents}
+        />
+      ) : (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="font-sans text-base font-semibold text-gray-900">
+                Upcoming Events
+              </h3>
+              <p className="text-xs text-gray-500">
+                Manage upcoming jewellery exhibitions, pop-ups, and trunk shows
+                displayed on the Upcoming Events page.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="inline-flex h-9 items-center gap-1.5 bg-gray-900 px-4 text-xs font-medium text-white hover:bg-gray-800"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>Add Event</span>
+            </button>
+          </div>
 
       {error ? (
         <div
@@ -521,6 +583,8 @@ export default function AdminEventsManager({ initialEvents = [] }) {
           </div>
         </div>
       ) : null}
+        </div>
+      )}
     </div>
   );
 }

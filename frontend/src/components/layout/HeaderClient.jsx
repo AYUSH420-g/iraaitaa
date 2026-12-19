@@ -18,6 +18,8 @@ import { useCart } from "@/context/CartContext";
 import { siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
 
+const EVENTS_MENU_ID = "__events__";
+
 export default function HeaderClient({ categories = [] }) {
   const pathname = usePathname();
   const isHomePage = pathname === ROUTES.HOME;
@@ -25,6 +27,7 @@ export default function HeaderClient({ categories = [] }) {
 
   const [openCategoryId, setOpenCategoryId] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileEventsOpen, setMobileEventsOpen] = useState(false);
   const [headerSearchOpen, setHeaderSearchOpen] = useState(false);
   const [hasMounted, setHasMounted] = useState(false);
   const [expandedMobileCatId, setExpandedMobileCatId] = useState(null);
@@ -59,10 +62,18 @@ export default function HeaderClient({ categories = [] }) {
       document.body.style.overflow = "";
     }
 
+    function handlePointerDown(event) {
+      if (navRef.current && !navRef.current.contains(event.target)) {
+        setOpenCategoryId(null);
+      }
+    }
+
     document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handlePointerDown);
     return () => {
       document.body.style.overflow = "";
       document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handlePointerDown);
     };
   }, [mobileMenuOpen]);
 
@@ -277,17 +288,76 @@ export default function HeaderClient({ categories = [] }) {
               );
             })}
 
-            <li className="shrink-0">
-              <Link
-                href={ROUTES.EVENTS}
-                className={`inline-flex h-11 items-center whitespace-nowrap px-2 text-[11px] font-medium uppercase tracking-[0.11em] transition-colors xl:px-3 xl:text-xs xl:tracking-[0.14em] ${
-                  pathname === ROUTES.EVENTS
+            <li
+              className="relative shrink-0"
+              onMouseEnter={() => setOpenCategoryId(EVENTS_MENU_ID)}
+              onMouseLeave={() => setOpenCategoryId(null)}
+            >
+              <button
+                type="button"
+                aria-expanded={openCategoryId === EVENTS_MENU_ID}
+                aria-haspopup="menu"
+                onClick={() =>
+                  setOpenCategoryId((prev) =>
+                    prev === EVENTS_MENU_ID ? null : EVENTS_MENU_ID
+                  )
+                }
+                className={`inline-flex h-11 items-center gap-1 whitespace-nowrap px-2 text-[11px] font-medium uppercase tracking-[0.11em] transition-colors xl:px-3 xl:text-xs xl:tracking-[0.14em] ${
+                  pathname === ROUTES.EVENTS ||
+                  pathname.startsWith(`${ROUTES.EVENTS}/`)
                     ? "border-b-2 border-ink text-ink"
                     : "text-ink hover:text-gold-text"
                 }`}
               >
-                Events
-              </Link>
+                <span>Events</span>
+                <ChevronDown
+                  className={`h-3 w-3 transition-transform duration-200 ${
+                    openCategoryId === EVENTS_MENU_ID ? "rotate-180 text-ink" : ""
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {openCategoryId === EVENTS_MENU_ID ? (
+                <div
+                  role="menu"
+                  aria-label="Events options"
+                  className="absolute right-0 top-full z-40 min-w-[200px] border border-border-subtle bg-surface py-1.5 shadow-lg"
+                >
+                  <Link
+                    role="menuitem"
+                    href={ROUTES.EVENTS}
+                    onClick={() => setOpenCategoryId(null)}
+                    className={`flex items-center justify-between px-4 py-2 text-xs transition-colors hover:bg-bg-primary hover:text-gold-text ${
+                      pathname === ROUTES.EVENTS
+                        ? "font-semibold text-gold-text"
+                        : "text-ink"
+                    }`}
+                  >
+                    <span>Upcoming Events</span>
+                    <ChevronRight
+                      className="h-3 w-3 text-muted"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                  <Link
+                    role="menuitem"
+                    href={ROUTES.PAST_EVENTS}
+                    onClick={() => setOpenCategoryId(null)}
+                    className={`flex items-center justify-between px-4 py-2 text-xs transition-colors hover:bg-bg-primary hover:text-gold-text ${
+                      pathname === ROUTES.PAST_EVENTS
+                        ? "font-semibold text-gold-text"
+                        : "text-ink"
+                    }`}
+                  >
+                    <span>Past Events</span>
+                    <ChevronRight
+                      className="h-3 w-3 text-muted"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </div>
+              ) : null}
             </li>
           </ul>
         </Container>
@@ -469,29 +539,74 @@ export default function HeaderClient({ categories = [] }) {
             </ul>
           </div>
 
+          {/* Expandable Mobile Events Options */}
+          {mobileEventsOpen ? (
+            <div className="grid grid-cols-2 border-t border-border-subtle bg-surface text-center text-[11px] font-medium uppercase tracking-[0.12em]">
+              <Link
+                href={ROUTES.EVENTS}
+                onClick={() => {
+                  setMobileEventsOpen(false);
+                  setMobileMenuOpen(false);
+                }}
+                className={`border-r border-border-subtle py-3 hover:bg-bg-secondary ${
+                  pathname === ROUTES.EVENTS ? "font-semibold text-gold-text" : "text-ink"
+                }`}
+              >
+                Upcoming Events
+              </Link>
+              <Link
+                href={ROUTES.PAST_EVENTS}
+                onClick={() => {
+                  setMobileEventsOpen(false);
+                  setMobileMenuOpen(false);
+                }}
+                className={`py-3 hover:bg-bg-secondary ${
+                  pathname === ROUTES.PAST_EVENTS
+                    ? "font-semibold text-gold-text"
+                    : "text-ink"
+                }`}
+              >
+                Past Events
+              </Link>
+            </div>
+          ) : null}
+
           {/* Bottom Utility Links */}
           <div className="grid grid-cols-3 border-t border-border-subtle bg-bg-primary text-center text-[11px] font-medium uppercase tracking-[0.12em]">
             <Link
               href={ROUTES.COLLECTIONS}
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={() => {
+                setMobileEventsOpen(false);
+                setMobileMenuOpen(false);
+              }}
               className="border-r border-border-subtle py-3.5 text-ink hover:bg-bg-secondary"
             >
               Collections
             </Link>
             <Link
               href={ROUTES.ABOUT}
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={() => {
+                setMobileEventsOpen(false);
+                setMobileMenuOpen(false);
+              }}
               className="border-r border-border-subtle py-3.5 text-ink hover:bg-bg-secondary"
             >
               Our Story
             </Link>
-            <Link
-              href={ROUTES.EVENTS}
-              onClick={() => setMobileMenuOpen(false)}
-              className="py-3.5 text-ink hover:bg-bg-secondary"
+            <button
+              type="button"
+              aria-expanded={mobileEventsOpen}
+              onClick={() => setMobileEventsOpen((prev) => !prev)}
+              className="inline-flex items-center justify-center gap-1 py-3.5 text-ink hover:bg-bg-secondary"
             >
-              Events
-            </Link>
+              <span>Events</span>
+              <ChevronDown
+                className={`h-3 w-3 transition-transform duration-200 ${
+                  mobileEventsOpen ? "rotate-180" : ""
+                }`}
+                aria-hidden="true"
+              />
+            </button>
           </div>
         </div>
       </div>

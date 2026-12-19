@@ -10,6 +10,7 @@ export async function revalidateStorefrontPaths(productSlug = "") {
   revalidatePath("/products");
   revalidatePath("/collections");
   revalidatePath("/events");
+  revalidatePath("/events/past");
   revalidatePath("/collections/[category]", "page");
   revalidatePath("/collections/[category]/[subcategory]", "page");
   revalidatePath("/sitemap.xml");

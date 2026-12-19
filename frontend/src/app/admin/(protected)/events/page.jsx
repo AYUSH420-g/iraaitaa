@@ -12,7 +12,15 @@ export const metadata = {
 };
 
 export default async function AdminEventsPage() {
-  const events = await fetchAdminBackendServer("/api/admin/events");
+  const [events, pastEvents] = await Promise.all([
+    fetchAdminBackendServer("/api/admin/events"),
+    fetchAdminBackendServer("/api/admin/events/past"),
+  ]);
 
-  return <AdminEventsManager initialEvents={events || []} />;
+  return (
+    <AdminEventsManager
+      initialEvents={events || []}
+      initialPastEvents={pastEvents || []}
+    />
+  );
 }

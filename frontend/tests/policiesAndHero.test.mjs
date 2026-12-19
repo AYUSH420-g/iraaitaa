@@ -290,3 +290,33 @@ test("Our Story (/about) replaces atelier photo with Mikita Patel and Virali Sha
     );
   }
 });
+
+test("Events navigation, Past Events page, and Admin Events selector enforce 2-option menu and limits", () => {
+  const headerSource = readFrontendFile("src/components/layout/HeaderClient.jsx");
+  assert.ok(headerSource.includes("ROUTES.EVENTS"));
+  assert.ok(headerSource.includes("ROUTES.PAST_EVENTS"));
+  assert.ok(headerSource.includes("Upcoming Events"));
+  assert.ok(headerSource.includes("Past Events"));
+
+  const upcomingSource = readFrontendFile("src/app/events/page.jsx");
+  assert.ok(upcomingSource.includes("EventsViewTabs"));
+
+  const pastSource = readFrontendFile("src/app/events/past/page.jsx");
+  assert.ok(pastSource.includes("EventsViewTabs"));
+  assert.ok(pastSource.includes("getPastEventsSafe"));
+  assert.ok(pastSource.includes("WhatsAppConsentButton"));
+
+  const adminManagerSource = readFrontendFile(
+    "src/components/admin/AdminEventsManager.jsx"
+  );
+  assert.ok(adminManagerSource.includes("AdminPastEventsPanel"));
+  assert.ok(adminManagerSource.includes("Upcoming Events"));
+  assert.ok(adminManagerSource.includes("Past Events"));
+
+  const adminPastPanelSource = readFrontendFile(
+    "src/components/admin/AdminPastEventsPanel.jsx"
+  );
+  assert.ok(adminPastPanelSource.includes("MAX_PAST_EVENT_LOCATIONS = 5"));
+  assert.ok(adminPastPanelSource.includes("MAX_PAST_EVENT_PHOTOS = 2"));
+  assert.ok(adminPastPanelSource.includes("/api/admin/events/past"));
+});
