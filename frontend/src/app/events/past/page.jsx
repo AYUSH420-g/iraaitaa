@@ -93,7 +93,9 @@ async function PastEventsGallery() {
               {photos.map((photo, idx) => (
                 <div
                   key={`${item.id}-photo-${idx}`}
-                  className="group relative aspect-[4/3] w-full overflow-hidden border border-border-subtle bg-bg-secondary"
+                  className={`group relative aspect-[4/5] w-full overflow-hidden border border-border-subtle bg-bg-secondary ${
+                    isSinglePhoto ? "mx-auto max-w-sm" : ""
+                  }`}
                 >
                   <OptimizedImage
                     src={photo.imageUrl}
@@ -101,10 +103,10 @@ async function PastEventsGallery() {
                     fill
                     sizes={
                       isSinglePhoto
-                        ? "(max-width: 1024px) 100vw, 45vw"
+                        ? "(max-width: 1024px) 100vw, 40vw"
                         : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 22vw"
                     }
-                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
                   />
                 </div>
               ))}
