@@ -411,3 +411,12 @@ test("Anti-Tarnish Jewellery page, homepage section, navigation, footer, product
   const robotsSource = readFrontendFile("src/app/robots.js");
   assert.ok(robotsSource.includes("/anti-tarnish-jewellery"));
 });
+
+test("HeaderSearch placeholder removes 18K and Bridal Sets and includes Rings and Kada", () => {
+  const searchSource = readFrontendFile("src/components/search/HeaderSearch.jsx");
+  assert.ok(!searchSource.includes("18K Necklaces"));
+  assert.ok(!searchSource.includes("18K gold"));
+  assert.ok(!searchSource.includes("Bridal Sets"));
+  assert.ok(searchSource.includes('Search "Rings"'));
+  assert.ok(searchSource.includes('Search "Kada"'));
+});

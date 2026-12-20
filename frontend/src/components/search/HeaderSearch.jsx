@@ -15,9 +15,9 @@ import { sanitizeTextInput } from "@/utils/sanitize";
 const PLACEHOLDER_TERMS = [
   'Search "Rings"',
   'Search "Pearl Earrings"',
-  'Search "18K Necklaces"',
+  'Search "Neckpieces"',
   'Search "Tennis Bracelets"',
-  'Search "Bridal Sets"',
+  'Search "Kada"',
 ];
 
 const searchCache = new Map();
@@ -286,7 +286,7 @@ export default function HeaderSearch({ className = "", onNavigate }) {
                 No pieces found for &ldquo;{trimmedQuery}&rdquo;
               </p>
               <p className="mt-1 text-xs text-muted">
-                Try searching for rings, earrings, 18K gold, silver, or SKU.
+                Try searching for rings, earrings, neckpieces, kada, bracelets, or SKU.
               </p>
             </div>
           ) : (
