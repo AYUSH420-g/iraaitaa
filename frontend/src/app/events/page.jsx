@@ -57,6 +57,9 @@ async function UpcomingEventsList() {
           <Button href={ROUTES.PRODUCTS} variant="primary" size="md">
             Explore Jewellery
           </Button>
+          <Button href={ROUTES.PAST_EVENTS} variant="secondary" size="md">
+            View Past Events
+          </Button>
           <WhatsAppConsentButton
             href={buildWhatsAppEnquiryUrl(
               `Hello ${siteConfig.brand.name}, I would like to know about upcoming jewellery exhibitions and private viewings.`
