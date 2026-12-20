@@ -25,14 +25,15 @@ import { buildPageMetadata } from "@/utils/seo";
 
 export const metadata = buildPageMetadata({
   title: {
-    absolute: `${siteConfig.brand.name} — ${siteConfig.brand.tagline} | Anti-Tarnish Fine Jewellery`,
+    absolute: `${siteConfig.brand.name} — ${siteConfig.brand.tagline} | Anti-Tarnish Everyday Luxury`,
   },
   description:
-    "Discover Iraaitaa timeless, high-quality, anti-tarnish everyday luxury jewellery — handcrafted rings, earrings, necklaces, bracelets, bangles, pendants, and bridal sets in 18K/22K gold and 925 sterling silver.",
+    "Discover Iraaitaa anti-tarnish everyday luxury jewellery — waterproof, sweat-resistant earrings, neckpieces, rings, bracelets & kadas, plus handcrafted Navratri oxidised sets.",
   canonical: ROUTES.HOME,
   keywords: [
     "anti-tarnish everyday luxury jewellery",
     "Iraaitaa fine jewellery",
+    "Navratri oxidised jewellery India",
     "affordable luxury jewelry India",
   ],
 });

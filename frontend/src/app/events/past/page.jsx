@@ -7,10 +7,11 @@ import OptimizedImage from "@/components/ui/OptimizedImage";
 import Skeleton from "@/components/ui/Skeleton";
 import WhatsAppConsentButton from "@/components/ui/WhatsAppConsentButton";
 import EventsViewTabs from "@/components/events/EventsViewTabs";
+import JsonLd from "@/components/seo/JsonLd";
 import { getPastEventsSafe } from "@/services/eventService";
 import { buildWhatsAppEnquiryUrl, siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
-import { buildPageMetadata } from "@/utils/seo";
+import { buildBreadcrumbSchema, buildPageMetadata } from "@/utils/seo";
 
 export const metadata = buildPageMetadata({
   title: "Past Events",
@@ -139,8 +140,15 @@ function PastEventsFallback() {
 }
 
 export default function PastEventsPage() {
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { label: "Events", href: ROUTES.EVENTS },
+    { label: "Past Events", href: ROUTES.PAST_EVENTS },
+  ]);
+
   return (
-    <main className="flex-1 pb-16">
+    <>
+      <JsonLd data={breadcrumbSchema} />
+      <main className="flex-1 pb-16">
       <Container>
         <Breadcrumbs
           items={[
@@ -168,5 +176,6 @@ export default function PastEventsPage() {
         </Suspense>
       </Container>
     </main>
+    </>
   );
 }

@@ -45,8 +45,11 @@ export async function generateMetadata({ params, searchParams }) {
   const canonical = page > 1 ? `${basePath}?page=${page}` : basePath;
   const cleanTitle = category.seoTitle
     ? stripBrandSuffix(category.seoTitle)
+    : category.slug === "navratri"
+    ? `${category.name} — Oxidised & Festive Jewellery`
     : `${category.name} — Anti-Tarnish Jewellery`;
   const description = category.metaDescription || category.description;
+  const isNavratri = category.slug === "navratri";
 
   return buildPageMetadata({
     title: page > 1 ? `${cleanTitle} — Page ${page}` : cleanTitle,
@@ -56,8 +59,16 @@ export async function generateMetadata({ params, searchParams }) {
       category.name,
       `${category.name} jewellery`,
       `buy ${category.name.toLowerCase()} online India`,
-      `anti-tarnish ${category.name.toLowerCase()}`,
-      `waterproof ${category.name.toLowerCase()}`,
+      ...(isNavratri
+        ? [
+            "Navratri oxidised earrings",
+            "Navratri choker necklace sets",
+            "Garba jewellery India",
+          ]
+        : [
+            `anti-tarnish ${category.name.toLowerCase()}`,
+            `waterproof ${category.name.toLowerCase()}`,
+          ]),
       `${siteConfig.brand.name} ${category.name}`,
     ],
     images: category.image

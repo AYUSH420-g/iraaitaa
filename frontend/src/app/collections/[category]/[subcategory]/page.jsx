@@ -47,20 +47,31 @@ export async function generateMetadata({ params, searchParams }) {
     : `${match.subcategory.name} — ${match.category.name}`;
   const title = page > 1 ? `${baseTitle} — Page ${page}` : baseTitle;
 
+  const isNavratri = match.category.slug === "navratri";
+
   return buildPageMetadata({
     title,
     description:
       match.subcategory.metaDescription ||
       match.subcategory.description ||
-      `Shop anti-tarnish ${match.subcategory.name.toLowerCase()} in our ${match.category.name.toLowerCase()} collection at ${siteConfig.brand.name}.`,
+      (isNavratri
+        ? `Shop ${match.subcategory.name.toLowerCase()} in our ${match.category.name} collection at ${siteConfig.brand.name}.`
+        : `Shop anti-tarnish ${match.subcategory.name.toLowerCase()} in our ${match.category.name.toLowerCase()} collection at ${siteConfig.brand.name}.`),
     canonical,
     keywords: [
       match.subcategory.name,
       match.category.name,
       `${match.subcategory.name} ${match.category.name}`,
       `buy ${match.subcategory.name.toLowerCase()} online`,
-      `anti-tarnish ${match.subcategory.name.toLowerCase()}`,
-      `waterproof ${match.category.name.toLowerCase()} India`,
+      ...(isNavratri
+        ? [
+            `Navratri ${match.subcategory.name.toLowerCase()}`,
+            "Garba jewellery India",
+          ]
+        : [
+            `anti-tarnish ${match.subcategory.name.toLowerCase()}`,
+            `waterproof ${match.category.name.toLowerCase()} India`,
+          ]),
     ],
     images: match.subcategory.image
       ? [{ url: match.subcategory.image, alt: match.subcategory.name }]

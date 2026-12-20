@@ -2,9 +2,14 @@ import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import Container from "@/components/ui/Container";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import WhatsAppConsentButton from "@/components/ui/WhatsAppConsentButton";
+import JsonLd from "@/components/seo/JsonLd";
 import { buildWhatsAppEnquiryUrl, siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
-import { buildPageMetadata } from "@/utils/seo";
+import {
+  buildBreadcrumbSchema,
+  buildPageMetadata,
+  toAbsoluteUrl,
+} from "@/utils/seo";
 
 export const metadata = buildPageMetadata({
   title: "Contact Us",
@@ -18,8 +23,21 @@ export const metadata = buildPageMetadata({
 });
 
 export default function ContactPage() {
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { label: "Contact Us", href: ROUTES.CONTACT },
+  ]);
+  const contactSchema = {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    name: `Contact ${siteConfig.brand.name}`,
+    url: toAbsoluteUrl(ROUTES.CONTACT),
+  };
+
   return (
-    <main className="flex-1 pb-16">
+    <>
+      <JsonLd data={breadcrumbSchema} />
+      <JsonLd data={contactSchema} />
+      <main className="flex-1 pb-16">
       <Container>
         <Breadcrumbs items={[{ label: "Contact Us" }]} />
 
@@ -102,5 +120,6 @@ export default function ContactPage() {
         </section>
       </Container>
     </main>
+    </>
   );
 }

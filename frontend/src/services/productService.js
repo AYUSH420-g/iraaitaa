@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { siteConfig } from "@/config/site";
 import { API_ENDPOINTS } from "@/config/routes";
 import { apiRequest } from "@/services/apiClient";
@@ -81,6 +82,11 @@ export async function getProductsSafe(options = {}) {
   }
 }
 
+const fetchProductBySlugCached = cache(async (slug) => {
+  const payload = await apiRequest(API_ENDPOINTS.PRODUCT_BY_SLUG(slug));
+  return payload?.data || null;
+});
+
 /**
  * Fetches a single active product by slug, or returns null when not found.
  */
@@ -88,6 +94,9 @@ export async function getProductBySlug(slug, { signal } = {}) {
   if (!slug) return null;
 
   try {
+    if (!signal) {
+      return await fetchProductBySlugCached(slug);
+    }
     const payload = await apiRequest(API_ENDPOINTS.PRODUCT_BY_SLUG(slug), {
       signal,
     });

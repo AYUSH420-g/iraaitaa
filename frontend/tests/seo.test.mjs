@@ -113,3 +113,26 @@ test("buildProductSeoTitle and buildProductMetaDescription optimize product meta
   assert.ok(meta.includes("Iraaitaa"));
   assert.ok(meta.length <= 158);
 });
+
+test("SEO config and product helpers stay accurate for anti-tarnish and Navratri products", () => {
+  assert.ok(!siteConfig.seo.defaultDescription.includes("18K"));
+  assert.ok(!siteConfig.seo.defaultDescription.includes("925"));
+  assert.ok(!siteConfig.seo.defaultDescription.includes("bridal"));
+  assert.ok(siteConfig.seo.keywords.includes("Navratri oxidised jewellery"));
+
+  const navTitle = buildProductSeoTitle({
+    name: "Mayura Swirl Oxidised Peacock Studs",
+    category: { name: "Navratri", slug: "navratri" },
+  });
+  assert.equal(navTitle, "Mayura Swirl Oxidised Peacock Studs — Navratri Jewellery");
+
+  const navDesc = buildProductMetaDescription({
+    name: "Mayura Swirl Oxidised Peacock Studs",
+    price: 200,
+    originalPrice: 400,
+    category: { name: "Navratri", slug: "navratri" },
+    description: "Handcrafted peacock stud earrings.",
+  });
+  assert.ok(navDesc.includes("Handcrafted festive & ethnic jewellery"));
+  assert.ok(!navDesc.includes("Anti-tarnish everyday luxury"));
+});

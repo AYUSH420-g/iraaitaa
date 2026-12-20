@@ -3,19 +3,27 @@ import { ROUTES } from "@/config/routes";
 import { getNavigationCategories } from "@/services/categoryService";
 import { getAllActiveProductsMeta } from "@/services/productService";
 import { getSiteSettings } from "@/services/siteService";
+import { getPastEventsSafe } from "@/services/eventService";
 import { toAbsoluteUrl } from "@/utils/seo";
 
 export default async function sitemap() {
   const baseUrl = siteConfig.urls.siteUrl;
   const now = new Date();
 
-  const [categories, products, siteSettings] = await Promise.all([
+  const [categories, products, siteSettings, pastEvents] = await Promise.all([
     getNavigationCategories(),
     getAllActiveProductsMeta(),
     getSiteSettings(),
+    getPastEventsSafe(),
   ]);
 
   const heroImageUrls = (siteSettings?.heroImages || [])
+    .map((img) => img?.imageUrl)
+    .filter(Boolean)
+    .map((url) => toAbsoluteUrl(url));
+
+  const pastEventImageUrls = (pastEvents || [])
+    .flatMap((item) => item?.images || [])
     .map((img) => img?.imageUrl)
     .filter(Boolean)
     .map((url) => toAbsoluteUrl(url));
@@ -30,9 +38,22 @@ export default async function sitemap() {
     { path: ROUTES.PRODUCTS, changeFrequency: "daily", priority: 0.95 },
     { path: ROUTES.COLLECTIONS, changeFrequency: "weekly", priority: 0.9 },
     { path: ROUTES.EVENTS, changeFrequency: "daily", priority: 0.8 },
-    { path: ROUTES.PAST_EVENTS, changeFrequency: "weekly", priority: 0.75 },
+    {
+      path: ROUTES.PAST_EVENTS,
+      changeFrequency: "weekly",
+      priority: 0.75,
+      images: pastEventImageUrls.length ? pastEventImageUrls : undefined,
+    },
     { path: ROUTES.ANTI_TARNISH, changeFrequency: "monthly", priority: 0.8 },
-    { path: ROUTES.ABOUT, changeFrequency: "monthly", priority: 0.75 },
+    {
+      path: ROUTES.ABOUT,
+      changeFrequency: "monthly",
+      priority: 0.75,
+      images: [
+        toAbsoluteUrl("/images/founder-mikita-patel.jpg"),
+        toAbsoluteUrl("/images/founder-virali-shah.jpg"),
+      ],
+    },
     { path: ROUTES.CONTACT, changeFrequency: "monthly", priority: 0.7 },
     { path: ROUTES.PRIVACY_POLICY, changeFrequency: "yearly", priority: 0.3 },
     { path: ROUTES.TERMS, changeFrequency: "yearly", priority: 0.3 },

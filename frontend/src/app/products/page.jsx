@@ -35,12 +35,12 @@ export async function generateMetadata({ searchParams }) {
   return buildPageMetadata({
     title: page > 1 ? `All Jewellery — Page ${page}` : "All Jewellery",
     description:
-      "Browse Iraaitaa's complete anti-tarnish fine jewellery catalogue including rings, earrings, necklaces, bracelets, bangles, pendants, and bridal sets.",
+      "Browse Iraaitaa's complete catalogue of anti-tarnish earrings, neckpieces, rings, bracelets, kadas, and handcrafted Navratri oxidised jewellery.",
     canonical: canonicalPath,
     keywords: [
       "buy anti-tarnish jewellery online",
       "everyday luxury jewellery catalogue",
-      "gold and silver jewellery India",
+      "Navratri oxidised jewellery India",
     ],
     robots: hasFilterParams
       ? { index: false, follow: true }

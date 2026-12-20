@@ -6,14 +6,15 @@ import Button from "@/components/ui/Button";
 import Skeleton from "@/components/ui/Skeleton";
 import WhatsAppConsentButton from "@/components/ui/WhatsAppConsentButton";
 import EventsViewTabs from "@/components/events/EventsViewTabs";
+import JsonLd from "@/components/seo/JsonLd";
 import { getUpcomingEventsSafe } from "@/services/eventService";
 import { buildWhatsAppEnquiryUrl, siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
-import { buildPageMetadata } from "@/utils/seo";
+import { buildBreadcrumbSchema, buildPageMetadata } from "@/utils/seo";
 
 export const metadata = buildPageMetadata({
   title: "Upcoming Events",
-  description: `Discover upcoming ${siteConfig.brand.name} anti-tarnish fine jewellery exhibitions, trunk shows, and private pop-up showcases.`,
+  description: `Discover upcoming ${siteConfig.brand.name} jewellery exhibitions, trunk shows, and curated pop-up showcases.`,
   canonical: ROUTES.EVENTS,
   keywords: [
     "Iraaitaa events",
@@ -175,8 +176,14 @@ function EventsFallback() {
 }
 
 export default function EventsPage() {
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { label: "Events", href: ROUTES.EVENTS },
+  ]);
+
   return (
-    <main className="flex-1 pb-16">
+    <>
+      <JsonLd data={breadcrumbSchema} />
+      <main className="flex-1 pb-16">
       <Container>
         <Breadcrumbs items={[{ label: "Events" }]} />
 
@@ -188,8 +195,8 @@ export default function EventsPage() {
             Upcoming Events
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-            Experience {siteConfig.brand.name} fine jewellery in person at our
-            upcoming exhibitions, bridal previews, and curated pop-up showcases.
+            Experience {siteConfig.brand.name} jewellery in person at our
+            upcoming exhibitions, festive showcases, and curated pop-ups.
           </p>
           <EventsViewTabs active="upcoming" />
         </header>
@@ -199,5 +206,6 @@ export default function EventsPage() {
         </Suspense>
       </Container>
     </main>
+    </>
   );
 }

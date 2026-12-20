@@ -2,9 +2,14 @@ import Image from "next/image";
 import Container from "@/components/ui/Container";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
+import JsonLd from "@/components/seo/JsonLd";
 import { siteConfig } from "@/config/site";
 import { ROUTES } from "@/config/routes";
-import { buildPageMetadata } from "@/utils/seo";
+import {
+  buildBreadcrumbSchema,
+  buildPageMetadata,
+  toAbsoluteUrl,
+} from "@/utils/seo";
 
 const FOUNDERS = [
   {
@@ -37,8 +42,22 @@ export const metadata = buildPageMetadata({
 });
 
 export default function AboutPage() {
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { label: "About Us", href: ROUTES.ABOUT },
+  ]);
+  const aboutSchema = {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    name: `About Us — Our Story | ${siteConfig.brand.name}`,
+    url: toAbsoluteUrl(ROUTES.ABOUT),
+    description: `Our Story — Two Friends, One Dream. ${siteConfig.brand.name} was born from a beautiful friendship, a shared passion for jewelry, and a dream to make everyday luxury accessible to everyone.`,
+  };
+
   return (
-    <main className="flex-1 pb-16">
+    <>
+      <JsonLd data={breadcrumbSchema} />
+      <JsonLd data={aboutSchema} />
+      <main className="flex-1 pb-16">
       <Container>
         <Breadcrumbs items={[{ label: "About Us" }]} />
 
@@ -116,5 +135,6 @@ export default function AboutPage() {
         </section>
       </Container>
     </main>
+    </>
   );
 }

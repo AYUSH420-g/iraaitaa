@@ -1,5 +1,6 @@
 import { siteConfig } from "../config/site.js";
 import { ROUTES } from "../config/routes.js";
+import { isAntiTarnishProduct } from "../data/antiTarnish.js";
 
 /**
  * Resolves a relative path or external URL into an absolute URL against siteConfig.urls.siteUrl.
@@ -182,9 +183,12 @@ export function buildProductSeoTitle(product) {
 
   const name = product.name.trim();
   const categoryName = product.category?.name?.trim();
+  const antiTarnish = isAntiTarnishProduct(product);
 
   if (categoryName && name.length <= 40) {
-    return `${name} — Anti-Tarnish ${categoryName}`;
+    return antiTarnish
+      ? `${name} — Anti-Tarnish ${categoryName}`
+      : `${name} — ${categoryName} Jewellery`;
   }
   if (name.length <= 60) {
     return name;
@@ -219,7 +223,10 @@ export function buildProductMetaDescription(product) {
       : ` at ${price}`
     : "";
 
-  const lead = `Buy ${product.name}${pricePart} at ${siteConfig.brand.name}. Anti-tarnish everyday luxury — ${product.description || ""}`;
+  const tagline = isAntiTarnishProduct(product)
+    ? "Anti-tarnish everyday luxury"
+    : "Handcrafted festive & ethnic jewellery";
+  const lead = `Buy ${product.name}${pricePart} at ${siteConfig.brand.name}. ${tagline} — ${product.description || ""}`;
   return truncateMetaDescription(lead, 158);
 }
 

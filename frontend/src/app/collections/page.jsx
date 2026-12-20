@@ -6,19 +6,21 @@ import OptimizedImage from "@/components/ui/OptimizedImage";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Skeleton from "@/components/ui/Skeleton";
+import JsonLd from "@/components/seo/JsonLd";
 import { getNavigationCategories } from "@/services/categoryService";
 import { featuredCollectionsData } from "@/data/collections";
 import { ROUTES } from "@/config/routes";
-import { buildPageMetadata } from "@/utils/seo";
+import { buildBreadcrumbSchema, buildPageMetadata } from "@/utils/seo";
 
 export const metadata = buildPageMetadata({
   title: "Collections",
   description:
-    "Explore Iraaitaa anti-tarnish fine jewellery categories and curated collections across rings, earrings, necklaces, bracelets, bangles, pendants, and bridal sets.",
+    "Explore Iraaitaa jewellery collections — anti-tarnish earrings, neckpieces, rings, bracelets, and kadas alongside Navratri oxidised earrings and choker sets.",
   canonical: ROUTES.COLLECTIONS,
   keywords: [
     "Iraaitaa jewellery collections",
-    "anti-tarnish rings earrings necklaces",
+    "anti-tarnish earrings neckpieces rings kada",
+    "Navratri oxidised jewellery collection",
     "everyday luxury collections India",
   ],
 });
@@ -100,8 +102,14 @@ async function CollectionsCategoriesGrid() {
 }
 
 export default function CollectionsPage() {
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { label: "Collections", href: ROUTES.COLLECTIONS },
+  ]);
+
   return (
-    <main className="flex-1 pb-16">
+    <>
+      <JsonLd data={breadcrumbSchema} />
+      <main className="flex-1 pb-16">
       <Container>
         <Breadcrumbs items={[{ label: "Collections" }]} />
 
@@ -156,5 +164,6 @@ export default function CollectionsPage() {
         </section>
       </Container>
     </main>
+    </>
   );
 }

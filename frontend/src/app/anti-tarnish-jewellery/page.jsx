@@ -30,10 +30,33 @@ export default function AntiTarnishJewelleryPage() {
   const breadcrumbSchema = buildBreadcrumbSchema([
     { label: "Anti-Tarnish Jewellery", href: ROUTES.ANTI_TARNISH },
   ]);
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: [
+      {
+        "@type": "Question",
+        name: ANTI_TARNISH_CONTENT.whatIs.heading,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: ANTI_TARNISH_CONTENT.whatIs.body,
+        },
+      },
+      {
+        "@type": "Question",
+        name: "What materials are used in Iraaitaa anti-tarnish jewellery?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: ANTI_TARNISH_CONTENT.materials.body,
+        },
+      },
+    ],
+  };
 
   return (
     <>
       <JsonLd data={breadcrumbSchema} />
+      <JsonLd data={faqSchema} />
 
       <main className="flex-1 pb-16">
         <Container>

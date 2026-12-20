@@ -77,6 +77,7 @@ export async function generateMetadata({ params }) {
 
   const categoryLower = product.category?.name?.toLowerCase() || "";
   const subcategoryLower = product.subcategory?.name?.toLowerCase() || "";
+  const antiTarnish = isAntiTarnishProduct(product);
 
   const productKeywords = [
     product.name,
@@ -85,8 +86,15 @@ export async function generateMetadata({ params }) {
     `${product.name} ${siteConfig.brand.name}`,
     product.category?.name,
     product.subcategory?.name,
-    categoryLower ? `anti-tarnish ${categoryLower}` : null,
-    categoryLower ? `waterproof ${categoryLower}` : null,
+    ...(antiTarnish
+      ? [
+          categoryLower ? `anti-tarnish ${categoryLower}` : null,
+          categoryLower ? `waterproof ${categoryLower}` : null,
+        ]
+      : [
+          "oxidised jewellery India",
+          "Navratri festive jewellery",
+        ]),
     subcategoryLower ? `${subcategoryLower} India` : null,
     product.metalType,
     product.gemstone,
@@ -329,7 +337,9 @@ async function ProductDetailContent({ product }) {
                   ) : null}
                   <dt className="text-muted">Finish</dt>
                   <dd className="font-medium text-ink">
-                    Anti-Tarnish Everyday Luxury
+                    {isAntiTarnish
+                      ? "Anti-Tarnish Everyday Luxury"
+                      : "Handcrafted Festive & Artisanal"}
                   </dd>
                   <dt className="text-muted">SKU</dt>
                   <dd className="font-mono text-xs text-ink">{product.sku}</dd>
