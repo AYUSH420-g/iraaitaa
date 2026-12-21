@@ -20,7 +20,7 @@ export default function CategoryShowcase({ categories = [] }) {
         {/* GIVA-inspired horizontal category rail on mobile, clean grid on tablet/desktop */}
         <div
           id="shop-by-category-title"
-          className="no-scrollbar mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:mt-5 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:pb-0 lg:grid-cols-5"
+          className="no-scrollbar mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:mt-5 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:pb-0 lg:grid-cols-6"
         >
           {categories.map((category) => (
             <Link

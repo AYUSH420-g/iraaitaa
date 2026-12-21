@@ -80,8 +80,8 @@ function HomeCatalogFallback() {
       <section className="pt-4 pb-3 sm:pt-6 sm:pb-4 lg:pt-7 lg:pb-4" aria-hidden="true">
         <Container>
           <Skeleton className="h-7 w-48" />
-          <div className="mt-4 flex gap-3 overflow-hidden sm:mt-5 md:grid md:grid-cols-3 md:gap-4 lg:grid-cols-5">
-            {Array.from({ length: 5 }).map((_, idx) => (
+          <div className="mt-4 flex gap-3 overflow-hidden sm:mt-5 md:grid md:grid-cols-3 md:gap-4 lg:grid-cols-6">
+            {Array.from({ length: 6 }).map((_, idx) => (
               <div
                 key={idx}
                 className="flex w-[84px] shrink-0 flex-col items-center md:w-auto"

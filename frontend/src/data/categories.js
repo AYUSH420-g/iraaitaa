@@ -49,4 +49,14 @@ export const categoriesData = [
     displayOrder: 5,
     isActive: true,
   },
+  {
+    id: "cat-navratri",
+    name: "Navratri",
+    slug: "navratri",
+    image: "/images/category-navratri.jpg",
+    description:
+      "Celebrate Garba and festive nights with Iraaitaa's Navratri collection — handcrafted oxidised silver-tone earrings, mirror-work chokers, cowrie shell necklace sets, and Kutchi hairbands.",
+    displayOrder: 6,
+    isActive: true,
+  },
 ];
