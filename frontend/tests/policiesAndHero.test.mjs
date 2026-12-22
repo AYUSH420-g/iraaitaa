@@ -420,3 +420,31 @@ test("HeaderSearch placeholder removes 18K and Bridal Sets and includes Rings an
   assert.ok(searchSource.includes('Search "Rings"'));
   assert.ok(searchSource.includes('Search "Kada"'));
 });
+
+test("ProductDescription highlights Styling Note in bold and splits paragraphs", async () => {
+  const { parseProductDescription } = await import(
+    "../src/utils/formatDescription.js"
+  );
+  const parsed = parseProductDescription(
+    "Delicate gold bracelet.\n\nStyling Note: Pair with fine chain bracelets."
+  );
+  assert.equal(parsed.length, 2);
+  assert.deepEqual(parsed[0], [
+    { text: "Delicate gold bracelet.", isHighlighted: false },
+  ]);
+  assert.deepEqual(parsed[1], [
+    { text: "Styling Note:", isHighlighted: true },
+    { text: " Pair with fine chain bracelets.", isHighlighted: false },
+  ]);
+
+  const descSource = readFrontendFile(
+    "src/components/products/ProductDescription.jsx"
+  );
+  assert.ok(descSource.includes("<strong"));
+  assert.ok(descSource.includes("font-semibold text-ink"));
+
+  const productPageSource = readFrontendFile(
+    "src/app/products/[slug]/page.jsx"
+  );
+  assert.ok(productPageSource.includes("<ProductDescription"));
+});

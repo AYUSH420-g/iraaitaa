@@ -7,6 +7,7 @@ import Container from "@/components/ui/Container";
 import Badge from "@/components/ui/Badge";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import ProductGallery from "@/components/products/ProductGallery";
+import ProductDescription from "@/components/products/ProductDescription";
 import ProductActions from "@/components/products/ProductActions";
 import ProductCard from "@/components/products/ProductCard";
 import LazySection from "@/components/ui/LazySection";
@@ -257,9 +258,7 @@ async function ProductDetailContent({ product }) {
                 </p>
               )}
 
-              <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
-                {product.description}
-              </p>
+              <ProductDescription description={product.description} />
 
               {isAntiTarnish ? (
                 <section
